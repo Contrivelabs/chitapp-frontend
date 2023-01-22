@@ -1,0 +1,7 @@
+{
+  "name": "CHIT_APP",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}
