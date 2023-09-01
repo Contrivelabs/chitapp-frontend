@@ -1,0 +1,82 @@
+<ion-header>
+	<ion-toolbar>
+		<ion-title>{{userEdit?'Update':'Add'}} Member</ion-title>
+		<ion-buttons slot="end">
+			<ion-button (click)="dismissModal()">Close</ion-button>
+		</ion-buttons>
+	</ion-toolbar>
+</ion-header>
+
+<ion-content>
+	<form [formGroup]="form" (ngSubmit)="userSubmitFunc()">
+		<ion-item>
+			<ion-label position="fixed" class="ion_label">Name</ion-label>
+			<ion-label style="opacity: 0">000</ion-label>
+			<ion-input
+				type="text"
+				placeholder="Enter username"
+				formControlName="userName"
+				class="form-control"
+			></ion-input>
+		</ion-item>
+		<div class="resend_code">
+			<div
+				*ngIf="g?.['userName']?.touched && g?.['userName']?.invalid"
+				class="alert alert-danger"
+			>
+			<div *ngIf="g?.['userName']?.errors?.['required']">Name is required.</div>
+			</div>
+		</div>
+		<ion-item>
+			<ion-label position="fixed" class="ion_label">Mobile number</ion-label>
+			<ion-label>+91</ion-label>
+			<ion-input
+				type="text"
+				placeholder="Enter mobile number"
+				formControlName="mobileNumber"
+				class="form-control"
+			></ion-input>
+		</ion-item>
+		<div class="resend_code">
+			<div
+				*ngIf="g?.['mobileNumber']?.touched && g?.['mobileNumber']?.invalid"
+				class="alert alert-danger"
+			>
+				<div *ngIf="g?.['mobileNumber']?.errors?.['required']">
+					Mobile Number is required.
+				</div>
+				<div *ngIf="g?.['mobileNumber']?.errors?.['pattern']">
+					Please, Enter 10 digit Mobile Number.
+				</div>
+			</div>
+		</div>
+		<div style="margin: 15px">
+			<ion-label
+			  position="fixed"
+			  class="ion_label"
+			  style="
+				width: 100% !important;
+				max-width: 100% !important;
+				display: block;
+				margin-bottom: 10px;
+			  "
+			  >Additinal Details</ion-label
+			>
+			<textarea
+			  placeholder="Enter message"
+			  #myInput
+			  id="myInput"
+			  rows="5"
+			  maxlength="5000"
+			  formControlName="AdditionalDetails"
+			></textarea>
+		  </div>
+		<ion-button
+			expand="block"
+			type="submit"
+			class="btn_main"
+			[disabled]="!form.valid"
+			>{{userEdit?'UPDATE':'SAVE'}}</ion-button
+		>
+	</form>
+</ion-content>

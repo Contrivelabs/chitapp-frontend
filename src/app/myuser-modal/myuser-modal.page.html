@@ -1,0 +1,58 @@
+<ion-header>
+	<ion-toolbar>
+		<ion-title>My Member(s) ({{this.userlist?.length}})</ion-title>
+		<ion-buttons slot="end">
+			<ion-button (click)="dismissModal(true)">Close</ion-button>
+		</ion-buttons>
+	</ion-toolbar>
+	<ion-toolbar>
+		<ion-searchbar [(ngModel)]="filterKey"></ion-searchbar>	
+	  </ion-toolbar>
+	  <ion-segment (ionChange)="segmentChanged($event)" [(ngModel)]="tabId">
+		<ion-segment-button value="member">
+			<ion-label>Members</ion-label>
+		</ion-segment-button>
+		<ion-segment-button value="mobile">
+			<ion-label>Mobile Contacts</ion-label>
+		</ion-segment-button>
+	</ion-segment>
+</ion-header>
+
+<ion-content>
+		<cdk-virtual-scroll-viewport class="example-viewport" itemSize="56" minBufferPx="900" maxBufferPx="1350" style="min-height:100%;">
+	<ion-item
+		*cdkVirtualFor="let p of filterChange(userlist, filterKey); let i = index;"
+		class="ion-no-padding u_item"
+		style="--background: transparent"
+		lines="none"
+	>
+		<div class="month_count">{{p['name']?(p?.['name'] || '').split('')[0]:'C'}}</div>
+		<div class="pay_details">
+			<div class="pay_details_top">
+				<div class="pay_taken_amount">{{p['name']}}</div>
+				<div class="pay_taken_uname">
+					{{p['chit_taken_uname'] || p['chit_taken_umobile']}}
+				</div>
+			</div>
+			<div class="pay_details_bottom">
+				<div class="pay_month_amount" style="color: #b2b6c5">
+					{{p['mobile']}}
+				</div>
+				<div></div>
+			</div>
+		</div>
+		<ion-buttons class="add_user_icon" slot="end">
+			<ion-button
+				(click)="addUserToChit(p['_id'], true, p)"
+				*ngIf="chitData['chit_users'].indexOf(p['_id'])== -1"
+				><ion-icon name="add-outline"></ion-icon
+			></ion-button>
+			<ion-button *ngIf="chitData['chit_users'].indexOf(p['_id'])!= -1"
+				><ion-icon name="checkmark-outline" style="color: #4caf50"></ion-icon
+			></ion-button>
+		</ion-buttons>
+	</ion-item>
+</cdk-virtual-scroll-viewport>
+</ion-content>
+
+

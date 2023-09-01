@@ -1,0 +1,154 @@
+<ion-content no-padding>
+	<div class="main">
+		<ion-card>
+			<ion-card-content>
+				<ion-row class="row">
+					<div class="fire-logo">
+						<ion-text padding>
+							<h2 no-margin margin-vertical text-center class="welcomeText">
+								Welcome to Chitz
+							</h2>
+						</ion-text>
+					</div>
+				</ion-row>
+				<ion-row class="row" *ngIf="showOTPInput">
+					<ion-col>
+						<div
+							(click)="hideOTPFunc()"
+							fill="clear"
+							class="btn_back"
+							no-margin
+							no-padding
+						>
+							<ion-icon
+								name="arrow-back-outline"
+								class="btn_back_icon"
+							></ion-icon>
+							BACK
+						</div>
+					</ion-col>
+				</ion-row>
+				<form [formGroup]="form" (ngSubmit)="loginFunc()" *ngIf="!showOTPInput">
+					<ion-item class="login_input" [disabled]="showOTPInput">
+						<ion-label>+91 |</ion-label>
+						<ion-input
+							type="tel"
+							formControlName="mobileNumber"
+							placeholder="Enter your mobile number"
+							id="mobileNumber"
+							class="form-control"
+						></ion-input>
+					</ion-item>
+					<div class="resend_code">
+						<div 
+							*ngIf="f?.['mobileNumber']?.touched && f?.['mobileNumber']?.invalid"
+							class="alert alert-danger"
+						>
+							<div *ngIf="f?.['mobileNumber']?.errors?.['required']">
+								Mobile number is required.
+							</div>
+							<div *ngIf="f?.['mobileNumber']?.errors?.['pattern']">
+								Please, Enter 10 digit mobile number.
+							</div>
+						</div>
+					</div>
+					<ion-button
+						expand="block"
+						type="submit"
+						[disabled]="!form.valid"
+						*ngIf="!showOTPInput"
+						class="btn_main"
+						>Next</ion-button
+					>
+				</form>
+				<div *ngIf="showOTPInput">
+					<ion-row>
+						<ion-col
+							><div>
+								Enter the 6 digit OTP sent to<br />
+								{{mobileString}}
+							</div></ion-col
+						>
+					</ion-row>
+					<ion-row text-center class="otp_input_row">
+						<ion-col class="otp_input_col">
+							<ion-input
+								type="tel"
+								class="otp_input"
+								#otp1
+								required
+								maxLength="1"
+								[(ngModel)]="OTP[0]"
+								(keyup)="otpController($event,otp2,'')"
+							>
+							</ion-input>
+							<ion-input
+								type="tel"
+								class="otp_input"
+								#otp2
+								required
+								maxLength="1"
+								[(ngModel)]="OTP[1]"
+								(keyup)="otpController($event,otp3,otp1)"
+							>
+							</ion-input>
+							<ion-input
+								type="tel"
+								class="otp_input"
+								#otp3
+								required
+								maxLength="1"
+								[(ngModel)]="OTP[2]"
+								(keyup)="otpController($event,otp4,otp2)"
+							>
+							</ion-input>
+							<ion-input
+								type="tel"
+								class="otp_input"
+								#otp4
+								required
+								maxLength="1"
+								[(ngModel)]="OTP[3]"
+								(keyup)="otpController($event,otp5,otp3)"
+							>
+							</ion-input>
+							<ion-input
+								type="tel"
+								class="otp_input"
+								#otp5
+								required
+								maxLength="1"
+								[(ngModel)]="OTP[4]"
+								(keyup)="otpController($event,otp6,otp4)"
+							>
+							</ion-input>
+							<ion-input
+								type="tel"
+								class="otp_input"
+								#otp6
+								required
+								maxLength="1"
+								[(ngModel)]="OTP[5]"
+								(keyup)="otpController($event,'',otp5)"
+							>
+							</ion-input>
+						</ion-col>
+					</ion-row>
+					<div class="resend_code">
+						<div *ngIf="couterNotZero">Resend code in {{counterString}}</div>
+						<div (click)="loginFunc()" *ngIf="!couterNotZero && resendOTP">
+							RESEND CODE
+						</div>
+					</div>
+					<form>
+						<ion-button expand="block" (click)="continueFunc()" class="btn_main"
+							>Continue
+							<ion-icon slot="end" name="chevron-forward-outline"></ion-icon
+						></ion-button>
+					</form>
+				</div>
+			</ion-card-content>
+		</ion-card>
+	</div>
+	<div class="powered_by_text">Powered by Contrivelabs</div>
+</ion-content>

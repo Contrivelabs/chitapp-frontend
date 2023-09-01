@@ -1,0 +1,44 @@
+<ion-header>
+	<ion-toolbar>
+		<ion-title>Message</ion-title>
+		<ion-buttons slot="end">
+			<ion-button (click)="dismissModal()">Close</ion-button>
+		</ion-buttons>
+	</ion-toolbar>
+</ion-header>
+<ion-content>
+	<div class="showGrup">
+		<div class="showCont" *ngFor="let u of userList; let i=index;">
+			<div class="showContIcon">
+				<ion-icon name="person-outline"></ion-icon>
+				<div class="showContClose" (click)="removeUser(i)">
+					<ion-icon name="close-outline"></ion-icon>
+				</div>
+			</div>
+			<div class="showContName">{{u['name']}}</div>
+		</div>
+	</div>
+	<textarea
+		placeholder="Enter message"
+		#myInput
+		id="myInput"
+		rows="5"
+		maxlength="500"
+		[(ngModel)]="messageContent"
+	></textarea>
+	<!--ion-textarea
+			placeholder="Enter message"
+			type="text" (keyup)="resize()"
+			autoGrow="true"
+			style="min-height: 100px"
+			rows="5"
+		></ion-textarea-->
+	<ion-button
+		expand="block"
+		type="submit"
+		class="btn_main"
+		style="margin: 0px 6px; width: calc(100% - 12px)"
+		(click)="sendMessage()"
+		>Send</ion-button
+	>
+</ion-content>

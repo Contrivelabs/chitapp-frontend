@@ -1,0 +1,140 @@
+<ion-header>
+	<ion-toolbar>
+		<ion-title>{{monthEdit?'Update Auction':'Add Auction'}}</ion-title>
+		<ion-buttons slot="end">
+			<ion-button (click)="dismissModal()">Close</ion-button>
+		</ion-buttons>
+	</ion-toolbar>
+</ion-header>
+<ion-content>
+	<form [formGroup]="formChit" (ngSubmit)="formChitSubmit()">
+		<ion-item>
+			<ion-label position="fixed" class="ion_label">Auction Number</ion-label>
+			<span>{{monthNo}}</span>
+		</ion-item>
+		<ion-item>
+			<ion-label position="fixed" class="ion_label">Chit Amount</ion-label>
+			<span>{{chitAmount | currency:'INR':'symbol':'.0':'en-IN'}}</span>
+		</ion-item>
+		<ion-item>
+			<ion-label position="fixed" class="ion_label">Chit Taken by</ion-label>
+			<ion-select formControlName="chit_taken_user" (change)="changeUser()">
+				<ion-select-option value="{{a['_id']}}" *ngFor="let a of userList"
+					>{{a['name'] || a['mobile']}}</ion-select-option
+				>
+			</ion-select>
+		</ion-item>
+		<ion-item>
+			<ion-label position="fixed" class="ion_label"
+				>Chit Taken Amount</ion-label
+			>
+			<ion-input
+				type="text"
+				placeholder="Enter taken amount"
+				formControlName="takenAmount"
+				class="form-control"
+				(input)="onTakenAmountChange($event)"
+			></ion-input>
+		</ion-item>
+		<div class="resend_code">
+			<div
+				*ngIf="f?.['takenAmount']?.touched && f?.['takenAmount']?.invalid"
+				class="alert alert-danger"
+			>
+				<div *ngIf="f?.['takenAmount']?.errors?.['required']">
+					Taken amount is required.
+				</div>
+				<div *ngIf="f?.['takenAmount']?.errors?.['pattern']">
+					Please enter valid taken amount.
+				</div>
+			</div>
+		</div>
+		<ion-item>
+			<ion-label position="fixed" class="ion_label">Due Amount</ion-label>
+			<ion-input
+				type="text"
+				placeholder="Enter due amount"
+				formControlName="payAmount"
+				class="form-control"
+			></ion-input>
+		</ion-item>
+		<div class="resend_code">
+			<div
+				*ngIf="f?.['payAmount']?.touched && f?.['payAmount']?.invalid" 
+				class="alert alert-danger"
+			>
+				<div *ngIf="f?.['payAmount']?.errors?.['required']">Due amount is required.</div>
+				<div *ngIf="f?.['payAmount']?.errors?.['pattern']">
+					Please enter valid pay amount.
+				</div>
+			</div>
+		</div>
+		<ion-item>
+			<ion-label position="fixed" class="ion_label"
+				>Dividend Amount (Kasar)</ion-label
+			>
+			<ion-input
+				type="text"
+				placeholder="Enter kasar amount"
+				formControlName="kaserAmount"
+				class="form-control"
+			></ion-input>
+		</ion-item>
+		<div class="resend_code">
+			<div
+				*ngIf="f?.['kaserAmount']?.touched && f?.['kaserAmount']?.invalid"
+				class="alert alert-danger"
+			>
+				<div *ngIf="f?.['kaserAmount']?.errors?.['required']">
+					Kaser amount is required.
+				</div>
+				<div *ngIf="f?.['kaserAmount']?.errors?.['pattern']">
+					Please enter valid kaser amount.
+				</div>
+			</div>
+		</div>
+		<ion-item>
+			<ion-label position="fixed" class="ion_label">Auction Date</ion-label>
+			<!--ion-datetime
+				displayFormat="D MMM, YYYY"
+				formControlName="auctionDate"
+				max="2050-12-31"
+			></ion-datetime-->
+
+			<ion-input
+			value="{{ auctionDate | date: 'MMM d, y' }}"
+			id="date"
+			class="form-control"
+			placeholder="Select Date"
+		  ></ion-input>
+		  <ion-popover trigger="date" [keepContentsMounted]="true">
+			<ng-template>
+			  <ion-datetime
+				presentation="datetime"
+				[(ngModel)]="auctionDate"
+				[ngModelOptions]="{standalone: true}"
+				max="2050-12-31"
+			  ></ion-datetime>
+			</ng-template>
+		  </ion-popover>
+		</ion-item>
+		<div class="resend_code">
+			<div
+				
+				*ngIf="f?.['auctionDate']?.touched && f?.['auctionDate']?.invalid" 
+				class="alert alert-danger"
+			>
+				<div *ngIf="f?.['auctionDate']?.errors?.['required']">
+					Auction date is required.
+				</div>
+			</div>
+		</div>
+		<ion-button
+			expand="block"
+			type="submit"
+			class="btn_main"
+			[disabled]="!formChit.valid || auctionDate==''"
+			>{{monthEdit?'Update':'Save'}}</ion-button
+		>
+	</form>
+</ion-content>

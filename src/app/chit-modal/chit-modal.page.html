@@ -1,0 +1,160 @@
+<ion-header>
+	<ion-toolbar>
+		<ion-title>{{editFlg?'Update':'Add'}} Group</ion-title>
+		<ion-buttons slot="end">
+			<ion-button (click)="dismissModal()">Close</ion-button>
+		</ion-buttons>
+	</ion-toolbar>
+</ion-header>
+<ion-content>
+	<form [formGroup]="formChit" (ngSubmit)="formChitSubmit()">
+		<ion-item>
+			<ion-label position="fixed" class="ion_label">Group Name</ion-label>
+			<ion-input
+				type="text"
+				placeholder="Enter Group Name"
+				formControlName="chitName"
+				class="form-control"
+			></ion-input>
+		</ion-item>
+		<div class="resend_code">
+			<div
+			*ngIf="f?.['chitName']?.touched && f?.['chitName']?.invalid"
+				class="alert alert-danger"
+			>
+				<div *ngIf="f?.['chitName']?.errors?.['required']">Group name is required.</div>
+			</div>
+		</div>
+		<ion-item>
+			<ion-label position="fixed" class="ion_label">Chit Amount</ion-label>
+			<ion-input
+				type="text"
+				placeholder="Enter Chit Amount"
+				formControlName="chitAmount"
+				class="form-control"
+			></ion-input>
+		</ion-item>
+		<div class="resend_code">
+			<div
+			*ngIf="f?.['chitAmount']?.touched && f?.['chitAmount']?.invalid"
+				class="alert alert-danger"
+			>
+				<div *ngIf="f?.['chitAmount']?.errors?.['required']">Chit amount is required.</div>
+				<div *ngIf="f?.['chitAmount']?.errors?.['pattern']">
+					Please enter valid chit amount.
+				</div>
+			</div>
+		</div>
+		<ion-item>
+			<ion-label position="fixed" class="ion_label">Total Months</ion-label>
+			<ion-input
+				type="text"
+				placeholder="Enter Count"
+				formControlName="totalMonth"
+				class="form-control"
+			></ion-input>
+		</ion-item>
+		<div class="resend_code">
+			<div
+			*ngIf="f?.['totalMonth']?.touched && f?.['totalMonth']?.invalid"
+				class="alert alert-danger"
+			>
+				<div *ngIf="f?.['totalMonth']?.errors?.['required']">Total month is required.</div>
+				<div *ngIf="f?.['totalMonth']?.errors?.['pattern']">
+					Please enter valid total months.
+				</div>
+			</div>
+		</div>
+		<ion-item>
+			<ion-label position="fixed" class="ion_label">Total Members</ion-label>
+			<ion-input
+				type="text"
+				placeholder="Enter Count"
+				formControlName="totalUser"
+				class="form-control"
+			></ion-input>
+		</ion-item>
+		<div class="resend_code">
+			<div
+				*ngIf="f?.['totalUser']?.touched && f?.['totalUser']?.invalid"
+				class="alert alert-danger"
+			>
+			<div *ngIf="f?.['totalUser']?.errors?.['required']">Total member is required.</div>
+				<div *ngIf="f?.['totalUser']?.errors?.['pattern']">
+					Please enter valid total members.
+				</div>
+			</div>
+		</div>
+		<ion-item>
+			<ion-label position="fixed" class="ion_label"
+				>Monthly Auction Date</ion-label
+			>
+			<!--ion-datetime
+				displayFormat="DD"
+				formControlName="monthlyAuctionDate"
+			></ion-datetime-->
+			<ion-select formControlName="monthlyAuctionDate" (change)="changeUser()">
+				<ion-select-option value="{{a}}" *ngFor="let a of monthlyList"
+					>{{a}}</ion-select-option
+				>
+			</ion-select>
+		</ion-item>
+		<div class="resend_code">
+			<div
+				*ngIf="f?.['monthlyAuctionDate']?.touched && f?.['monthlyAuctionDate']?.invalid"
+				class="alert alert-danger"
+			>
+				<div *ngIf="f?.['monthlyAuctionDate']?.errors?.['required']">
+					Every month at required.
+				</div>
+			</div>
+		</div>
+		<!--ion-item>
+			<ion-label position="fixed" class="ion_label">Chit Start Date</ion-label>
+			<ion-datetime
+				displayFormat="D MMM, YYYY"
+				formControlName="chitStartsOn"
+				max="2050-12-31"
+			></ion-datetime>
+		</ion-item-->
+
+		<ion-item>
+			<ion-label position="fixed" class="ion_label">Chit Start Date</ion-label>
+	  
+			<ion-input
+			  value="{{ chitStartsOn | date: 'MMM d, y' }}"
+			  id="date"
+			  class="form-control"
+			  placeholder="Select Date"
+			></ion-input>
+			<ion-popover trigger="date" [keepContentsMounted]="true">
+			  <ng-template>
+				<ion-datetime
+				  presentation="datetime"
+				  [(ngModel)]="chitStartsOn"
+				  [ngModelOptions]="{standalone: true}"
+				  max="2050-12-31"
+				></ion-datetime>
+			  </ng-template>
+			</ion-popover>
+		  </ion-item>
+
+		<div class="resend_code">
+			<div
+			*ngIf="f?.['chitStartsOn']?.touched && f?.['chitStartsOn']?.invalid"
+				class="alert alert-danger"
+			>
+				<div *ngIf="f?.['chitStartsOn']?.errors?.['required']">
+					Starting date is required.
+				</div>
+			</div>
+		</div>
+		<ion-button
+			expand="block"
+			type="submit"
+			class="btn_main"
+			[disabled]="!formChit.valid || chitStartsOn == ''"
+			>{{editFlg?'Update':'Save'}}</ion-button
+		>
+	</form>
+</ion-content>

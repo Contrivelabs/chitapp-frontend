@@ -1,0 +1,61 @@
+<ion-header>
+	<ion-toolbar>
+		<ion-title>Payment Status for month {{payMonthData['chit_no']}}</ion-title>
+		<ion-buttons slot="end">
+			<ion-button (click)="dismissModal()">Close</ion-button>
+		</ion-buttons>
+	</ion-toolbar>
+</ion-header>
+<ion-content>
+	<ion-card style="margin: 0px">
+		<div class="col_100">
+			<ion-buttons slot="end" class="ion_btn">
+				<ion-button (click)="messageModal()" class="ion_msg_btn"
+					><ion-icon
+						name="chatbox-ellipses-outline"
+						style="padding-right: 5px"
+					></ion-icon>
+					Message</ion-button
+				>
+			</ion-buttons>
+		</div>
+		<ion-segment
+			(ionChange)="segmentChanged($event)"
+			 value="all"
+			style="background: #fff"
+		>
+			<ion-segment-button value="all">
+				<ion-label>All</ion-label>
+			</ion-segment-button>
+			<ion-segment-button value="paid">
+				<ion-label>Paid</ion-label>
+			</ion-segment-button>
+			<ion-segment-button value="unpaid">
+				<ion-label>Unpaid</ion-label>
+			</ion-segment-button>
+		</ion-segment>
+	</ion-card>
+	<ion-list>
+		<ion-item
+			*ngFor="let p of userList; let i = index;"
+			class="ion-no-padding u_item"
+			style="--background: transparent"
+			lines="none"
+		>
+			<div class="month_count">{{p['name']?p['name'].split('')[0]:'C'}}</div>
+			<div class="pay_details">
+				<div class="pay_details_top">
+					<div class="pay_taken_amount_user">{{p['name']}}</div>
+				</div>
+				<div class="pay_details_bottom">
+					<div class="pay_month_amount" style="color: #b2b6c5">
+						{{p['mobile']}}
+					</div>
+					<div></div>
+				</div>
+			</div>
+
+			<div class="userTgl ion_checbox_css" (click)="userTglFunc(p)" [ngClass]="{'checked': paid_users_dic[p['_id']]}"><ion-icon name="checkbox-outline"></ion-icon></div>
+		</ion-item>
+	</ion-list>
+</ion-content>

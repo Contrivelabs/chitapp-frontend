@@ -1,0 +1,137 @@
+ion-content {
+	--ion-background-color: #f3f8fe;
+}
+ion-card {
+	background: #fff;
+	border-radius: 12px;
+	box-shadow: rgb(0 0 0 / 20%) 0px 1px 1px -1px,
+		rgb(0 0 0 / 14%) 0px 0px 1px 0px, rgb(0 0 0 / 10%) 0px 1px 1px 0px;
+}
+.chit_subtitle {
+	width: 50%;
+	float: left;
+	font-size: 12px;
+	color: #828ebd;
+	text-transform: uppercase;
+}
+.chit_people_count {
+	float: right;
+	width: auto;
+	text-align: right;
+	background-color: #e4e8f8;
+	padding: 5px 15px;
+	border-radius: 50px;
+}
+.chit_people_count ion-icon {
+	float: right;
+	font-size: 18px;
+}
+.chit_people_count_n {
+	margin-left: 5px;
+	float: right;
+	color: #7278a1;
+	margin-top: 1px;
+}
+.chit_title {
+	clear: both;
+	margin-top: 10px;
+	float: left;
+	width: 100%;
+	margin-bottom: 10px;
+	font-weight: bold;
+	color: #3d4584;
+}
+.col_50 {
+	width: 50%;
+	float: left;
+}
+.col_tt {
+	font-size: 12px;
+	color: #828ebd;
+	text-transform: uppercase;
+}
+.col_bt {
+	color: #3d4584;
+	margin-top: 6px;
+	font-size: 13px;
+}
+.ion_icon {
+	font-size: 18px;
+	line-height: 20px;
+	float: left;
+	margin-right: 5px;
+}
+ion-title {
+	color: #828ebd;
+	text-transform: uppercase;
+	font-size: 14px;
+}
+ion-label {
+	color: #828ebd !important;
+	text-transform: uppercase;
+	font-size: 13px !important;
+	font-weight: 500 !important;
+}
+.month_count {
+	float: left;
+	background-color: #e4e8f8;
+	border-radius: 50px;
+	font-size: 14px;
+	color: #7278a1;
+	font-weight: bold;
+	margin: 0px 10px;
+	width: 50px;
+	height: 50px;
+	text-align: center;
+	line-height: 50px;
+	text-transform: uppercase;
+}
+ion-item.u_item {
+	padding-left: 0px;
+	background-color: #fff;
+	background-color: #fff;
+	padding: 10px 0px;
+	border-bottom: 1px solid #f3f8fd;
+}
+.item-inner {
+	padding-right: 0px;
+}
+.pay_details {
+	width: calc(100% - 70px);
+	float: left;
+}
+.pay_details_top,
+.pay_details_bottom {
+	float: left;
+	width: 100%;
+}
+.pay_taken_amount {
+	clear: both;
+	float: left;
+	width: auto;
+	font-weight: 500;
+	color: #3d4584;
+	font-size: 13px;
+	text-transform: uppercase;
+}
+.pay_taken_uname {
+	float: right;
+	width: auto;
+	text-align: right;
+	border-radius: 50px;
+	font-size: 12px;
+	color: #828ebd;
+	text-transform: uppercase;
+}
+.pay_month_amount {
+	float: left;
+	width: auto;
+	color: #3d4584;
+	margin-top: 6px;
+	font-size: 13px;
+	font-weight: 500;
+}
+ion-list {
+	padding-top: 0px;
+	padding-bottom: 0px;
+}
