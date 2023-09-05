@@ -212,9 +212,9 @@ export class ChitViewPage implements OnInit {
 		});
 		modal.onDidDismiss().then((data) => {
 			let flg = data['data'];
-			if (flg) {
+			//if (flg) {
 				this.get_chit_data();
-			}
+			//}
 		});
 		return await modal.present();
 	}
@@ -379,10 +379,31 @@ export class ChitViewPage implements OnInit {
 		return await modal.present();
 	}
 
-	parcentageCheck(paid:any=0){
+	sum = (items:any, prop:any)=>{
+    return items.reduce( function(a:any, b:any){
+        return Number(a) + Number(b[prop]);
+    }, 0);
+};
+
+
+	parcentageCheck(p:any={}){
 		var num:number=0;
-		num=Number((paid/this.chitDataObj['total_users'])*100)
-		return `${num} ${100-num}`;
+		var amountPaid = 0;
+		var className = '';
+		for(const a of p['payment_list'] || []){
+			if('amount_paid' in a && !isNaN(a['amount_paid'])){
+				amountPaid = amountPaid + Number(a['amount_paid']);
+			}
+		}
+		num=Number((amountPaid/Number(p['chit_taken_amount']))*100);
+		if(this.chitDataObj['c_user']==this.c_user){
+			if(num >= 100){
+				className = 'm_grn';
+			}else if(num>0){
+				className = 'm_org';
+			}
+		}
+		return [`${num} ${100-num}`, className];
 	}
 
 	totalUserCount(){

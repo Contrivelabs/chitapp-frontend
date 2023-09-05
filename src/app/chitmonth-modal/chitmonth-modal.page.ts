@@ -177,11 +177,11 @@ export class ChitmonthModalPage implements OnInit {
 	onTakenAmountChange(event:any) {
 		let _v = event.target.value;
 		if (!isNaN(_v)) {
-			let _pa = Math.ceil(Number(_v) / this.chitData['total_month']);
+			let _pa = Math.ceil(Number(_v) / this.chitData['total_users']);
 			if (this.chitData['chit_amount'] < Number(_v)) {
 				return;
 			}
-			let _ka = this.chitData['chit_amount'] / this.chitData['total_month'] - _pa;
+			let _ka = this.chitData['chit_amount'] / this.chitData['total_users'] - _pa;
 			this.formChit.patchValue({ payAmount: _pa, kaserAmount: Math.ceil(_ka) });
 		}
 	}

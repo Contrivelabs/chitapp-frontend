@@ -3,6 +3,7 @@ import { ModalController, ToastController } from '@ionic/angular';
 import { ApiService, AuthenticationService, StorageService } from '../shared/services';
 import { NavParams } from '@ionic/angular';
 import { MessagePage } from '../message/message.page';
+import { PayModalPage } from '../pay-modal/pay-modal.page';
 
 @Component({
 	selector: 'app-payuser',
@@ -18,6 +19,7 @@ export class PayuserPage implements OnInit {
 	public userList = this.navParams.get('userList');
 	payMonthData: any = this.navParams.get('payMonthData');
 	fulluserlist: any = this.navParams.get('userList');
+	payment_list_dic:any={};
 	constructor(
 		private modalController: ModalController,
 		private apiService: ApiService,
@@ -41,6 +43,7 @@ export class PayuserPage implements OnInit {
 	}
 	paid_users_dic:any = {};
 	async ngOnInit() {
+		this.payment_list_dic = {};
 		await this.storageService.get(('currentUser')).then((val)=>{
 			this.currentUser = val;
 			this.c_user = this.currentUser['user_id'];
@@ -51,8 +54,19 @@ export class PayuserPage implements OnInit {
 		paid_users.forEach((k:any)=>{
 			this.paid_users_dic[k]=1;
 		})
-		for (const f of _olist) {
-			_list.push(f);
+		let payment_list_dic:any = this.payMonthData['payment_list'] || [];
+		payment_list_dic.forEach((k:any)=>{
+			this.payment_list_dic[[k['paid_user'], k['no']].join('_')]=k;
+		})
+
+		console.log(this.payment_list_dic);
+
+		for (var f of _olist) {
+			var flist = this.chitData['chit_users_dic'][f['_id']];
+			for(var a=1,a_l=flist;a<=a_l;a++){
+				f['no'] = a;
+				_list.push(Object.assign({}, f));
+			}
 		}
 		this.userList = _list;
 	}
@@ -66,23 +80,41 @@ export class PayuserPage implements OnInit {
 		var _list = [];
 		var _olist = [...this.fulluserlist];
 		if (this.tabId == 'all') {
-			for (const f of _olist) {
-				_list.push(f);
+			for (var f of _olist) {
+				var flist = this.chitData['chit_users_dic'][f['_id']];
+				for(var a=1,a_l=flist;a<=a_l;a++){
+					f['no'] = a;
+					_list.push(Object.assign({}, f));
+				}
 			}
 			this.userList = _list;
 		} else if (this.tabId == 'paid') {
-			let paid_users = this.payMonthData['paid_users'];
-			for (const f of _olist) {
-				if (f['_id'] in this.paid_users_dic) {
-					_list.push(f);
+			for (var f of _olist) {
+				var flist = this.chitData['chit_users_dic'][f['_id']];
+				for(var a=1,a_l=flist;a<=a_l;a++){
+					f['no'] = a;
+					if([f['_id'], f['no']].join('_') in this.payment_list_dic){
+						var _dic:any = this.payment_list_dic[[f['_id'], f['no']].join('_')];
+						if(_dic['amount_paid']>=this.payMonthData['chit_pay_amout']){
+							_list.push(Object.assign({}, f));
+						}
+					}
 				}
 			}
 			this.userList = _list;
 		} else {
-			let paid_users = this.payMonthData['paid_users'];
-			for (const f of _olist) {
-				if (!(f['_id'] in this.paid_users_dic)) {
-					_list.push(f);
+			for (var f of _olist) {
+				var flist = this.chitData['chit_users_dic'][f['_id']];
+				for(var a=1,a_l=flist;a<=a_l;a++){
+					f['no'] = a;
+					if([f['_id'], f['no']].join('_') in this.payment_list_dic){
+						var _dic:any = this.payment_list_dic[[f['_id'], f['no']].join('_')];
+						if(_dic['amount_paid']<this.payMonthData['chit_pay_amout']){
+							_list.push(Object.assign({}, f));
+						}
+					}else{
+						_list.push(Object.assign({}, f));
+					}
 				}
 			}
 			this.userList = _list;
@@ -127,5 +159,77 @@ export class PayuserPage implements OnInit {
 			this.cgiCalled = true;
 		});
 		return await modal.present();
+	}
+
+
+	parcentageCheck(p:any={}){
+		var num:number=0;
+		var amountPaid = 0;
+		var amountFullyRec=0;
+		var className = '';
+		var amountRecvble = p['chit_taken_amount'];
+		for(let k in this.payment_list_dic){
+			let a:any=this.payment_list_dic[k];
+			if('amount_paid' in a && !isNaN(a['amount_paid'])){
+				amountPaid = amountPaid + Number(a['amount_paid']);
+				if(a['amount_paid']>=p['chit_pay_amout']){
+					amountFullyRec = amountFullyRec+1;
+				}
+			}
+		}
+		num=Number((amountPaid/Number(p['chit_taken_amount']))*100);
+		if(this.chitData['c_user']==this.c_user){
+			if(num >= 100){
+				className = 'm_grn';
+			}else if(num>0){
+				className = 'm_org';
+			}
+		}
+		return [`${num} ${100-num}`, className, amountFullyRec, amountPaid, (amountRecvble-amountPaid)];
+	}
+
+
+	async editTglFunc(p:any){
+		var orgDic:any={};
+		if([p['_id'], p['no']].join('_') in this.payment_list_dic){
+			orgDic= this.payment_list_dic[[p['_id'], p['no']].join('_')];
+		}
+
+		let modal = await this.modalController.create({
+			component: PayModalPage,
+			cssClass: '',
+			componentProps: {
+				chitData: this.chitData,
+				payMonthData: this.payMonthData,
+				memberDetails: p,
+				payment_list_dic: orgDic
+			},
+		});
+		modal.onDidDismiss().then((data) => {
+			if(typeof data['data']=='object'){
+				this.payment_list_dic = Object.assign(this.payment_list_dic, data['data']);
+				console.log('NEW', this.payment_list_dic, data['data'])
+			}
+		});
+		return await modal.present();
+	}
+
+	payUserBar(k:any={}){
+		var parc:any=0;
+		//this.payment_list_dic[[k['paid_user'], k['no']].join('_')]=k;
+		var ap=0;
+		var clr:any='';
+		//console.log(k);
+		if([k['_id'], k['no']].join('_') in this.payment_list_dic){
+			var _dic:any = this.payment_list_dic[[k['_id'], k['no']].join('_')];
+			ap = _dic['amount_paid'] || 0;
+			parc=Number((ap/Number(this.payMonthData['chit_pay_amout']))*100);
+			if(parc>=100){
+				clr = '#4CAF50';
+			}else if(parc>0){
+				clr='#FF9800';
+			}
+		}
+		return [[parc, '%'].join(''), clr, ap];
 	}
 }

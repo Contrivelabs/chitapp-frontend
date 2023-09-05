@@ -1,6 +1,19 @@
 <ion-header>
 	<ion-toolbar>
-		<ion-title>Payment Status for month {{payMonthData['chit_no']}}</ion-title>
+		<ion-title> 
+			<div
+			class="month_count" style="margin: 0px 10px 0px 0px;"><svg width="100%" height="100%" viewBox="0 0 40 40" class="donut">
+			<circle class="donut-hole" cx="20" cy="20" r="15.91549430918954" fill="#fff"></circle>
+			<circle class="donut-ring" cx="20" cy="20" r="15.91549430918954" fill="transparent" stroke-width="3.5"></circle>
+			<circle class="donut-segment donut-segment-4 {{parcentageCheck(payMonthData)[1]}}" cx="20" cy="20" r="15.91549430918954" fill="transparent" stroke-width="3.5" [attr.stroke-dasharray]="parcentageCheck(payMonthData)[0]" stroke-dashoffset="25"></circle>
+			<g class="donut-text donut-text-3">
+	
+				<text y="55%" transform="translate(0, 2)" >
+					<tspan x="50%" text-anchor="middle" class="donut-percent {{parcentageCheck(payMonthData)[1]}}">{{payMonthData['chit_no']}}</tspan>   
+				</text>
+			</g>
+		</svg> </div>
+		<span style="line-height: 48px;">Payment Status for month {{payMonthData['chit_no']}}</span></ion-title>
 		<ion-buttons slot="end">
 			<ion-button (click)="dismissModal()">Close</ion-button>
 		</ion-buttons>
@@ -8,7 +21,18 @@
 </ion-header>
 <ion-content>
 	<ion-card style="margin: 0px">
-		<div class="col_100">
+		<div class="col_100" style="padding: 10px 15px;height: 80px;">
+			<div style="float: left;">
+				<div style="margin-bottom: 5px;" class="col_tt">
+					<b>{{parcentageCheck(payMonthData)[2]}}</b> of <b>{{chitData['total_users']}}</b> fully paid
+				</div>
+				<div style="margin-bottom: 5px;"> <span class="col_tt"> Amount Received:</span> <span class="col_bt">
+					{{parcentageCheck(payMonthData)[3] | currency:'INR':'symbol':'.0':'en-IN'}}
+				</span></div>  
+				<div><span class="col_tt"> Amount Receivable: </span>
+					<span class="col_bt">{{parcentageCheck(payMonthData)[4] | currency:'INR':'symbol':'.0':'en-IN' }}</span>
+					</div>
+			</div>
 			<ion-buttons slot="end" class="ion_btn">
 				<ion-button (click)="messageModal()" class="ion_msg_btn"
 					><ion-icon
@@ -19,11 +43,7 @@
 				>
 			</ion-buttons>
 		</div>
-		<ion-segment
-			(ionChange)="segmentChanged($event)"
-			 value="all"
-			style="background: #fff"
-		>
+		<ion-segment (ionChange)="segmentChanged($event)"  value="all" style="background: #fff">
 			<ion-segment-button value="all">
 				<ion-label>All</ion-label>
 			</ion-segment-button>
@@ -42,20 +62,53 @@
 			style="--background: transparent"
 			lines="none"
 		>
-			<div class="month_count">{{p['name']?p['name'].split('')[0]:'C'}}</div>
+			<div class="month_count">{{p['name']?p['name'].split('')[0]:'M'}}{{p['no']}}</div>
 			<div class="pay_details">
 				<div class="pay_details_top">
 					<div class="pay_taken_amount_user">{{p['name']}}</div>
 				</div>
 				<div class="pay_details_bottom">
 					<div class="pay_month_amount" style="color: #b2b6c5">
-						{{p['mobile']}}
+						{{p['mobile']}} 
 					</div>
-					<div></div>
 				</div>
 			</div>
+			<div class="pay_details" style="margin-right: 10px;">
+				<div class="pay_details_top">
+					<div class="pay_month_amount" style="color: #b2b6c5;float:right;font-size: 11px;">{{payUserBar(p)[2] | currency:'INR':'symbol':'.0':'en-IN'}}/{{payMonthData['chit_pay_amout'] | currency:'INR':'symbol':'.0':'en-IN'}}</div>
+				</div>
+				<div class="pay_details_bottom">
+					<svg id="line-progress" height="12" width="100%" style="background: #e4e8f8;margin-right: 10px;
+			border-radius: 4px;">
+							<g class="progress-container">
+								<line x1="0"
+										y1="50%"
+										x2="100%"
+										y2="50%"
+										stroke-width="30" />
+							</g>
+							<g class="progress-content">
+								<line
+										x1="0" 
+										y1="50%"
+										[attr.x2]="payUserBar(p)[0]"
+										y2="50%"
+										[attr.stroke]="payUserBar(p)[1]" 
+										fill="transparent" 
+										stroke-dasharray="0%" 
+										stroke-dashoffset="0%" 
+										stroke-width="28" />
+							</g>
+							<!--text class="percentage" x="40%" y="55%">50%</text-->
+						</svg> 
+				</div>
+			</div>
+			
 
-			<div class="userTgl ion_checbox_css" (click)="userTglFunc(p)" [ngClass]="{'checked': paid_users_dic[p['_id']]}"><ion-icon name="checkbox-outline"></ion-icon></div>
+			<!--div class="userTgl ion_checbox_css" (click)="userTglFunc(p)" [ngClass]="{'checked': paid_users_dic[p['_id']]}"><ion-icon name="checkbox-outline"></ion-icon></div-->
+			<div class="userTgl ion_checbox_css" (click)="editTglFunc(p)">
+			<ion-icon name="create-outline" slot="icon-only"></ion-icon>
+			</div>
 		</ion-item>
 	</ion-list>
 </ion-content>

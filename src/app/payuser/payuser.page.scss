@@ -51,6 +51,7 @@ ion-content {
 	text-align: center;
 	line-height: 50px;
 	text-transform: uppercase;
+	min-width: 50px;
 }
 ion-item {
 	padding-left: 0px;
@@ -128,8 +129,14 @@ ion-label {
 }
 .ion_btn {
 	float: right;
-	margin-top: 5px;
+	margin-top: 15px;
 	margin-right: 2px;
+}
+
+.col_bt{
+	color: #3d4584;
+	margin-top: 6px;
+	font-size: 13px;
 }
 
 .ion_msg_btn {
@@ -141,12 +148,136 @@ ion-label {
 }
 
 .ion_checbox_css{
-	color: #e0e0e0;
-    font-size: 24px;
+	color: #9a9a9a;
+	font-size: 22px;
 }
 
 .ion_checbox_css.checked{
 	color: #3880ff;
     font-size: 24px;
 
+}
+
+.m_grn {
+	background: #96dc99;
+	color: #f0f5fe;
+	background: #e6ffe6;
+	color: #009688;
+}
+
+.m_org {
+	background: #dbeaf9;
+	color: #3d4584;
+}
+
+.col_50 {
+	width: 50%;
+	float: left;
+}
+
+.col_tt {
+	font-size: 12px;
+	color: #828ebd;
+	text-transform: uppercase;
+}
+
+.svg-item {
+	width: 100%;
+	font-size: 16px;
+	margin: 0 auto;
+}
+.donut-ring {
+	stroke: #EBEBEB;
+}
+
+.donut-segment {
+	transform-origin: center;
+	stroke: #FF6200;
+}
+
+.donut-segment-4 {
+	stroke: #ed1e79;
+}
+
+.segment-4{fill:#ed1e79;}
+
+
+.donut-text {
+	font-family: Arial, Helvetica, sans-serif;
+	fill: #FF6200;
+}
+
+.donut-text-3 {
+	fill: #778692;
+}
+
+.donut-label {
+	font-size: 0.28em;
+	font-weight: 700;
+	line-height: 1;
+	fill: #000;
+	transform: translateY(0.25em);
+}
+
+.donut-percent {
+	font-size: 11px;
+	line-height: 1;
+	transform: translateY(0.5em);
+	font-weight: bold;
+}
+
+.donut-data {
+	font-size: 0.12em;
+	line-height: 1;
+	transform: translateY(0.5em);
+	text-align: center;
+	text-anchor: middle;
+	color:#666;
+	fill: #666;
+	animation: donutfadelong 1s;
+}
+
+
+
+.svg-item {
+max-width:30%;
+display:inline-block;
+}
+
+
+.donut-segment-4.month_count_def {
+	stroke: #ffe9e7;
+	color: #e36b63;
+}
+
+.donut-text-3.month_count_def {
+	fill: #e36b63;
+}
+
+.donut-segment-4.m_grn {
+	stroke: #4CAF50;
+	color: #009688;
+}
+
+.donut-text-3.m_grn {
+	fill: #009688;
+}
+
+.donut-segment-4.m_org {
+	stroke: #FF9800;
+	color: #3d4584;
+}
+
+.donut-text-3.m_org {
+	fill: #3d4584;
+}
+
+
+.count_badge{
+	width: 33px;
+    height: 33px;
+    background: #f5f3f3;
+    color: #515050;
+    line-height: 27px;
+    border-radius: 3px !important;
 }

@@ -80,11 +80,11 @@
 				<svg width="100%" height="100%" viewBox="0 0 40 40" class="donut">
 					<circle class="donut-hole" cx="20" cy="20" r="15.91549430918954" fill="#fff"></circle>
 					<circle class="donut-ring" cx="20" cy="20" r="15.91549430918954" fill="transparent" stroke-width="3.5"></circle>
-					<circle class="donut-segment donut-segment-4" cx="20" cy="20" r="15.91549430918954" fill="transparent" stroke-width="3.5" [attr.stroke-dasharray]="parcentageCheck(p['paid_users'].length)" stroke-dashoffset="25" [ngClass]="{month_count_def: (p['paid_users'].length==0 && chitDataObj['c_user']==c_user), m_org: (p['paid_users'].length>0 && p['paid_users'].length !=chitDataObj['total_users'] && chitDataObj['c_user']==c_user), m_grn: (p['paid_users'].length ==chitDataObj['total_users'] && chitDataObj['c_user']==c_user)}"></circle>
+					<circle class="donut-segment donut-segment-4 {{parcentageCheck(p)[1]}}" cx="20" cy="20" r="15.91549430918954" fill="transparent" stroke-width="3.5" [attr.stroke-dasharray]="parcentageCheck(p)[0]" stroke-dashoffset="25"></circle>
 					<g class="donut-text donut-text-3">
 			
 						<text y="55%" transform="translate(0, 2)" >
-							<tspan x="50%" text-anchor="middle" class="donut-percent" [ngClass]="{month_count_def: (p['paid_users'].length==0 && chitDataObj['c_user']==c_user), m_org: (p['paid_users'].length>0 && p['paid_users'].length !=chitDataObj['total_users'] && chitDataObj['c_user']==c_user), m_grn: (p['paid_users'].length ==chitDataObj['total_users'] && chitDataObj['c_user']==c_user)}">{{p['chit_no']}}</tspan>   
+							<tspan x="50%" text-anchor="middle" class="donut-percent {{parcentageCheck(p)[1]}}">{{p['chit_no']}}</tspan>   
 						</text>
 					</g>
 				</svg>

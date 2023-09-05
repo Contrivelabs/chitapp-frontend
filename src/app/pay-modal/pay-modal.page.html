@@ -1,0 +1,130 @@
+<ion-header>
+	<ion-toolbar>
+		<ion-title>{{memberDetails['name']}} ({{ amount_paid | currency:'INR':'symbol':'.0':'en-IN'}}/{{payMonthData['chit_pay_amout'] | currency:'INR':'symbol':'.0':'en-IN'}})</ion-title>
+		<ion-buttons slot="end">
+			<ion-button (click)="dismissModal()">Close</ion-button>
+		</ion-buttons>
+	</ion-toolbar>
+</ion-header>
+<ion-content>
+
+	<form [formGroup]="paymentUser" (ngSubmit)="paymentSubmit()">
+		<ion-item>
+			<!--ion-label position="fixed" class="ion_label">&nbsp;</ion-label-->
+		<ion-list style="width: 100%;">
+			<ion-radio-group
+				[allowEmptySelection]="false"
+				value="Banquet"
+				[(ngModel)]="PaymentType"
+				[ngModelOptions]="{standalone: true}" (ionChange)="radioChangeFunc($event)"
+			>
+				<ion-item no-lines lines="none" class="ion-no-padding" style="float:left;">
+					<ion-label class="ion-radio-label">Full payment</ion-label>
+					<ion-radio slot="start" value="full"></ion-radio>
+				</ion-item>
+	
+				<ion-item no-lines lines="none" class="ion-no-padding">
+					<ion-label class="ion-radio-label">Part payment</ion-label>
+					<ion-radio slot="start" value="part"></ion-radio>
+				</ion-item>
+			</ion-radio-group>
+		</ion-list>
+	</ion-item>
+		<ion-item [disabled]="PaymentType=='full'">
+			<ion-label position="fixed" class="ion_label">Amount</ion-label>
+			<ion-input
+				type="text"
+				placeholder="Enter Amount"
+				formControlName="paymentAmount"
+				class="form-control" 
+			></ion-input>
+		</ion-item>
+		<div class="resend_code">
+			<div
+			*ngIf="f?.['paymentAmount']?.touched && f?.['paymentAmount']?.invalid"
+				class="alert alert-danger"
+			>
+				<div *ngIf="f?.['paymentAmount']?.errors?.['required']">Amount is required.</div>
+				<div *ngIf="f?.['paymentAmount']?.errors?.['pattern']">
+					Please enter valid amount.
+				</div>
+			</div>
+		</div>
+		<ion-item>
+			<ion-label position="fixed" class="ion_label">Date</ion-label>
+			<ion-input
+			value="{{ paymentDate | date: 'MMM d, y' }}"
+			id="date"
+			class="form-control"
+			placeholder="Select Date"
+		  ></ion-input>
+		  <ion-popover trigger="date" [keepContentsMounted]="true">
+			<ng-template>
+			  <ion-datetime
+				presentation="datetime"
+				[(ngModel)]="paymentDate"
+				[ngModelOptions]="{standalone: true}"
+				max="2050-12-31"
+			  ></ion-datetime>
+			</ng-template>
+		  </ion-popover>
+		</ion-item>
+		<div class="resend_code">
+			<div
+				
+				*ngIf="f?.['paymentDate']?.touched && f?.['paymentDate']?.invalid" 
+				class="alert alert-danger"
+			>
+				<div *ngIf="f?.['paymentDate']?.errors?.['required']">
+					Payment date is required.
+				</div>
+			</div>
+		</div>
+		<ion-item>
+			<ion-label position="fixed" class="ion_label">Mode</ion-label>
+			<ion-select formControlName="paymentMode">
+				<ion-select-option value="Cash">Cash</ion-select-option>
+				<ion-select-option value="Online">Online</ion-select-option>
+			</ion-select>
+		</ion-item>
+		<ion-item>
+			<ion-label position="fixed" class="ion_label">Collected by</ion-label>
+			<ion-input
+				type="text"
+				placeholder="Enter name"
+				formControlName="collectedBy"
+				class="form-control"
+			></ion-input>
+		</ion-item>
+		<div class="resend_code">
+			<div
+			*ngIf="f?.['collectedBy']?.touched && f?.['collectedBy']?.invalid"
+				class="alert alert-danger"
+			>
+				<div *ngIf="f?.['collectedBy']?.errors?.['required']">Name is required.</div>
+			</div>
+		</div>
+		<ion-button
+			expand="block"
+			type="submit"
+			class="btn_main"
+			[disabled]="!paymentUser.valid || paymentDate==''"
+			>Update</ion-button
+		>
+	</form>
+
+	<ion-grid>
+  <ion-row class="tbl_header">
+    <ion-col>Amount</ion-col>
+    <ion-col>Date</ion-col>
+    <ion-col>Mode</ion-col>
+		<ion-col>CollectedBy</ion-col>
+  </ion-row>
+	<ion-row *ngFor="let row of payment_list_dic['amount_list']">
+    <ion-col>{{row['amount'] | currency:'INR':'symbol':'.0':'en-IN' }}</ion-col>
+    <ion-col>{{row['payment_date'] | date: 'MMM d, y'}}</ion-col>
+    <ion-col>{{row['mode']}}</ion-col>
+		<ion-col>{{row['collected_by']}}</ion-col>
+  </ion-row>
+</ion-grid>
+</ion-content>
