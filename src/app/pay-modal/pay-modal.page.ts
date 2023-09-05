@@ -121,6 +121,9 @@ export class PayModalPage implements OnInit {
 				this.payment_list_dic = {amount_paid:  Number(this.amount_paid) + Number(_dic['paymentAmount']), no: this.memberDetails['no'], paid_user: this.memberDetails['_id'], amount_list: [adic]}
 				this.amount_paid = this.payment_list_dic['amount_paid'];
 			}
+			this.paymentUser.controls['paymentAmount'].setValue((this.payMonthData['chit_pay_amout'] - this.payment_list_dic['amount_paid']));
+			this.paymentDate='';
+			//this.paymentUser.controls['collectedBy'].setValue('');
 		} else {
 			this.presentToast(res['text'], 2000, 'danger');
 		}

@@ -1,0 +1,13 @@
+{
+	"/api": {
+		"target": "https://dizzy-puce-cap.cyclic.app",
+		"secure": false,
+		"pathRewrite": {
+			"^/api": ""
+		},
+		"headers": {
+			"Access-Control-Allow-Origin": "*"
+		}
+	}
+
+}

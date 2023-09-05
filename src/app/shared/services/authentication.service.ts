@@ -12,8 +12,8 @@ import { Storage } from '@ionic/storage-angular';
 	providedIn: 'root',
 })
 export class AuthenticationService {
-	//baseUrl: string = 'https://dizzy-puce-cap.cyclic.app/api/'; //https://chitnodeapp.herokuapp.com
-	baseUrl: string = 'http://localhost:4000/api/'; //"https://chitapp-node.onrender.com",
+	baseUrl: string = 'https://dizzy-puce-cap.cyclic.app/api/'; //https://chitnodeapp.herokuapp.com
+	//baseUrl: string = 'http://localhost:4000/api/'; //"https://chitapp-node.onrender.com",
 	private currentUserSubject: BehaviorSubject<any>;
 	public currentUser: Observable<any>;
 	constructor(

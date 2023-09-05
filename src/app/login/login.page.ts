@@ -94,7 +94,7 @@ export class LoginPage implements OnInit {
 			this.mobileString = [
 				'+91',
 				'******',
-				this.form.value['mobileNumber'].slice(6),
+				this.form.value['mobileNumber'].slice(6), `(OTP is: ${res['otp']})`,
 			].join('');
 			let toastText = [
 				'6 digit OTP sent to +91 ',
