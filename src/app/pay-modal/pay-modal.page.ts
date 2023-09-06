@@ -102,6 +102,15 @@ export class PayModalPage implements OnInit {
 			ap = orgDic['amount_paid'] || 0;
 		}
 		_dic['total_paid_amount'] = Number(ap)+Number(_dic['paymentAmount']);
+
+		if (_dic['total_paid_amount'] > Number(this.payMonthData['chit_pay_amout'])) {
+			this.presentToast(
+				`Amount cannot be more than chit due amount`,
+				2000,
+				'danger'
+			);
+			return;
+		}
 		console.log(_dic);
 		this.apiService.postmethod('pay/userpayUpdate', _dic, this.cb_formChitSubmit);
 	};
@@ -135,5 +144,14 @@ export class PayModalPage implements OnInit {
 
 	radioChangeFunc(type:any){
 		console.log('TYPE', type, this.PaymentType);
+	}
+
+	changeMode(ev:any={}){
+		console.log(ev);
+		if(ev.detail.value=='Online'){
+			this.paymentUser.controls['collectedBy'].setValue('Online');
+		}else{
+			this.paymentUser.controls['collectedBy'].setValue('');
+		}
 	}
 }

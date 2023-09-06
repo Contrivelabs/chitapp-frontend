@@ -109,7 +109,7 @@
 		  ></ion-input>
 		  <ion-popover trigger="date" [keepContentsMounted]="true">
 			<ng-template>
-			  <ion-datetime
+			  <ion-datetime [showDefaultButtons]="true"
 				presentation="datetime"
 				[(ngModel)]="auctionDate"
 				[ngModelOptions]="{standalone: true}"

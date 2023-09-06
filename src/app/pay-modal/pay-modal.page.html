@@ -60,7 +60,7 @@
 		  ></ion-input>
 		  <ion-popover trigger="date" [keepContentsMounted]="true">
 			<ng-template>
-			  <ion-datetime
+			  <ion-datetime [showDefaultButtons]="true"
 				presentation="datetime"
 				[(ngModel)]="paymentDate"
 				[ngModelOptions]="{standalone: true}"
@@ -82,7 +82,7 @@
 		</div>
 		<ion-item>
 			<ion-label position="fixed" class="ion_label">Mode</ion-label>
-			<ion-select formControlName="paymentMode">
+			<ion-select formControlName="paymentMode" (ionChange)="changeMode($event)">
 				<ion-select-option value="Cash">Cash</ion-select-option>
 				<ion-select-option value="Online">Online</ion-select-option>
 			</ion-select>
@@ -113,12 +113,12 @@
 		>
 	</form>
 
-	<ion-grid>
+	<ion-grid *ngIf="payment_list_dic['amount_list'].length">
   <ion-row class="tbl_header">
     <ion-col>Amount</ion-col>
     <ion-col>Date</ion-col>
     <ion-col>Mode</ion-col>
-		<ion-col>CollectedBy</ion-col>
+		<ion-col>Collected By</ion-col>
   </ion-row>
 	<ion-row *ngFor="let row of payment_list_dic['amount_list']">
     <ion-col>{{row['amount'] | currency:'INR':'symbol':'.0':'en-IN' }}</ion-col>
