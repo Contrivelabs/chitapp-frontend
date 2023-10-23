@@ -74,7 +74,7 @@ ion-row:last-child ion-col {
   border-bottom: solid 1px #e8eef4;
 }
 
-ion-item.item-disabled {
+.btn_main.item-disabled {
   cursor: default;
   opacity: 0.9 !important;
   pointer-events: none;

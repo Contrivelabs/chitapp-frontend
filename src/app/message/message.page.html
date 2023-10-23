@@ -7,32 +7,35 @@
 	</ion-toolbar>
 </ion-header>
 <ion-content>
-	<div class="showGrup">
-		<div class="showCont" *ngFor="let u of userList; let i=index;">
-			<div class="showContIcon">
-				<ion-icon name="person-outline"></ion-icon>
-				<div class="showContClose" (click)="removeUser(i)">
-					<ion-icon name="close-outline"></ion-icon>
+	<div class="showGroupBox">
+		<div class="showGrup">
+			<div class="showCont" *ngFor="let u of userList; let i=index;">
+				<div class="showContIcon">
+					<ion-icon name="person-outline"></ion-icon>
+					<div class="showContClose" (click)="removeUser(i)">
+						<ion-icon name="close-outline"></ion-icon>
+					</div>
 				</div>
+				<div class="showContName">{{u['name']}}</div>
 			</div>
-			<div class="showContName">{{u['name']}}</div>
 		</div>
-	</div>
-	<textarea
-		placeholder="Enter message"
-		#myInput
-		id="myInput"
-		rows="5"
-		maxlength="500"
-		[(ngModel)]="messageContent"
-	></textarea>
-	<!--ion-textarea
+		<div class="previewSection">
+			<div class="dueSummary">Due Summary</div>
+			<div *ngFor="let u of userList; let i=index;" class="previewSectionDiv">
+				<div class="showContName"><b style="text-transform: uppercase;">{{u['name']}}</b> chit amount {{u['balanceAmount'] | currency:'INR':'symbol':'.0':'en-IN'}} for {{u['no']}} chit</div>
+			</div>
+		</div>
+		<div class="dueSummary">Sample Message</div>
+		<textarea
 			placeholder="Enter message"
-			type="text" (keyup)="resize()"
-			autoGrow="true"
-			style="min-height: 100px"
+			#myInput
+			id="myInput"
 			rows="5"
-		></ion-textarea-->
+			maxlength="300"
+			[(ngModel)]="messageContent" readonly
+		></textarea>
+	</div>
+
 	<ion-button
 		expand="block"
 		type="submit"

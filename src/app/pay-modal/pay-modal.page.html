@@ -50,6 +50,7 @@
 				</div>
 			</div>
 		</div>
+
 		<ion-item>
 			<ion-label position="fixed" class="ion_label">Date</ion-label>
 			<ion-input
@@ -60,7 +61,7 @@
 		  ></ion-input>
 		  <ion-popover trigger="date" [keepContentsMounted]="true">
 			<ng-template>
-			  <ion-datetime [showDefaultButtons]="true"
+			  <ion-datetime 
 				presentation="datetime"
 				[(ngModel)]="paymentDate"
 				[ngModelOptions]="{standalone: true}"
@@ -70,8 +71,7 @@
 		  </ion-popover>
 		</ion-item>
 		<div class="resend_code">
-			<div
-				
+			<div	
 				*ngIf="f?.['paymentDate']?.touched && f?.['paymentDate']?.invalid" 
 				class="alert alert-danger"
 			>
@@ -113,7 +113,7 @@
 		>
 	</form>
 
-	<ion-grid *ngIf="payment_list_dic['amount_list'].length">
+	<ion-grid *ngIf="payment_list_dic['amount_list'] && payment_list_dic['amount_list'].length">
   <ion-row class="tbl_header">
     <ion-col>Amount</ion-col>
     <ion-col>Date</ion-col>

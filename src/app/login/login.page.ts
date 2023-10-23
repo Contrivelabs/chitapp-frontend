@@ -27,6 +27,8 @@ export class LoginPage implements OnInit {
 	couterNotZero: boolean = false;
 	resendOTP: boolean = false;
 	form: FormGroup = new FormGroup({});
+	newuser:boolean=false;
+	userName:string='';
 	constructor(
 		private fb: FormBuilder,
 		public navCtrl: NavController,
@@ -91,10 +93,13 @@ export class LoginPage implements OnInit {
 		console.log(res);
 		if ('message' in res) {
 			this.showOTPInput = true;
+			if('newuser' in res && res['newuser']){
+				this.newuser = true;
+			}
 			this.mobileString = [
 				'+91',
 				'******',
-				this.form.value['mobileNumber'].slice(6), `(OTP is: ${res['otp']})`,
+				this.form.value['mobileNumber'].slice(6)
 			].join('');
 			let toastText = [
 				'6 digit OTP sent to +91 ',
@@ -124,6 +129,10 @@ export class LoginPage implements OnInit {
 		console.log(this.OTP);
 		let otpVal = this.OTP.join('');
 		console.log(Number(otpVal));
+		if(this.newuser && this.userName==''){
+			this.presentToast('Please enter your name.', 2000, 'danger');
+			return;
+		}
 		if (otpVal.length < 6 || isNaN(+otpVal)) {
 			this.presentToast('OTP is incorrect.', 2000, 'danger');
 			return;
@@ -131,6 +140,8 @@ export class LoginPage implements OnInit {
 		console.log(otpVal, this.form.value);
 		let _dic = this.form.value;
 		_dic['otp'] = otpVal;
+		_dic['userName'] = this.userName || '';
+		_dic['newuser'] = this.newuser;
 		this.authenticationService.login(
 			'user/otpvalidate',
 			_dic,
@@ -140,7 +151,7 @@ export class LoginPage implements OnInit {
 
 	cb_continueFunc = (res:any) => {
 		if ('message' in res) {
-			this.presentToast(res['text'], 2000, 'success');
+			this.presentToast(res['text'], 5000, 'success');
 			this.router.navigateByUrl('/home');
 			//this.navCtrl.push(HomePage, {});
 		} else {

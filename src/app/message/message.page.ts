@@ -17,8 +17,10 @@ export class MessagePage implements OnInit {
 	tabId: string = 'all';
 	messageContent: string='';
 	datePipeString: string='';
+	userList:any=[];
+	userListDic:any={};
 	public chitData = this.navParams.get('chitData');
-	public userList = this.navParams.get('userList');
+	public userListOrg = this.navParams.get('userList');
 	payMonthData: any = this.navParams.get('payMonthData');
 	constructor(
 		private modalController: ModalController,
@@ -52,7 +54,36 @@ export class MessagePage implements OnInit {
 	}
 
 	ngOnInit() {
-		console.log('userList', this.userList, this.chitData, this.payMonthData);
+		this.userList = [];
+		this.userListDic={};
+		for(const a of this.payMonthData['payment_list'] || []){
+			if(a['paid_user'] in this.userListDic){
+				let pdic:any= this.userListDic[a['paid_user']];
+				let ba = (this.payMonthData['chit_pay_amout']*(pdic['no']+1)) - (pdic['paid']+ a['amount_paid']);
+				this.userListDic[a['paid_user']] = {paid: pdic['paid']+ a['amount_paid'], no: pdic['no']+1, balanceAmount: ba<0?0:ba};
+			}else{
+				let ba = this.payMonthData['chit_pay_amout'] - a['amount_paid'];
+				this.userListDic[a['paid_user']] = {paid: a['amount_paid'], no: 1, balanceAmount: ba<0?0:ba};
+			}
+		}
+
+		for(const a of this.userListOrg){
+			console.log(a);
+			if(a['_id'] in this.userListDic){
+				if(this.userListDic[a['_id']]['no']<a['no']){
+					let pdic:any = this.userListDic[a['_id']];
+					this.userListDic[a['_id']]['no'] = pdic['no']+1;
+					this.userListDic[a['_id']]['balanceAmount'] = pdic['balanceAmount']+this.payMonthData['chit_pay_amout'];
+				}
+			}else{
+				this.userListDic[a['_id']] = {paid: 0, no: 1, balanceAmount: this.payMonthData['chit_pay_amout']};
+			}
+			this.userListDic[a['_id']]['mobile'] = a['mobile'];
+			this.userListDic[a['_id']]['name'] = a['name'];
+		}
+
+		this.userList = Object.values(this.userListDic).filter((a:any)=> {return a['balanceAmount']>0;});
+		console.log('userList', this.userList, this.userListDic, this.payMonthData);
 		this.datePipeString = this.datePipe.transform(
 			this.payMonthData['auction_time'] || this.payMonthData['c_time'],
 			'dd-MM-yyyy'
@@ -61,36 +92,21 @@ export class MessagePage implements OnInit {
 		var dueMonth = this.datePipe.transform(Date.now(), 'MM');
 		var dueYear = new Date().getFullYear();
 		console.log(dueDate, dueMonth, dueYear);*/
-		this.messageContent = `Your chit amount of ${this.currencyPipe.transform(
-			this.payMonthData['chit_pay_amout'],
-			'INR',
-			'code',
-			'.0',
-			'en-IN'
-		)} is due from ${this.datePipeString}. Please make the payment. Thank you!
+		this.messageContent = `Your chit amount of [Amount due] is due from ${this.datePipeString}. Please make the payment. Thank you!
+		
 Group: ${this.chitData['name']}
-Chit Amount: ${this.currencyPipe.transform(
+Chit Value: ${this.currencyPipe.transform(
 			this.chitData['chit_amount'],
-			'INR',
-			'code',
-			'.0',
-			'en-IN'
-		)}
-Auction Amount: ${this.currencyPipe.transform(
-			this.payMonthData['chit_taken_amount'],
-			'INR',
-			'code',
-			'.0',
-			'en-IN'
-		)}
-Due Amount: ${this.currencyPipe.transform(
-			this.payMonthData['chit_pay_amout'],
-			'INR',
+			'INR ',
 			'code',
 			'.0',
 			'en-IN'
 		)}`;
+
+		
 		//Auction Date: ${this.datePipeString} of every month
+
+		//Your chit amount of INR {#var#} is due from {#var#}. Please make the payment. Thank you! Group: {#var#} Chit Value: {#var#}
 	}
 
 	removeUser(id: any) {
@@ -109,10 +125,34 @@ Due Amount: ${this.currencyPipe.transform(
 		var _dic:any = {};
 		var mobileList = [];
 		for (const a of this.userList) {
-			mobileList.push(Number(a['mobile']));
+			mobileList.push({mobile: Number(a['mobile']), messageContent:[this.currencyPipe.transform(
+				a['balanceAmount'],
+				'INR ',
+				'code',
+				'.0',
+				'en-IN'
+			), this.datePipeString, this.chitData['name'], this.currencyPipe.transform(
+						this.chitData['chit_amount'],
+						'INR ',
+						'code',
+						'.0',
+						'en-IN'
+					)].join('|')});
 		}
 		_dic['mobileList'] = mobileList;
-		_dic['messageContent'] = this.messageContent;
+		_dic['messageContent'] = [this.currencyPipe.transform(
+			this.payMonthData['chit_pay_amout'],
+			'INR ',
+			'code',
+			'.0',
+			'en-IN'
+		), this.datePipeString, this.chitData['name'], this.currencyPipe.transform(
+					this.chitData['chit_amount'],
+					'INR ',
+					'code',
+					'.0',
+					'en-IN'
+				)].join('|');
 		console.log(_dic);
 		//return;
 		this.apiService.postmethod('pay/sendmessage', _dic, this.cb_sendMessage);

@@ -76,6 +76,7 @@ export class PayModalPage implements OnInit {
 			this.amount_paid = this.payment_list_dic['amount_paid'];
 			this.paymentUser.controls['paymentAmount'].setValue((this.payMonthData['chit_pay_amout'] - this.payment_list_dic['amount_paid']));
 		}
+		this.paymentDate = new Date().toISOString();
 	}
 
 	get f() {
