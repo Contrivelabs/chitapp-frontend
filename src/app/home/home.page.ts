@@ -9,6 +9,7 @@ import { UserModalPage } from '../user-modal/user-modal.page';
 import { AuthenticationService, ApiService, StorageService } from '../shared/services';
 import { App } from '@capacitor/app';
 import { AlertController } from '@ionic/angular';
+import { Storage } from '@ionic/storage-angular';
 
 registerLocaleData(enIN);
 
@@ -18,6 +19,7 @@ registerLocaleData(enIN);
 	styleUrls: ['./home.page.scss'],
 })
 export class HomePage implements OnInit {
+	
 	currentUser: any={};
 	chitlist: [] = [];
 	c_user: string = '';
@@ -33,7 +35,8 @@ export class HomePage implements OnInit {
 		private storageService: StorageService,
 		private platform: Platform,
 		private alertController:AlertController,
-		  private ionRouterOutlet: IonRouterOutlet
+		  private ionRouterOutlet: IonRouterOutlet,
+			private storage: Storage
 
 	) {
 		this.authenticationService.currentUser.subscribe(
@@ -120,9 +123,10 @@ export class HomePage implements OnInit {
 		this.getChitFunc();
 	}
 
-	cb_getChitFunc = (res:any) => {
+	cb_getChitFunc = async (res:any) => {
 		if ('message' in res && res['message'] == 'done') {
 			this.chitlist = res['data'];
+			await this.storage?.set('currentUser', res['currentUser']);
 		}
 		console.log(res);
 	};

@@ -4,21 +4,21 @@ import { IonLoaderService } from './ion-loader.service';
 import { Http } from '@capacitor-community/http';
 
 @Injectable({
-	providedIn: 'root',
+  providedIn: 'root',
 })
 export class ApiService {
-	baseUrl: string = 'https://dizzy-puce-cap.cyclic.app/api/';
-	//baseUrl = 'http://localhost:4000/api/';
+  baseUrl: string = 'https://dizzy-puce-cap.cyclic.app/api/';
+  //baseUrl = 'http://localhost:4000/api/';
 
-	constructor(
-		private http: HttpClient,
-		private ionLoaderService: IonLoaderService
-	) {}
+  constructor(
+    private http: HttpClient,
+    private ionLoaderService: IonLoaderService
+  ) {}
 
-	postmethod = async (url = '', postdata:any, callback:any) => {
-		let apiurl = [this.baseUrl, url].join('');
-		this.ionLoaderService.simpleLoader();
-		  /*const options = {
+  postmethod = async (url = '', postdata: any, callback: any) => {
+    let apiurl = [this.baseUrl, url].join('');
+    this.ionLoaderService.simpleLoader();
+    /*const options = {
 			url: apiurl,
 			headers: { 'Content-Type': 'application/json' },
 			data: postdata,
@@ -36,37 +36,37 @@ export class ApiService {
 			console.log(JSON.stringify(error));
 			alert(JSON.stringify(error));
 		  });*/
-		this.http.post(apiurl, postdata).subscribe(
-			(res) => {
-				//setTimeout(()=>{
-					this.ionLoaderService.dismissLoader();
-				//  }, 100)
-				callback(res);
-			},
-			(error) => {
-				this.ionLoaderService.dismissLoader();
-				console.log(JSON.stringify(error));
-				alert(JSON.stringify(error));
-			}
-		);
-	};
+    this.http.post(apiurl, postdata).subscribe(
+      (res) => {
+        //setTimeout(()=>{
+        this.ionLoaderService.dismissLoader();
+        //  }, 100)
+        callback(res);
+      },
+      (error) => {
+        this.ionLoaderService.dismissLoader();
+        console.log(JSON.stringify(error));
+        alert(JSON.stringify(error));
+      }
+    );
+  };
 
-	getmethod(url = '', postdata:any, callback:any) {
-		let apiurl = [this.baseUrl, url].join('');
-		console.log(apiurl, postdata);
-		this.ionLoaderService.simpleLoader();
-		this.http.get(apiurl, postdata).subscribe(
-			(res) => {
-				setTimeout(()=>{
-					this.ionLoaderService.dismissLoader();
-				  }, 100)
-				callback(res);
-			},
-			(error) => {
-				this.ionLoaderService.dismissLoader();
-				console.log(error);
-				//alert(error);
-			}
-		);
-	}
+  getmethod(url = '', postdata: any, callback: any) {
+    let apiurl = [this.baseUrl, url].join('');
+    console.log(apiurl, postdata);
+    this.ionLoaderService.simpleLoader();
+    this.http.get(apiurl, postdata).subscribe(
+      (res) => {
+        setTimeout(() => {
+          this.ionLoaderService.dismissLoader();
+        }, 100);
+        callback(res);
+      },
+      (error) => {
+        this.ionLoaderService.dismissLoader();
+        console.log(error);
+        //alert(error);
+      }
+    );
+  }
 }

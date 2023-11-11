@@ -180,7 +180,7 @@
 					<ion-buttons class="add_user_icon" slot="end">
 						<ion-button
 						(click)="removeUserFromChitCount(chitDataObj['_id'], p)"><ion-icon name="remove-outline"></ion-icon></ion-button>
-						<ion-badge slot="end" class="count_badge">{{chitDataObj['chit_users_dic'][p]}}</ion-badge>
+						<ion-badge slot="end" class="count_badge">{{chitDataObj?.['chit_users_dic'][p]}}</ion-badge>
 						<ion-button
 							(click)="addUserToChit(chitDataObj['_id'], p)" [disabled]="chitDataObj['total_users']<=totalUserCount()"
 							><ion-icon name="add-outline"></ion-icon></ion-button>

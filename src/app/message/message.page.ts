@@ -1,10 +1,10 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { ModalController, ToastController } from '@ionic/angular';
-import { ApiService, AuthenticationService } from '../shared/services';
+import { ApiService, AuthenticationService, StorageService } from '../shared/services';
 import { NavParams } from '@ionic/angular';
 import { DatePipe, CurrencyPipe } from '@angular/common';
 import { IonLoaderService } from '../shared/services';
-
+import { Storage } from '@ionic/storage-angular';
 @Component({
 	selector: 'app-message',
 	templateUrl: './message.page.html',
@@ -30,8 +30,14 @@ export class MessagePage implements OnInit {
 		public toastController: ToastController,
 		private datePipe: DatePipe,
 		private currencyPipe: CurrencyPipe,
-		private ionLoaderService: IonLoaderService
-	) {}
+		private ionLoaderService: IonLoaderService,
+		private storageService: StorageService,
+		private storage: Storage
+	) {
+		this.authenticationService.currentUser.subscribe(
+			(r) => (this.currentUser = r)
+		);
+	}
 
 	@ViewChild('myInput')
 	myInput!: ElementRef;
@@ -53,7 +59,11 @@ export class MessagePage implements OnInit {
 		this.modalController.dismiss();
 	}
 
-	ngOnInit() {
+	async ngOnInit() {
+		await this.storageService.get(('currentUser')).then((val)=>{
+			this.currentUser = val;
+			this.c_user = this.currentUser['user_id'];
+		});
 		this.userList = [];
 		this.userListDic={};
 		for(const a of this.payMonthData['payment_list'] || []){
@@ -153,17 +163,37 @@ Chit Value: ${this.currencyPipe.transform(
 					'.0',
 					'en-IN'
 				)].join('|');
+				_dic['plan'] = this.currentUser['plan'] || 'trail';
+				if(_dic['plan']=='trail'){
+					_dic['smsCount'] = this.currentUser['smsCount'] || 20;
+					_dic['smsSentCount'] = this.currentUser['smsSentCount'] || 0;
+				}else{
+					_dic['smsSentCount'] = this.payMonthData['smsSentCount'] || 0;
+				}
+				_dic['user_id'] = this.currentUser['user_id'];
+				_dic['chit_month_id'] = this.payMonthData['_id'];
+				
 		console.log(_dic);
 		//return;
 		this.apiService.postmethod('pay/sendmessage', _dic, this.cb_sendMessage);
 		return;
 	}
 
-	cb_sendMessage = (res:any) => {
+	cb_sendMessage = async (res:any) => {
 		this.ionLoaderService.dismissLoader();
 		if ('message' in res) {
+			if(res['message']=='done'){
 			this.presentToast(res['text'], 2000, 'success');
+			if(this.currentUser['plan']=='trail'){
+				this.currentUser['smsSentCount'] = res['smsSentCount'];
+				await this.storage?.set('currentUser', this.currentUser);
+			}else{
+				this.payMonthData['smsSentCount'] = res['smsSentCount'];
+			}
 			this.dismissModal();
+			}else{
+				this.presentToast(res['text'], 8000, 'warning');
+			}
 		} else {
 			this.presentToast(res['text'], 2000, 'danger');
 		}
