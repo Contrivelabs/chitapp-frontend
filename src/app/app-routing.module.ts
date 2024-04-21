@@ -68,7 +68,11 @@ const routes: Routes = [
 	{
 		path: 'paymodal',
 		loadChildren: ()=> import('./pay-modal/pay-modal.module').then(m=>m.PayModalPageModule)
-	}
+	},{
+		path: 'reports',
+		loadChildren: () =>
+			import('./reports/reports.module').then((m) => m.ReportsPageModule),
+	},
 ];
 
 @NgModule({

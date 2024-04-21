@@ -43,7 +43,7 @@ export class PayModalPage implements OnInit {
 			paymentMode:['Cash', [Validators.required]],
 			collectedBy: [
 				'',
-				[Validators.required],
+				[],
 			]
 		});
 		this.authenticationService.currentUser.subscribe(
@@ -75,6 +75,9 @@ export class PayModalPage implements OnInit {
 			this.PaymentType = 'part';
 			this.amount_paid = this.payment_list_dic['amount_paid'];
 			this.paymentUser.controls['paymentAmount'].setValue((this.payMonthData['chit_pay_amout'] - this.payment_list_dic['amount_paid']));
+			if('name' in this.memberDetails && this.memberDetails['name']!=''){
+				this.paymentUser.controls['collectedBy'].setValue(this.memberDetails['name']);
+			}
 		}
 		this.paymentDate = new Date().toISOString();
 	}
@@ -133,7 +136,9 @@ export class PayModalPage implements OnInit {
 			}
 			this.paymentUser.controls['paymentAmount'].setValue((this.payMonthData['chit_pay_amout'] - this.payment_list_dic['amount_paid']));
 			this.paymentDate='';
-			//this.paymentUser.controls['collectedBy'].setValue('');
+			if('name' in this.memberDetails && this.memberDetails['name']!=''){
+				this.paymentUser.controls['collectedBy'].setValue(this.memberDetails['name']);
+			}
 		} else {
 			this.presentToast(res['text'], 2000, 'danger');
 		}
@@ -152,7 +157,14 @@ export class PayModalPage implements OnInit {
 		if(ev.detail.value=='Online'){
 			this.paymentUser.controls['collectedBy'].setValue('Online');
 		}else{
+			if('name' in this.memberDetails && this.memberDetails['name']!=''){
+				this.paymentUser.controls['collectedBy'].setValue(this.memberDetails['name']);
+			}else
 			this.paymentUser.controls['collectedBy'].setValue('');
 		}
+	}
+
+	resetAmount(){
+		this.paymentUser.controls['paymentAmount'].setValue('');
 	}
 }

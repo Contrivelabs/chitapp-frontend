@@ -38,6 +38,7 @@
 				formControlName="paymentAmount"
 				class="form-control" 
 			></ion-input>
+			<ion-icon *ngIf="PaymentType!='full'" name="close-circle-outline" (click)="resetAmount()"></ion-icon>
 		</ion-item>
 		<div class="resend_code">
 			<div
