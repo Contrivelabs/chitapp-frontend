@@ -43,22 +43,23 @@ export class AuthenticationService {
     this.ionLoaderService.simpleLoader();
     this.storageService.clear();
     this.http.post(apiurl, postdata).subscribe(
-      (res: any) => {
+      async (res: any) => {
         console.log(res);
         this.ionLoaderService.dismissLoader();
         if ('message' in res && res['message'] == 'done') {
           console.log(res, 'res');
           let userDic = {
             user_id: res['id'],
+            name: res['name'] || '',
             chitCount: res['chitCount'],
             edate: res['subscription_endtime'],
             subscriptionStatus: res['subscription'],
             subscriptionOver: res['subscription_over'],
             plan: res['plan'] || '',
             smsCount: res['smsCount'] || 20,
-						smsSentCount: res['smsSentCount'] || 0
+						smsSentCount: res['smsSentCount'] || 0,
           };
-          this.storageService.store('currentUser', userDic);
+          await this.storageService.store('currentUser', userDic);
           this.currentUserSubject.next(userDic);
           callback(res);
         } else {

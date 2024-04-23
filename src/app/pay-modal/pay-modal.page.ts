@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ModalController, NavParams, ToastController } from '@ionic/angular';
 import { Router } from '@angular/router';
+import { Platform } from '@ionic/angular';
 import {
 	FormBuilder,
 	FormGroup,
@@ -33,8 +34,17 @@ export class PayModalPage implements OnInit {
 		public toastController: ToastController,
 		private router: Router,
 		private navParams: NavParams,
-		private storageService: StorageService
+		private storageService: StorageService,
+		private platform: Platform
 	) {
+
+		this.platform.backButton.subscribeWithPriority(10, () => {
+			console.log('Handler was called!');
+			var _dic:any={};
+			_dic[[this.memberDetails['_id'], this.memberDetails['no']].join('_')] = this.payment_list_dic;
+			this.modalController.dismiss(_dic);
+		});
+
 		this.paymentUser = fb.group({
 			paymentAmount: [
 				'',
@@ -67,7 +77,7 @@ export class PayModalPage implements OnInit {
 		});
 		this.paymentUser.controls['paymentAmount'].setValue(this.payMonthData['chit_pay_amout']);
 		//this.paymentDate = new Date(new Date()).toUTCString();
-		console.log(this.currentUser, this.c_user);
+		console.log('currentUser', this.currentUser, this.c_user);
 		console.log('chitData', this.chitData);
 		console.log('payMonthData', this.payMonthData);
 		console.log('memberDetails', this.memberDetails);
@@ -75,9 +85,9 @@ export class PayModalPage implements OnInit {
 			this.PaymentType = 'part';
 			this.amount_paid = this.payment_list_dic['amount_paid'];
 			this.paymentUser.controls['paymentAmount'].setValue((this.payMonthData['chit_pay_amout'] - this.payment_list_dic['amount_paid']));
-			if('name' in this.memberDetails && this.memberDetails['name']!=''){
-				this.paymentUser.controls['collectedBy'].setValue(this.memberDetails['name']);
-			}
+		}
+		if('name' in this.currentUser && this.currentUser['name']!=''){
+			this.paymentUser.controls['collectedBy'].setValue(this.currentUser['name']);
 		}
 		this.paymentDate = new Date().toISOString();
 	}
@@ -136,8 +146,8 @@ export class PayModalPage implements OnInit {
 			}
 			this.paymentUser.controls['paymentAmount'].setValue((this.payMonthData['chit_pay_amout'] - this.payment_list_dic['amount_paid']));
 			this.paymentDate='';
-			if('name' in this.memberDetails && this.memberDetails['name']!=''){
-				this.paymentUser.controls['collectedBy'].setValue(this.memberDetails['name']);
+			if('name' in this.currentUser && this.currentUser['name']!=''){
+				this.paymentUser.controls['collectedBy'].setValue(this.currentUser['name']);
 			}
 		} else {
 			this.presentToast(res['text'], 2000, 'danger');
@@ -153,12 +163,12 @@ export class PayModalPage implements OnInit {
 	}
 
 	changeMode(ev:any={}){
-		console.log(ev);
+		//console.log(ev);
 		if(ev.detail.value=='Online'){
 			this.paymentUser.controls['collectedBy'].setValue('Online');
 		}else{
-			if('name' in this.memberDetails && this.memberDetails['name']!=''){
-				this.paymentUser.controls['collectedBy'].setValue(this.memberDetails['name']);
+			if('name' in this.currentUser && this.currentUser['name']!=''){
+				this.paymentUser.controls['collectedBy'].setValue(this.currentUser['name']);
 			}else
 			this.paymentUser.controls['collectedBy'].setValue('');
 		}
@@ -166,5 +176,9 @@ export class PayModalPage implements OnInit {
 
 	resetAmount(){
 		this.paymentUser.controls['paymentAmount'].setValue('');
+	}
+
+	resetName(){
+		this.paymentUser.controls['collectedBy'].setValue('');
 	}
 }
