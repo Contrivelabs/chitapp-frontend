@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ModalController, NavParams, ToastController } from '@ionic/angular';
+import { AlertController, ModalController, NavParams, ToastController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { Platform } from '@ionic/angular';
 import {
@@ -26,9 +26,11 @@ export class PayModalPage implements OnInit {
 	paymentDate:any='';
 	PaymentType:any='full';
 	amount_paid:any=0;
+	lastPaymentAmount:any={};
 	constructor(
 		private modalController: ModalController,
 		private fb: FormBuilder,
+		private alertController: AlertController,
 		private authenticationService: AuthenticationService,
 		private apiService: ApiService,
 		public toastController: ToastController,
@@ -76,7 +78,6 @@ export class PayModalPage implements OnInit {
 			this.c_user = this.currentUser['user_id'];
 		});
 		this.paymentUser.controls['paymentAmount'].setValue(this.payMonthData['chit_pay_amout']);
-		//this.paymentDate = new Date(new Date()).toUTCString();
 		console.log('currentUser', this.currentUser, this.c_user);
 		console.log('chitData', this.chitData);
 		console.log('payMonthData', this.payMonthData);
@@ -90,6 +91,13 @@ export class PayModalPage implements OnInit {
 			this.paymentUser.controls['collectedBy'].setValue(this.currentUser['name']);
 		}
 		this.paymentDate = new Date().toISOString();
+		this.lastPaymentAmountFunc();
+	}
+
+	lastPaymentAmountFunc(){
+		if(this.payment_list_dic['amount_list'] && this.payment_list_dic['amount_list'].length)
+			this.lastPaymentAmount = Object.assign({}, this.payment_list_dic['amount_list'][this.payment_list_dic['amount_list'].length - 1]);
+		console.log(this.lastPaymentAmount);
 	}
 
 	get f() {
@@ -145,10 +153,11 @@ export class PayModalPage implements OnInit {
 				this.amount_paid = this.payment_list_dic['amount_paid'];
 			}
 			this.paymentUser.controls['paymentAmount'].setValue((this.payMonthData['chit_pay_amout'] - this.payment_list_dic['amount_paid']));
-			this.paymentDate='';
+			this.paymentDate = new Date().toISOString();
 			if('name' in this.currentUser && this.currentUser['name']!=''){
 				this.paymentUser.controls['collectedBy'].setValue(this.currentUser['name']);
 			}
+			this.lastPaymentAmountFunc();
 		} else {
 			this.presentToast(res['text'], 2000, 'danger');
 		}
@@ -180,5 +189,117 @@ export class PayModalPage implements OnInit {
 
 	resetName(){
 		this.paymentUser.controls['collectedBy'].setValue('');
+	}
+
+	editFlag:any=false;
+	editTglFunc(c:any){
+		console.log('C', c);
+		this.editFlag = true;
+	}
+
+
+	resetFunc(){
+		this.editFlag = false;
+	}
+
+	deleteFunc(c:any){
+		this.editFlag = false;
+		let _rdic = this.paymentUser.value;
+		_rdic['c_user'] = this.c_user;
+		_rdic['chit_id'] = this.payMonthData['chit_id'];
+		_rdic['chit_month_id'] = this.payMonthData['_id'];
+		_rdic['paid_user'] = this.memberDetails['_id'];
+		_rdic['paid_user_no'] = this.memberDetails['no'] || 1;
+		var _dic:any = this.payment_list_dic['amount_list'].pop();
+			console.log(_dic)
+			this.payment_list_dic['amount_paid'] = Number(this.amount_paid) - Number(_dic['amount']);
+			this.amount_paid = this.payment_list_dic['amount_paid'];
+			this.paymentUser.controls['paymentAmount'].setValue((this.payMonthData['chit_pay_amout'] - this.amount_paid));
+			_rdic['amount_paid'] = this.amount_paid;
+		this.apiService.postmethod('pay/userpayRemove', _rdic, this.cb_formChitRemove);
+	};
+
+
+	cb_formChitRemove = (res:any) => {
+		console.log(res);
+		if ('message' in res) {
+			this.presentToast(res['text'], 2000, 'success');
+			//this.dismissModal(true);
+		} else {
+			this.presentToast(res['text'], 2000, 'danger');
+		}
+	}
+
+	deleteConfirmFunc = (c:any) => {
+		this.alertController
+			.create({
+				header: 'Delete confirmation',
+				message: 'Do you want to delete the entry?',
+				buttons: [
+					{
+						text: 'Cancel',
+						role: 'cancel',
+						cssClass: 'secondary',
+						handler: (blah) => {},
+					},
+					{
+						text: 'Exit',
+						handler: () => {
+							this.deleteFunc(c);
+						},
+					},
+				],
+			})
+			.then((res) => {
+				res.present();
+			});
+	};
+
+	saveConfirmFunc = (c:any) => {
+		console.log('c', c);
+		console.log(this.lastPaymentAmount);
+		if(!c['amount'] || c['amount']=='' || c['amount']==null){
+			return this.presentToast('Amount is required.', 2000, 'danger');
+		}
+		var ptn = /^[0-9]{1,10}$/;
+		if(ptn.test(c['amount'])){
+			var ap:any=0;
+			if(Object.keys(this.payment_list_dic).length){
+				var orgDic:any = this.payment_list_dic;
+				ap = orgDic['amount_paid'] || 0;
+			}
+			let _dic = this.paymentUser.value;
+			var total_paid_amount = (Number(ap)+Number(c['amount']))-this.lastPaymentAmount['amount'];
+	
+			if (total_paid_amount > Number(this.payMonthData['chit_pay_amout'])) {
+				this.presentToast(
+					`Amount cannot be more than chit due amount`,
+					2000,
+					'danger'
+				);
+				return;
+			}
+
+		this.editFlag = false;
+		let _rdic = this.paymentUser.value;
+		_rdic['c_user'] = this.c_user;
+		_rdic['chit_id'] = this.payMonthData['chit_id'];
+		_rdic['chit_month_id'] = this.payMonthData['_id'];
+		_rdic['paid_user'] = this.memberDetails['_id'];
+		_rdic['paid_user_no'] = this.memberDetails['no'] || 1;
+		var _ndic:any = this.payment_list_dic['amount_list'];
+		console.log(_ndic)
+		this.payment_list_dic['amount_paid'] = Number(total_paid_amount);
+		this.amount_paid = this.payment_list_dic['amount_paid'];
+		_rdic['paymentAmount'] = (this.payMonthData['chit_pay_amout'] - this.amount_paid);
+		this.paymentUser.controls['paymentAmount'].setValue(_rdic['paymentAmount']);
+		_rdic['amount_paid'] = this.amount_paid;
+		_rdic['chit_pay_amount'] = Number(c['amount']);
+		console.log(_rdic);
+		this.apiService.postmethod('pay/userpayReUpdate', _rdic, this.cb_formChitRemove);
+		}else{
+			return this.presentToast('Please enter valid amount.', 2000, 'danger');
+		}
+		return;
 	}
 }

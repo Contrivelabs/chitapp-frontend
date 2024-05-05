@@ -1,8 +1,8 @@
 import { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.ionic.starter',
-  appName: 'CHIT_APP',
+  appId: 'io.contrivelabs.chitapp',
+  appName: 'Chitz',
   webDir: 'www',
   bundledWebRuntime: false
 };
