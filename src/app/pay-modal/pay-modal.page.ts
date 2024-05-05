@@ -216,6 +216,7 @@ export class PayModalPage implements OnInit {
 			this.amount_paid = this.payment_list_dic['amount_paid'];
 			this.paymentUser.controls['paymentAmount'].setValue((this.payMonthData['chit_pay_amout'] - this.amount_paid));
 			_rdic['amount_paid'] = this.amount_paid;
+			this.lastPaymentAmountFunc();
 		this.apiService.postmethod('pay/userpayRemove', _rdic, this.cb_formChitRemove);
 	};
 
@@ -225,6 +226,7 @@ export class PayModalPage implements OnInit {
 		if ('message' in res) {
 			this.presentToast(res['text'], 2000, 'success');
 			//this.dismissModal(true);
+			this.lastPaymentAmountFunc();
 		} else {
 			this.presentToast(res['text'], 2000, 'danger');
 		}
@@ -295,6 +297,7 @@ export class PayModalPage implements OnInit {
 		this.paymentUser.controls['paymentAmount'].setValue(_rdic['paymentAmount']);
 		_rdic['amount_paid'] = this.amount_paid;
 		_rdic['chit_pay_amount'] = Number(c['amount']);
+		this.lastPaymentAmountFunc();
 		console.log(_rdic);
 		this.apiService.postmethod('pay/userpayReUpdate', _rdic, this.cb_formChitRemove);
 		}else{
