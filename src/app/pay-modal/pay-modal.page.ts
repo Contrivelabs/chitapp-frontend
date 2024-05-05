@@ -243,7 +243,7 @@ export class PayModalPage implements OnInit {
 						handler: (blah) => {},
 					},
 					{
-						text: 'Exit',
+						text: 'Confirm',
 						handler: () => {
 							this.deleteFunc(c);
 						},
