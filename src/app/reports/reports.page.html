@@ -4,16 +4,48 @@
 			<ion-buttons slot="start">
 				<ion-menu-button menu="main-menu"></ion-menu-button>
 			</ion-buttons>
-			<ion-title>Reports</ion-title>
+			<ion-title>Total: <b style="color: #277a72;">{{totalCollections | currency:'INR':'symbol':'.0':'en-IN'}}</b></ion-title>
 			<ion-buttons slot="end">
-				<!--ion-button (click)="userModal()">
-					<ion-icon name="add" slot="icon-only"></ion-icon>
-				</ion-button-->
+				<ion-input
+			  value="{{ selectedDate | date: 'MMM d, y' }}"
+			  id="date"
+			  class="form-control"
+			  placeholder="Select Date"
+			></ion-input>
+			<ion-popover trigger="date" [keepContentsMounted]="true">
+			  <ng-template>
+				<ion-datetime #popoverDatetime
+				  presentation="datetime"
+				  [(ngModel)]="selectedDate"
+				  [ngModelOptions]="{standalone: true}"
+				  max="2050-12-31"
+					(ionChange)="dateChangeFunc();popoverDatetime.confirm(true);"
+				></ion-datetime>
+			  </ng-template>
+			</ion-popover>
 			</ion-buttons>
 		</ion-toolbar>
 	</ion-header>
 
 	<ion-content>
-	<h1 style="font-weight: bold;color: #3d4584;text-align: center;">Coming Soon!!!</h1>
+
+		<ion-grid *ngIf="gridData.length">
+			<ion-row class="tbl_header">
+				<ion-col size="2">Amount</ion-col>
+				<ion-col size="3">Chit</ion-col>
+				<ion-col size="3">Month</ion-col>
+				<ion-col size="4">Name</ion-col>
+			</ion-row>
+			<ion-row *ngFor="let row of gridData; let i=index;">
+				<ion-col size="2">
+					<span>{{row['amount'] | currency:'INR':'symbol':'.0':'en-IN' }}</span>
+				</ion-col>
+				<ion-col size="3">{{row['chit_name']}}</ion-col>
+				<ion-col size="3">{{row['chit_no']}} ({{row['auction_time'] | date: 'MMM d, y'}})</ion-col>
+				<ion-col size="4"><span class="month_count">{{row['pay_user_name']?row['pay_user_name'].split('')[0]:'M'}}{{row['pay_user_no']}}</span> {{row['pay_user_name']}}</ion-col>
+			</ion-row>
+		</ion-grid>
+			
+		
 	</ion-content>
 </div>

@@ -4,7 +4,7 @@ import { ModalController, ToastController } from '@ionic/angular';
 import { registerLocaleData } from '@angular/common';
 import enIN from '@angular/common/locales/en-IN';
 import { UserModalPage } from '../user-modal/user-modal.page';
-import { AuthenticationService, ApiService } from '../shared/services';
+import { AuthenticationService, ApiService, StorageService } from '../shared/services';
 
 registerLocaleData(enIN);
 
@@ -16,29 +16,34 @@ registerLocaleData(enIN);
 export class ReportsPage implements OnInit {
 	currentUser: any;
 	c_user: string = '';
-	userlist: [] = [];
+	reportsData: [] = [];
 	subscriptionStatus: any;
 	subscriptionDate: any;
 	subscriptionOver: any;
+	selectedDate:any;
+	gridData:any=[];
+	totalCollections:number = 0;
+	userDic:any={};
 	constructor(
 		private router: Router,
 		private modalController: ModalController,
 		private authenticationService: AuthenticationService,
 		public toastController: ToastController,
-		private apiService: ApiService
+		private apiService: ApiService,
+		private storageService: StorageService
 	) {
 		this.authenticationService.currentUser.subscribe(
 			(x) => (this.currentUser = x)
 		);
 	}
 
-	ngOnInit() {
-		//this.c_user = this.authenticationService.getUserId() || '';
-		//this.subscriptionStatus =
-			//this.authenticationService.getSubscriptionStatus();
-		//this.subscriptionDate = this.authenticationService.getSubscriptionDate();
-		//this.subscriptionOver = this.authenticationService.getSubscriptionOver();
-		//this.getUserFunc();
+	async ngOnInit() {
+		await this.storageService.get(('currentUser')).then((val:any)=>{
+			this.currentUser = val;
+			this.c_user = this.currentUser['user_id'];
+		});
+		this.selectedDate = new Date().toISOString();
+		this.getReportFunc();
 	}
 
 	async presentToast(m:any, t = 2000, c = 'dark') {
@@ -49,110 +54,66 @@ export class ReportsPage implements OnInit {
 		});
 		toast.present();
 	}
-
-	cb_getUserFunc = (res:any) => {
+	
+	cb_getReportFunc = (res:any) => {
 		if ('message' in res && res['message'] == 'done') {
-			this.userlist = res['data'];
+			this.reportsData = res['data'];
+			for(const a of res['udata']){
+				this.userDic[a['_id']] = a;
+			}
+			this.dateChangeFunc();
 		}
 		console.log(res);
 	};
 
-	getUserFunc = () => {
+	getReportFunc = () => {
 		let _dic = { c_user: this.c_user }; //{'user_id': this.currentUser['user_id'] || ''};
 		console.log('_dic', _dic);
-		this.apiService.postmethod('user/getMyUsers', _dic, this.cb_getUserFunc);
+		this.apiService.postmethod('chit/report', _dic, this.cb_getReportFunc);
 	};
 
 	logoutFunc = () => {
 		this.authenticationService.logout();
 	};
 
-	async checkUserSubscription() {
-		if (this.subscriptionStatus == 'N') {
-			if (this.subscriptionOver == 'Y') {
-				return this.presentToast(
-					'Your Trial version of Chitz has expired. Please contact support to renew subscription for an amazing Chitz experience!',
-					5000,
-					'warning'
-				);
+	async dateChangeFunc(){
+	console.log('selectedDate', this.selectedDate, this.reportsData);
+	this.gridData = [];
+	this.totalCollections = 0;
+	 for(const chit of this.reportsData){
+		 for(const month of [...chit['pay_mgmt']]){
+			if('payment_list' in month && month['payment_list']){
+				for(const user of [...month['payment_list']]){
+					if('amount_list' in user && user['amount_list']){
+					for(let pay of [...user['amount_list']]){
+						let npay:any={};
+						npay = pay;
+						var fullpaymentDate:any = pay['payment_date'];
+						var paymentDate:any = new Date(fullpaymentDate).setHours(0,0,0,0);
+						var selectedDate:any = new Date(this.selectedDate).setHours(0,0,0,0);
+						if(paymentDate==selectedDate){
+							npay['chit_name'] = chit['name'];
+							npay['chit_no'] = month['chit_no'];
+							npay['pay_user'] = user['paid_user'];
+							npay['pay_user_name'] =  '';
+							npay['pay_user_no'] = user['no'];
+							npay['auction_time'] = month['auction_time'];
+							if(user['paid_user'] in this.userDic){
+								if('name' in this.userDic[user['paid_user']] && this.userDic[user['paid_user']]['name']!='')
+									npay['pay_user_name'] = this.userDic[user['paid_user']]['name'];
+								else
+								npay['pay_user_name'] = this.userDic[user['paid_user']]['mobile'];
+							}
+							this.gridData.push(npay);
+							this.totalCollections = this.totalCollections + npay['amount'];
+						}
+					}
+				}
+				}
 			}
-		} else {
-			if (this.subscriptionOver == 'Y') {
-				return this.presentToast(
-					'Your Chitz subscription needs renewal. Please contact support to renew for the amazing Chitz experience!',
-					5000,
-					'warning'
-				);
 			}
 		}
+		console.log(this.gridData);
 	}
 
-	async userModal() {
-		if (this.subscriptionStatus == 'N') {
-			if (this.subscriptionOver == 'Y') {
-				return this.presentToast(
-					'Your Trial version of Chitz has expired. Please contact support to renew subscription for an amazing Chitz experience!',
-					5000,
-					'warning'
-				);
-			}
-		} else {
-			if (this.subscriptionOver == 'Y') {
-				return this.presentToast(
-					'Your Chitz subscription needs renewal. Please contact support to renew for the amazing Chitz experience!',
-					5000,
-					'warning'
-				);
-			}
-		}
-		let modal = await this.modalController.create({
-			component: UserModalPage,
-			cssClass: '',
-			componentProps: {
-				edit: false,
-			},
-		});
-		modal.onDidDismiss().then((data) => {
-			let flg = data['data'];
-			if (flg) {
-				this.getUserFunc();
-			}
-		});
-		return await modal.present();
-	}
-
-	async userEditModel(p: any) {
-		if (this.subscriptionStatus == 'N') {
-			if (this.subscriptionOver == 'Y') {
-				return this.presentToast(
-					'Your Trial version of Chitz has expired. Please contact support to renew subscription for an amazing Chitz experience!',
-					5000,
-					'warning'
-				);
-			}
-		} else {
-			if (this.subscriptionOver == 'Y') {
-				return this.presentToast(
-					'Your Chitz subscription needs renewal. Please contact support to renew for the amazing Chitz experience!',
-					5000,
-					'warning'
-				);
-			}
-		}
-		let modal = await this.modalController.create({
-			component: UserModalPage,
-			cssClass: '',
-			componentProps: {
-				edit: true,
-				userData: p,
-			},
-		});
-		modal.onDidDismiss().then((data) => {
-			let flg = data['data'];
-			if (flg) {
-				this.getUserFunc();
-			}
-		});
-		return await modal.present();
-	}
 }
