@@ -24,6 +24,7 @@ export class ReportsPage implements OnInit {
 	gridData:any=[];
 	totalCollections:number = 0;
 	userDic:any={};
+	chitCollectionData:any =[];
 	constructor(
 		private router: Router,
 		private modalController: ModalController,
@@ -80,6 +81,7 @@ export class ReportsPage implements OnInit {
 	console.log('selectedDate', this.selectedDate, this.reportsData);
 	this.gridData = [];
 	this.totalCollections = 0;
+	var temDic: any ={};
 	 for(const chit of this.reportsData){
 		 for(const month of [...chit['pay_mgmt']]){
 			if('payment_list' in month && month['payment_list']){
@@ -104,6 +106,13 @@ export class ReportsPage implements OnInit {
 								else
 								npay['pay_user_name'] = this.userDic[user['paid_user']]['mobile'];
 							}
+							if(!(chit['_id'] in temDic)){
+								temDic[chit['_id']] = {total : 0, _id: chit['_id']};
+								temDic[chit['_id']]['chit_name'] = chit['name'];
+								temDic[chit['_id']]['months'] = [];
+							}
+							temDic[chit['_id']]['months'].push(npay);
+							temDic[chit['_id']]['total'] = npay['amount'] + temDic[chit['_id']]['total'];
 							this.gridData.push(npay);
 							this.totalCollections = this.totalCollections + npay['amount'];
 						}
@@ -113,7 +122,8 @@ export class ReportsPage implements OnInit {
 			}
 			}
 		}
-		console.log(this.gridData);
+		console.log(this.gridData, temDic);
+		this.chitCollectionData = Object.values(temDic);
 	}
 
 }
