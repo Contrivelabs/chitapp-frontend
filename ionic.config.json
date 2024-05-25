@@ -7,7 +7,7 @@
   "proxies": [
     {
       "path": "/api",
-      "proxyUrl": "https://dizzy-puce-cap.cyclic.app"
+      "proxyUrl": "https://chitapp-node-production.up.railway.app"
     }
   ]
 }

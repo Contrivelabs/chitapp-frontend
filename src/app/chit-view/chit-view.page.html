@@ -8,6 +8,9 @@
 		<ion-title>{{chitDataObj['name']}} </ion-title>
 
 		<ion-buttons slot="end">
+			<ion-button style="color: red;" (click)="chitDelete()" *ngIf="chitDataObj['c_user']==c_user">
+				<ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+			</ion-button>
 			<ion-button
 				(click)="chitPageModal()"
 				*ngIf="chitDataObj['c_user']==c_user"

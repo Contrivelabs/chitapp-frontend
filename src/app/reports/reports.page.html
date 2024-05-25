@@ -4,7 +4,7 @@
 			<ion-buttons slot="start">
 				<ion-menu-button menu="main-menu"></ion-menu-button>
 			</ion-buttons>
-			<ion-title>Report</ion-title>
+			<ion-title>Collection Report</ion-title>
 			<ion-buttons slot="end">
 				<ion-input
 			  value="{{ selectedDate | date: 'MMM d, y' }}"
@@ -28,11 +28,17 @@
 	</ion-header>
 
 	<ion-content>
-<div style="color: #828ebd;
+		<ion-toolbar>
+<span style="color: #828ebd;
 text-transform: uppercase;
 font-size: 16px;
-margin: 15px 10px 10px 10px;">Total: <b style="color: #277a72;">{{totalCollections | currency:'INR':'symbol':'.0':'en-IN'}}</b></div>
+margin: 15px 10px 10px 10px;">Total: <b style="color: #277a72;">{{totalCollections | currency:'INR':'symbol':'.0':'en-IN'}}</b>
 
+		</span>
+<ion-buttons slot="end">
+	<ion-button  (click)="export()"><ion-icon name="reader-outline" style="color: #f44737;"></ion-icon></ion-button>
+</ion-buttons>
+</ion-toolbar>
 <ion-accordion-group #accordionGroup  *ngFor="let gridData of chitCollectionData">
   <ion-accordion value="{{gridData['_id']}}">
     <ion-item slot="header" color="light">
@@ -43,16 +49,18 @@ margin: 15px 10px 10px 10px;">Total: <b style="color: #277a72;">{{totalCollectio
     <div slot="content">
 			<ion-grid *ngIf="gridData['months'].length">
 				<ion-row class="tbl_header">
-					<ion-col size="3">Amount</ion-col>
+
 					<ion-col size="4">Month</ion-col>
 					<ion-col size="5">Name</ion-col>
+					<ion-col size="3">Amount</ion-col>
 				</ion-row>
 				<ion-row *ngFor="let row of gridData['months']; let i=index;">
+					
+					<ion-col size="4">{{row['chit_no']}} ({{row['auction_time'] | date: 'MMM d, y'}})</ion-col>
+					<ion-col size="5"><span class="month_count">{{row['pay_user_name']?row['pay_user_name'].split('')[0]:'M'}}{{row['pay_user_no']}}</span> {{row['pay_user_name']}}</ion-col>
 					<ion-col size="3">
 						<span>{{row['amount'] | currency:'INR':'symbol':'.0':'en-IN' }}</span>
 					</ion-col>
-					<ion-col size="4">{{row['chit_no']}} ({{row['auction_time'] | date: 'MMM d, y'}})</ion-col>
-					<ion-col size="5"><span class="month_count">{{row['pay_user_name']?row['pay_user_name'].split('')[0]:'M'}}{{row['pay_user_no']}}</span> {{row['pay_user_name']}}</ion-col>
 				</ion-row>
 			</ion-grid>	
 		</div>

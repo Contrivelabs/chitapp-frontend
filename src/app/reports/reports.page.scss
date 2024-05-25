@@ -64,7 +64,10 @@ ion-card {
 ion-title {
 	color: #828ebd;
 	text-transform: uppercase;
-	font-size: 14px;
+	font-size: 13px;
+	width: 100%;
+	padding-right: 0px;
+	padding-left: 0px;
 }
 ion-label {
 	color: #828ebd !important;

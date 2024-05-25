@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { registerLocaleData } from '@angular/common';
 import { ModalController } from '@ionic/angular';
 import enIN from '@angular/common/locales/en-IN';
@@ -39,7 +39,8 @@ export class ChitViewPage implements OnInit {
 		private apiService: ApiService,
 		private modalController: ModalController,
 		private alertController: AlertController,
-		private storageService: StorageService
+		private storageService: StorageService,
+		private router: Router
 	) {
 		this.authenticationService.currentUser.subscribe(
 			(r) => (this.currentUser = r)
@@ -460,4 +461,45 @@ if ('message' in res && res['message'] == 'done') {
 			this.get_chit_data();
 		}
 	};
+
+	chitDelete(){
+		this.alertController
+		.create({
+			header: 'Delete group',
+			message: 'Are you sure you want to delete this group permanently?',
+			buttons: [
+				{
+					text: 'Cancel',
+					role: 'cancel',
+					cssClass: 'secondary',
+					handler: (blah) => {},
+				},
+				{
+					text: 'Yes',
+					handler: () => {
+						console.log('CALLED DELETED');
+						let _dic:any = {};
+						_dic['chit_id'] = this.chitId;
+						this.apiService.postmethod(
+							'chit/deleteChit',
+							_dic,
+							this.cb_deleteChit
+						);
+					},
+				},
+			],
+		})
+		.then((res) => {
+			res.present();
+		});
+	}
+
+
+	cb_deleteChit = (res: any) => {
+		console.log(res);
+		if ('message' in res && res['message'] == 'done') {
+				this.presentToast(res['text'], 2000, 'success');
+				this.router.navigateByUrl('/home');
+			}
+		};
 }

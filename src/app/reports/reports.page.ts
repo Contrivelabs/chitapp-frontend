@@ -5,6 +5,16 @@ import { registerLocaleData } from '@angular/common';
 import enIN from '@angular/common/locales/en-IN';
 import { UserModalPage } from '../user-modal/user-modal.page';
 import { AuthenticationService, ApiService, StorageService } from '../shared/services';
+import { DatePipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
+import * as pdfMake from 'pdfmake/build/pdfmake';
+import * as pdfFonts from 'pdfmake/build/vfs_fonts';
+import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
+import { Platform } from '@ionic/angular';
+import { Browser } from '@capacitor/browser';
+
+
+(pdfMake as any).vfs = pdfFonts.pdfMake.vfs;
 
 registerLocaleData(enIN);
 
@@ -20,7 +30,7 @@ export class ReportsPage implements OnInit {
 	subscriptionStatus: any;
 	subscriptionDate: any;
 	subscriptionOver: any;
-	selectedDate:any;
+	selectedDate:any='';
 	gridData:any=[];
 	totalCollections:number = 0;
 	userDic:any={};
@@ -31,8 +41,12 @@ export class ReportsPage implements OnInit {
 		private authenticationService: AuthenticationService,
 		public toastController: ToastController,
 		private apiService: ApiService,
-		private storageService: StorageService
+		private storageService: StorageService,
+		public datepipe: DatePipe,
+		private currencyPipe: CurrencyPipe,
+		private platform: Platform
 	) {
+		this.selectedDate = new Date().toISOString();
 		this.authenticationService.currentUser.subscribe(
 			(x) => (this.currentUser = x)
 		);
@@ -55,7 +69,10 @@ export class ReportsPage implements OnInit {
 		});
 		toast.present();
 	}
-	
+	formatAmount(amount: number) {
+    return this.currencyPipe.transform(amount, 'INR', 'symbol', '.0-0', 'en-IN');
+  }
+
 	cb_getReportFunc = (res:any) => {
 		if ('message' in res && res['message'] == 'done') {
 			this.reportsData = res['data'];
@@ -125,5 +142,134 @@ export class ReportsPage implements OnInit {
 		console.log(this.gridData, temDic);
 		this.chitCollectionData = Object.values(temDic);
 	}
+
+	public export(): void {
+
+		var selectedDate:any =this.datepipe.transform(this.selectedDate, 'MMM d, y');
+		
+    let docDefinition:any = {
+      content: [
+        { text: `Collection Report ${selectedDate}`, style: "header", alignment: 'center' },
+        {
+          text:
+            `Total Amount: ${this.formatAmount(Number(this.totalCollections))}`,
+          style: "subheader",
+					fillColor: '#eeffee'
+        }
+      ],
+
+			styles: {
+				header: {
+					fontSize: 16,
+					bold: true,
+					margin: [0, 0, 0, 10]
+				},
+				subheader: {
+					fontSize: 14,
+					bold: true,
+					margin: [0, 10, 0, 5]
+				},
+				tableExample: {
+					margin: [0, 5, 0, 15]
+				},
+				tableHeader: {
+					bold: true,
+					fontSize: 12,
+					color: 'black'
+				}
+			},
+    };
+
+		for(const chit of this.chitCollectionData){
+			var tempDic:any = {text: `${chit['chit_name']} - ${this.formatAmount(Number(chit['total']))}`, fontSize: 14, bold: true, margin: [0, 20, 0, 8]};
+			docDefinition['content'].push(tempDic)
+			var tempTable:any={
+				style: 'tableExample',
+				table: {
+					headerRows: 1,
+					body: [
+						[{text: 'Month', style: 'tableHeader'}, {text: 'Name', style: 'tableHeader'}, {text: 'Amount', style: 'tableHeader'}],
+					]
+				},
+				layout: 'headerLineOnly'
+			};
+
+			for(const row of chit['months']){
+				var tempList:any =[`${row['chit_no']} (${this.datepipe.transform(row['auction_time'], 'MMM d, y')})`, `${row['pay_user_name']?row['pay_user_name'].split('')[0]:'M'}${row['pay_user_no']} - ${row['pay_user_name']}`, this.formatAmount(Number(row['amount']))];
+				tempTable['table']['body'].push(tempList);
+			}
+			console.log(tempList);
+			docDefinition['content'].push(tempTable);
+
+		}
+
+		let fn:any = `Collection_Report_${this.datepipe.transform(this.selectedDate, 'MMM_d_y')}.pdf`;
+		if (this.platform.is('hybrid')) {
+      // On a device
+      pdfMake.createPdf(docDefinition).getBase64(async (base64) => {
+        await this.downloadPdf(base64, fn);
+				//const savedFile:any = await this.savePdfToDevice(base64, fn);
+					//await this.previewPdf(base64);
+      //await this.openPdfFile(savedFile.uri);
+
+      });
+    } else {
+    pdfMake.createPdf(docDefinition).download(fn);
+		}
+  }
+
+	
+
+	private async openPdfFile(filePath: string) {
+    await Browser.open({ url: 'file://' + filePath });
+  }
+
+
+	private async savePdfToDevice(base64: string, fileName: string) {
+    try {
+      const result = await Filesystem.writeFile({
+        path: fileName,
+        data: base64,
+        directory: Directory.Documents,
+        encoding: Encoding.UTF8,
+        recursive: true,
+      });
+      console.log('File saved successfully:', result.uri);
+    } catch (error) {
+      console.error('Error saving file', error);
+    }
+  }
+
+  private async previewPdf(base64: string) {
+    const pdfBlob = this.base64ToBlob(base64, 'application/pdf');
+    const pdfUrl = URL.createObjectURL(pdfBlob);
+    await Browser.open({ url: pdfUrl });
+  }
+
+  private base64ToBlob(base64: string, contentType: string) {
+    const byteCharacters = atob(base64);
+    const byteNumbers = new Array(byteCharacters.length);
+    for (let i = 0; i < byteCharacters.length; i++) {
+      byteNumbers[i] = byteCharacters.charCodeAt(i);
+    }
+    const byteArray = new Uint8Array(byteNumbers);
+    return new Blob([byteArray], { type: contentType });
+  }
+
+	private async downloadPdf(base64: string, fileName:string) {
+    try {
+
+			const result = await Filesystem.writeFile({
+        path: fileName,
+        data: base64,
+        directory: Directory.Documents,
+        recursive: true
+      });
+      console.log('File saved successfully:', result.uri);
+      //console.log('File written successfully', result);
+    } catch (error) {
+      //console.error('Error writing file', error);
+    }
+  }
 
 }

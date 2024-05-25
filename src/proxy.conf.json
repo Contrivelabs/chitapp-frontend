@@ -1,6 +1,6 @@
 {
 	"/api": {
-		"target": "https://dizzy-puce-cap.cyclic.app",
+		"target": "https://chitapp-node-production.up.railway.app",
 		"secure": false,
 		"pathRewrite": {
 			"^/api": ""
