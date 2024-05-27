@@ -7,7 +7,7 @@ import { Http } from '@capacitor-community/http';
   providedIn: 'root',
 })
 export class ApiService {
-  baseUrl: string =  'https://chitapp-node-production.up.railway.app/api/';//'https://dizzy-puce-cap.cyclic.app/api/';
+  baseUrl: string =  'https://backend-app.contrivelabs.org/api/';//'https://chitapp-node-production.up.railway.app/api/';//'https://dizzy-puce-cap.cyclic.app/api/';
   //baseUrl = 'http://localhost:4000/api/';
 
   constructor(
