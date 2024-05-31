@@ -7,7 +7,7 @@
   "proxies": [
     {
       "path": "/api",
-      "proxyUrl": "https://chitapp-node-production.up.railway.app"
+      "proxyUrl": "https://backend-app.contrivelabs.org"
     }
   ]
 }

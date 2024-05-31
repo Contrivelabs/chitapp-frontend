@@ -1,6 +1,6 @@
 {
 	"/api": {
-		"target": "https://chitapp-node-production.up.railway.app",
+		"target": "https://backend-app.contrivelabs.org",
 		"secure": false,
 		"pathRewrite": {
 			"^/api": ""
