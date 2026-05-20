@@ -34,10 +34,17 @@
 					</div>
 			</div>
 			<ion-buttons slot="end" class="ion_btn">
-				<ion-button (click)="messageModal()" class="ion_msg_btn"
+				<ion-button (click)="reportModal()" class="ion_msg_btn" style="width: 100%;"
+					><ion-icon
+					  name="document-text-outline" 
+						style="padding-right: 5px;"
+					></ion-icon>
+					Report</ion-button
+				>
+				<ion-button (click)="messageModal()" class="ion_msg_btn" style="width: 100%;"
 					><ion-icon
 						name="chatbox-ellipses-outline"
-						style="padding-right: 5px"
+						style="padding-right: 5px;"
 					></ion-icon>
 					Message</ion-button
 				>

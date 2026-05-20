@@ -41,7 +41,6 @@ export class PayModalPage implements OnInit {
 	) {
 
 		this.platform.backButton.subscribeWithPriority(10, () => {
-			console.log('Handler was called!');
 			var _dic:any={};
 			_dic[[this.memberDetails['_id'], this.memberDetails['no']].join('_')] = this.payment_list_dic;
 			this.modalController.dismiss(_dic);
@@ -78,10 +77,6 @@ export class PayModalPage implements OnInit {
 			this.c_user = this.currentUser['user_id'];
 		});
 		this.paymentUser.controls['paymentAmount'].setValue(this.payMonthData['chit_pay_amout']);
-		console.log('currentUser', this.currentUser, this.c_user);
-		console.log('chitData', this.chitData);
-		console.log('payMonthData', this.payMonthData);
-		console.log('memberDetails', this.memberDetails);
 		if('amount_paid' in this.payment_list_dic){
 			this.PaymentType = 'part';
 			this.amount_paid = this.payment_list_dic['amount_paid'];
@@ -97,7 +92,6 @@ export class PayModalPage implements OnInit {
 	lastPaymentAmountFunc(){
 		if(this.payment_list_dic['amount_list'] && this.payment_list_dic['amount_list'].length)
 			this.lastPaymentAmount = Object.assign({}, this.payment_list_dic['amount_list'][this.payment_list_dic['amount_list'].length - 1]);
-		console.log(this.lastPaymentAmount);
 	}
 
 	get f() {
@@ -133,12 +127,10 @@ export class PayModalPage implements OnInit {
 			);
 			return;
 		}
-		console.log(_dic);
 		this.apiService.postmethod('pay/userpayUpdate', _dic, this.cb_formChitSubmit);
 	};
 
 	cb_formChitSubmit = (res:any) => {
-		console.log(res);
 		if ('message' in res) {
 			this.presentToast(res['text'], 2000, 'success');
 			//this.dismissModal(true);
@@ -164,15 +156,12 @@ export class PayModalPage implements OnInit {
 	}
 
 	changeUser() {
-		console.log(this.paymentUser.value, 'this.selectedUser');
 	}
 
 	radioChangeFunc(type:any){
-		console.log('TYPE', type, this.PaymentType);
 	}
 
 	changeMode(ev:any={}){
-		//console.log(ev);
 		if(ev.detail.value=='Online'){
 			this.paymentUser.controls['collectedBy'].setValue('Online');
 		}else{
@@ -193,7 +182,6 @@ export class PayModalPage implements OnInit {
 
 	editFlag:any=false;
 	editTglFunc(c:any){
-		console.log('C', c);
 		this.editFlag = true;
 	}
 
@@ -211,7 +199,6 @@ export class PayModalPage implements OnInit {
 		_rdic['paid_user'] = this.memberDetails['_id'];
 		_rdic['paid_user_no'] = this.memberDetails['no'] || 1;
 		var _dic:any = this.payment_list_dic['amount_list'].pop();
-			console.log(_dic)
 			this.payment_list_dic['amount_paid'] = Number(this.amount_paid) - Number(_dic['amount']);
 			this.amount_paid = this.payment_list_dic['amount_paid'];
 			this.paymentUser.controls['paymentAmount'].setValue((this.payMonthData['chit_pay_amout'] - this.amount_paid));
@@ -222,7 +209,6 @@ export class PayModalPage implements OnInit {
 
 
 	cb_formChitRemove = (res:any) => {
-		console.log(res);
 		if ('message' in res) {
 			this.presentToast(res['text'], 2000, 'success');
 			//this.dismissModal(true);
@@ -258,8 +244,6 @@ export class PayModalPage implements OnInit {
 	};
 
 	saveConfirmFunc = (c:any) => {
-		console.log('c', c);
-		console.log(this.lastPaymentAmount);
 		if(!c['amount'] || c['amount']=='' || c['amount']==null){
 			return this.presentToast('Amount is required.', 2000, 'danger');
 		}
@@ -290,7 +274,6 @@ export class PayModalPage implements OnInit {
 		_rdic['paid_user'] = this.memberDetails['_id'];
 		_rdic['paid_user_no'] = this.memberDetails['no'] || 1;
 		var _ndic:any = this.payment_list_dic['amount_list'];
-		console.log(_ndic)
 		this.payment_list_dic['amount_paid'] = Number(total_paid_amount);
 		this.amount_paid = this.payment_list_dic['amount_paid'];
 		_rdic['paymentAmount'] = (this.payMonthData['chit_pay_amout'] - this.amount_paid);
@@ -298,7 +281,6 @@ export class PayModalPage implements OnInit {
 		_rdic['amount_paid'] = this.amount_paid;
 		_rdic['chit_pay_amount'] = Number(c['amount']);
 		this.lastPaymentAmountFunc();
-		console.log(_rdic);
 		this.apiService.postmethod('pay/userpayReUpdate', _rdic, this.cb_formChitRemove);
 		}else{
 			return this.presentToast('Please enter valid amount.', 2000, 'danger');

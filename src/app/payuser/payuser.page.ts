@@ -4,6 +4,8 @@ import { ApiService, AuthenticationService, StorageService } from '../shared/ser
 import { NavParams } from '@ionic/angular';
 import { MessagePage } from '../message/message.page';
 import { PayModalPage } from '../pay-modal/pay-modal.page';
+import { Router } from '@angular/router';
+import { ReportsPage } from '../reports/reports.page';
 
 @Component({
 	selector: 'app-payuser',
@@ -26,7 +28,8 @@ export class PayuserPage implements OnInit {
 		private authenticationService: AuthenticationService,
 		private navParams: NavParams,
 		public toastController: ToastController,
-		private storageService: StorageService
+		private storageService: StorageService,
+		private router: Router
 	) {
 		this.authenticationService.currentUser.subscribe(
 			(x) => (this.currentUser = x)
@@ -58,9 +61,6 @@ export class PayuserPage implements OnInit {
 		payment_list_dic.forEach((k:any)=>{
 			this.payment_list_dic[[k['paid_user'], k['no']].join('_')]=k;
 		})
-
-		console.log(this.payment_list_dic);
-
 		for (var f of _olist) {
 			var flist = this.chitData['chit_users_dic'][f['_id']];
 			for(var a=1,a_l=flist;a<=a_l;a++){
@@ -71,9 +71,28 @@ export class PayuserPage implements OnInit {
 		this.userList = _list;
 	}
 
+	reportModal = async ()=>{
+    let modal = await this.modalController.create({
+			component: ReportsPage,
+			cssClass: '',
+			componentProps: {
+				chitData: this.chitData,
+				payMonthData: this.payMonthData,
+				from: 'popup'
+
+				
+			},
+		});
+		modal.onDidDismiss().then((data) => {
+			this.cgiCalled = true;
+		});
+		return await modal.present();
+	}
+
 	dismissModal() {
 		this.modalController.dismiss(this.cgiCalled);
 	}
+
 	segmentChanged(ev: any) {
 		this.userList = [];
 		this.tabId = ev.currentTarget.value;
@@ -139,7 +158,6 @@ export class PayuserPage implements OnInit {
 				}else{
 					delete this.paid_users_dic[f['_id']];
 				}
-				console.log(this.payMonthData, this.paid_users_dic)
 			} else {
 			}
 		});
@@ -208,7 +226,6 @@ export class PayuserPage implements OnInit {
 		modal.onDidDismiss().then((data) => {
 			if(typeof data['data']=='object'){
 				this.payment_list_dic = Object.assign(this.payment_list_dic, data['data']);
-				console.log('NEW', this.payment_list_dic, data['data'])
 			}
 		});
 		return await modal.present();
@@ -219,7 +236,6 @@ export class PayuserPage implements OnInit {
 		//this.payment_list_dic[[k['paid_user'], k['no']].join('_')]=k;
 		var ap=0;
 		var clr:any='';
-		//console.log(k);
 		if([k['_id'], k['no']].join('_') in this.payment_list_dic){
 			var _dic:any = this.payment_list_dic[[k['_id'], k['no']].join('_')];
 			ap = _dic['amount_paid'] || 0;

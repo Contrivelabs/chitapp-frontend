@@ -49,7 +49,7 @@ export class HomePage implements OnInit {
 		});
 
 		route.params.subscribe((val) => {
-			console.log('ROUTER CHANGE HOME', val);
+			//console.log('ROUTER CHANGE HOME', val);
 			//this.getChitFunc();
 		});
 
@@ -96,22 +96,22 @@ export class HomePage implements OnInit {
 
 	ionViewWillEnter() {
 		this.menuCtrl.enable(true);
-		console.log('ionViewWillEnter');
+		//console.log('ionViewWillEnter');
 	}
 	ionViewDidLoad() {
-		console.log('ionViewDidLoad');
+		//console.log('ionViewDidLoad');
 	}
 	ionViewWillLeave() {
-		console.log('ionViewWillLeave');
+		//console.log('ionViewWillLeave');
 	}
 	ionViewDidLeave() {
-		console.log('ionViewDidLeave');
+		//console.log('ionViewDidLeave');
 	}
 	ionViewWillUnload() {
-		console.log('ionViewWillUnload');
+		//console.log('ionViewWillUnload');
 	}
 	async ionViewDidEnter() {
-		console.log('ionViewDidEnter');
+		//console.log('ionViewDidEnter');
 		await this.storageService.get(('currentUser')).then((val)=>{
 			this.currentUser = val;
 			this.c_user = this.currentUser['user_id'];
@@ -128,12 +128,10 @@ export class HomePage implements OnInit {
 			this.chitlist = res['data'];
 			await this.storage?.set('currentUser', res['currentUser']);
 		}
-		console.log(res);
 	};
 
 	getChitFunc = () => {
 		let _dic = { c_user: this.c_user }; //"612b0c83ea542a8cc12a90c2" }; //{'user_id': this.currentUser['user_id'] || ''};
-		console.log('_dic', _dic);
 		this.apiService.postmethod('chit/all', _dic, this.cb_getChitFunc);
 	};
 
@@ -192,7 +190,6 @@ export class HomePage implements OnInit {
 			cssClass: '',
 		});
 		modal.onDidDismiss().then((data) => {
-			console.log('CLOSED CHIT POP', data);
 			let flg = data['data'];
 			if (flg) {
 				this.getChitFunc();

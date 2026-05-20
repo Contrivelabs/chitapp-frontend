@@ -78,7 +78,7 @@ export class MessagePage implements OnInit {
 		}
 
 		for(const a of this.userListOrg){
-			console.log(a);
+			
 			if(a['_id'] in this.userListDic){
 				if(this.userListDic[a['_id']]['no']<a['no']){
 					let pdic:any = this.userListDic[a['_id']];
@@ -93,15 +93,13 @@ export class MessagePage implements OnInit {
 		}
 
 		this.userList = Object.values(this.userListDic).filter((a:any)=> {return a['balanceAmount']>0;});
-		console.log('userList', this.userList, this.userListDic, this.payMonthData);
 		this.datePipeString = this.datePipe.transform(
 			this.payMonthData['auction_time'] || this.payMonthData['c_time'],
 			'dd-MM-yyyy'
 		) || '';
 		/*var dueDate = Number(this.datePipeString) + 5;
 		var dueMonth = this.datePipe.transform(Date.now(), 'MM');
-		var dueYear = new Date().getFullYear();
-		console.log(dueDate, dueMonth, dueYear);*/
+		var dueYear = new Date().getFullYear();*/
 		this.messageContent = `Your chit amount of [Amount due] is due from ${this.datePipeString}. Please make the payment. Thank you!
 		
 Group: ${this.chitData['name']}
@@ -120,12 +118,10 @@ Chit Value: ${this.currencyPipe.transform(
 	}
 
 	removeUser(id: any) {
-		console.log(id);
 		this.userList.splice(id, 1);
 	}
 
 	sendMessage() {
-		console.log(this.messageContent);
 		if (this.messageContent == '') {
 			return this.presentToast('Message cannot be empty.', 2000, 'warning');
 		}
@@ -172,8 +168,6 @@ Chit Value: ${this.currencyPipe.transform(
 				}
 				_dic['user_id'] = this.currentUser['user_id'];
 				_dic['chit_month_id'] = this.payMonthData['_id'];
-				
-		console.log(_dic);
 		//return;
 		this.apiService.postmethod('pay/sendmessage', _dic, this.cb_sendMessage);
 		return;

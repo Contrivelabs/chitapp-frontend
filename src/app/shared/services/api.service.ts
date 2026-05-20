@@ -24,16 +24,13 @@ export class ApiService {
 			data: postdata,
 		  };
 		  Http.post(options).then((res) => {
-			console.log('API Response:', res);
 							//setTimeout(()=>{
 								this.ionLoaderService.dismissLoader();
 								//  }, 100)
 								callback(res['data']);
 		  }).catch((error) => {
-			console.log('API Error:', error);
 			// Handle the error here
 			this.ionLoaderService.dismissLoader();
-			console.log(JSON.stringify(error));
 			alert(JSON.stringify(error));
 		  });*/
     this.http.post(apiurl, postdata).subscribe(
@@ -45,7 +42,6 @@ export class ApiService {
       },
       (error) => {
         this.ionLoaderService.dismissLoader();
-        console.log(JSON.stringify(error));
         alert(JSON.stringify(error));
       }
     );
@@ -53,7 +49,6 @@ export class ApiService {
 
   getmethod(url = '', postdata: any, callback: any) {
     let apiurl = [this.baseUrl, url].join('');
-    console.log(apiurl, postdata);
     this.ionLoaderService.simpleLoader();
     this.http.get(apiurl, postdata).subscribe(
       (res) => {
@@ -64,7 +59,6 @@ export class ApiService {
       },
       (error) => {
         this.ionLoaderService.dismissLoader();
-        console.log(error);
         //alert(error);
       }
     );

@@ -34,21 +34,17 @@ export class AuthenticationService {
   }
 
   public get currentUserValue() {
-    console.log(this.currentUserSubject.value, 'currentUserValue');
     return this.currentUserSubject.value;
   }
 
   login(url = '', postdata: any, callback: any) {
-    console.log(url, postdata, callback);
     let apiurl = [this.baseUrl, url].join('');
     this.ionLoaderService.simpleLoader();
     this.storageService.clear();
     this.http.post(apiurl, postdata).subscribe(
       async (res: any) => {
-        console.log(res);
         this.ionLoaderService.dismissLoader();
         if ('message' in res && res['message'] == 'done') {
-          console.log(res, 'res');
           let userDic = {
             user_id: res['id'],
             name: res['name'] || '',
@@ -70,7 +66,6 @@ export class AuthenticationService {
       },
       (error) => {
         this.ionLoaderService.dismissLoader();
-        console.log(JSON.stringify(error));
         alert(JSON.stringify(error));
       }
     );
@@ -82,10 +77,9 @@ export class AuthenticationService {
 		  };
 		  Http.post(options).then((response) => {
 			var res = response['data'] || {};
-			console.log(res);
 				this.ionLoaderService.dismissLoader();
 				if ('message' in res && res['message'] == 'done') {
-					console.log(res, 'res');
+
 					let userDic = {
 						user_id: res['id'],
 						chitCount: res['chitCount'],
@@ -102,7 +96,6 @@ export class AuthenticationService {
 				}
 		  }).catch((error) => {
 			this.ionLoaderService.dismissLoader();
-				console.log(JSON.stringify(error));
 				alert(JSON.stringify(error));
 		  });*/
   }

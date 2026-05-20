@@ -83,9 +83,7 @@ export class ChitmonthModalPage implements OnInit {
 			this.currentUser = val;
 			this.c_user = this.currentUser['user_id'];
 		});
-		console.log('from view page', this.chitData);
 		this.chitAmount = this.chitData['chit_amount'];
-		console.log(this.monthData);
 		this.userListMap={};
 		//this.userList = [];
 		for(const a of this.userListOrg){
@@ -131,15 +129,12 @@ export class ChitmonthModalPage implements OnInit {
 	}
 
 	changeUser() {
-		console.log(this.selectedUser, 'this.selectedUser');
 	}
 
 	formChitSubmit = () => {
-		console.log(this.formChit.value, this.currentUser);
 		let _dic = this.formChit.value;
 		_dic['user_id'] = this.c_user;
 		_dic['auctionDate'] = new Date(this.auctionDate).toUTCString();
-		console.log(_dic, this.chitData);
 		if (this.chitData['chit_amount'] < Number(_dic['takenAmount'])) {
 			this.presentToast(
 				'Taken amount cannot be more than chit amount.',
@@ -149,7 +144,6 @@ export class ChitmonthModalPage implements OnInit {
 		}
 		_dic['chit_id'] = this.chitData['_id'];
 		_dic['chit_no'] = this.monthNo;
-		console.log('_dic', _dic);
 		if (this.monthEdit) {
 			_dic['month_id'] = this.monthData['_id'];
 			this.apiService.postmethod(
@@ -163,7 +157,6 @@ export class ChitmonthModalPage implements OnInit {
 	};
 
 	cb_formChitSubmit = (res:any) => {
-		console.log(res);
 		if ('message' in res) {
 			this.presentToast(res['text'], 2000, 'success');
 			this.dismissModal(true);

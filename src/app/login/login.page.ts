@@ -48,7 +48,6 @@ export class LoginPage implements OnInit {
 			],
 		});
 		route.params.subscribe((val) => {
-			console.log('ROUTER CHANGE', val);
 			this.showOTPInput = false;
 			this.mobileString = '';
 			this.counterString = '';
@@ -78,7 +77,6 @@ export class LoginPage implements OnInit {
 		toast.present();
 	}
 	ngOnInit() {
-		console.log('INIT');
 
 	}
 
@@ -86,11 +84,11 @@ export class LoginPage implements OnInit {
 		return this.form.controls;
 	}
 	loginFunc = () => {
-		console.log(this.form.value);
+	
 		this.apiService.postmethod('user', this.form.value, this.cb_loginFunc);
 	};
 	cb_loginFunc = (res:any) => {
-		console.log(res);
+		
 		if ('message' in res) {
 			this.showOTPInput = true;
 			if('newuser' in res && res['newuser']){
@@ -126,9 +124,9 @@ export class LoginPage implements OnInit {
 	};
 
 	continueFunc = () => {
-		console.log(this.OTP);
+	
 		let otpVal = this.OTP.join('');
-		console.log(Number(otpVal));
+	
 		if(this.newuser && this.userName==''){
 			this.presentToast('Please enter your name.', 2000, 'danger');
 			return;
@@ -137,7 +135,7 @@ export class LoginPage implements OnInit {
 			this.presentToast('OTP is incorrect.', 2000, 'danger');
 			return;
 		}
-		console.log(otpVal, this.form.value);
+		
 		let _dic = this.form.value;
 		_dic['otp'] = otpVal;
 		_dic['userName'] = this.userName || '';

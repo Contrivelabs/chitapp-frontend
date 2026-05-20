@@ -129,8 +129,10 @@ ion-label {
 }
 .ion_btn {
 	float: right;
-	margin-top: 15px;
+	margin-top: 0px;
 	margin-right: 2px;
+	display: block;
+	width: 100px;
 }
 
 .col_bt{
@@ -145,6 +147,9 @@ ion-label {
 	font-size: 13px !important;
 	font-weight: 500 !important;
 	background-color: #e6eaf3;
+	text-align: left;
+	margin-bottom: 5px;
+	height: 28px;
 }
 
 .ion_checbox_css{

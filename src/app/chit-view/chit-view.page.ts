@@ -56,9 +56,7 @@ export class ChitViewPage implements OnInit {
 		});
 		this.tabId = 'months';
 		this.route.queryParamMap.subscribe((params) => {
-			console.log(params);
 			this.paramsObj = { ...params.keys, ...params };
-			console.log(this.paramsObj);
 			this.chitId = this.paramsObj['params']['id'];
 			this.tabId = 'months';
 			this.get_chit_data();
@@ -75,7 +73,6 @@ export class ChitViewPage implements OnInit {
 	}
 
 	cb_getPayData = (res:any) => {
-		console.log(res);
 		if ('message' in res) {
 			this.payL = res['data'];
 			for (const f of this.payL) {
@@ -143,7 +140,6 @@ export class ChitViewPage implements OnInit {
 				_nuserlist.push(f);
 			}
 		}
-		console.log(this.chitDataObj, _nuserlist, this.payD, this.payDCount)
 		let modal = await this.modalController.create({
 			component: ChitmonthModalPage,
 			cssClass: '',
@@ -201,7 +197,6 @@ export class ChitViewPage implements OnInit {
 		if (this.chitDataObj['c_user'] != this.c_user) {
 			return;
 		}
-		console.log(p, 'p');
 		let modal = await this.modalController.create({
 			component: PayuserPage,
 			cssClass: '',
@@ -253,7 +248,6 @@ export class ChitViewPage implements OnInit {
 				text: 'OK',
 				role: 'confirm',
 				handler: () => {
-					console.log(id);
 					let _dic:any = {};
 					_dic['chit_user_id'] = id;
 					_dic['chit_id'] = this.chitId;
@@ -286,7 +280,6 @@ export class ChitViewPage implements OnInit {
 	}
 
 	cb_removeUserFromChit = (res: any) => {
-		console.log(res);
 		if ('message' in res && 'data' in res) {
 			this.presentToast(
 				'This member has taken a chit and cannot be deleted.',
@@ -326,7 +319,6 @@ export class ChitViewPage implements OnInit {
 			},
 		});
 		modal.onDidDismiss().then((data) => {
-			console.log('CLOSED CHIT POP', data);
 			let flg = data['data'];
 			if (flg) {
 				this.get_chit_data();
@@ -416,7 +408,6 @@ export class ChitViewPage implements OnInit {
 	}
 
 	addUserToChit(cid:any, uid:any){
-		console.log(cid, uid, this.chitDataObj['chit_users_dic']);
 		let _dic:any = {};
 					_dic['add_user'] = uid;
 					_dic['chit_id'] = this.chitId;
@@ -438,7 +429,6 @@ export class ChitViewPage implements OnInit {
 			);
 			return;
 		}
-		console.log(cid, uid, this.chitDataObj['chit_users_dic']);
 		let _dic:any = {};
 		_dic['add_user'] = uid;
 		_dic['chit_id'] = this.chitId;
@@ -455,7 +445,6 @@ export class ChitViewPage implements OnInit {
 	}
 
 	cb_addUserToChit = (res: any) => {
-		console.log(res);
 if ('message' in res && res['message'] == 'done') {
 			this.presentToast(res['text'], 2000, 'success');
 			this.get_chit_data();
@@ -477,7 +466,6 @@ if ('message' in res && res['message'] == 'done') {
 				{
 					text: 'Yes',
 					handler: () => {
-						console.log('CALLED DELETED');
 						let _dic:any = {};
 						_dic['chit_id'] = this.chitId;
 						this.apiService.postmethod(
@@ -496,7 +484,6 @@ if ('message' in res && res['message'] == 'done') {
 
 
 	cb_deleteChit = (res: any) => {
-		console.log(res);
 		if ('message' in res && res['message'] == 'done') {
 				this.presentToast(res['text'], 2000, 'success');
 				this.router.navigateByUrl('/home');

@@ -23,10 +23,10 @@ export class IonLoaderService {
 		this.loadingController
 			.dismiss()
 			.then((response) => {
-				console.log('Loader closed!', response);
+
 			})
 			.catch((err) => {
-				console.log('Error occured : ', err);
+		
 			});
 	}
 }

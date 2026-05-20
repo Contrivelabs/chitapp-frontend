@@ -75,13 +75,11 @@ export class UsersPage implements OnInit {
 		if ('message' in res && res['message'] == 'done') {
 			this.userlist = res['data'];
 		}
-		console.log(res);
 		//this.printContactsData();
 	};
 
 	getUserFunc = () => {
 		let _dic = { c_user: this.c_user }; //{'user_id': this.currentUser['user_id'] || ''};
-		console.log('_dic', _dic);
 		this.apiService.postmethod('user/getMyUsers', _dic, this.cb_getUserFunc);
 	};
 

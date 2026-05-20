@@ -1,13 +1,15 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { AlertController } from '@ionic/angular';
+import { AlertController, ModalController, NavParams } from '@ionic/angular';
 import { AuthenticationService, ApiService, StorageService} from './shared/services';
 import { Storage } from '@ionic/storage-angular';
+import { ReportsPage } from './reports/reports.page';
 
 @Component({
 	selector: 'app-root',
 	templateUrl: 'app.component.html',
 	styleUrls: ['app.component.scss'],
+	providers: [NavParams]
 })
 export class AppComponent {
 	currentUser:any={};
@@ -17,7 +19,8 @@ export class AppComponent {
 		private authenticationService: AuthenticationService,
 		private apiService: ApiService,
 		private storage: Storage,
-		private storageService: StorageService
+		private storageService: StorageService,
+		private modalController: ModalController,
 	) {
 		//this.storage.create();
 	}
@@ -33,6 +36,26 @@ export class AppComponent {
 		if(this.currentUser && Object.keys(this.currentUser).length){
 			this.router.navigateByUrl('home');
 		}
+	}
+
+
+	reportModal = async ()=>{
+    let modal = await this.modalController.create({
+			component: ReportsPage,
+			cssClass: '',
+			componentProps: {
+				chitData: {},
+				payMonthData: {},
+				from: ''
+			},
+		});
+		modal.onDidDismiss().then(() => {
+		});
+		return await modal.present();
+	}
+
+	dismissModal() {
+		this.modalController.dismiss();
 	}
 
 

@@ -58,7 +58,6 @@ export class UserModalPage implements OnInit {
 			this.currentUser = val;
 			this.c_user = this.currentUser['user_id'];
 		});
-		console.log(this.userData, this.userEdit);
 		if (this.userEdit) {
 			this.form.controls['userName'].setValue(this.userData.name);
 			this.form.controls['mobileNumber'].setValue(this.userData.mobile);
@@ -70,7 +69,6 @@ export class UserModalPage implements OnInit {
 	}
 
 	userSubmitFunc = () => {
-		console.log(this.form.value, this.currentUser);
 		let _dic = this.form.value;
 		_dic['c_user'] = this.c_user;
 		_dic['from_user'] = 'Y';
@@ -87,7 +85,6 @@ export class UserModalPage implements OnInit {
 	};
 
 	cb_userSubmitFunc = (res:any) => {
-		console.log(res);
 		if ('message' in res) {
 			this.presentToast(res['text'], 2000, 'success');
 			this.dismissModal(true);

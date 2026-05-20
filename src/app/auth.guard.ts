@@ -13,7 +13,6 @@ export class AuthGuard implements CanActivate {
     // Check if the session information is stored in local storage
     let currentUser:any = {};
     await this.storageService.get(('currentUser')).then((val)=>{
-        console.log('authval', val)
         currentUser = val;
     });
     if (currentUser && Object.keys(currentUser).length) {

@@ -69,7 +69,6 @@ export class ChitModalPage implements OnInit {
 			this.currentUser = val;
 			this.c_user = this.currentUser['user_id'];
 		});
-		console.log(this.chitData);
 		if (this.editFlg) {
 			this.formChit.controls['chitName'].setValue(this.chitData.name);
 			this.formChit.controls['chitAmount'].setValue(this.chitData.chit_amount);
@@ -97,11 +96,9 @@ export class ChitModalPage implements OnInit {
 	}
 
 	formChitSubmit = () => {
-		console.log(this.formChit.value, this.currentUser, this.chitStartsOn, new Date());
 		const d = new Date();
 		let _dic = this.formChit.value;
 		d.setDate(Number(this.formChit.value['monthlyAuctionDate']));
-		//console.log(new Date(this.start_date).toISOString(), new Date(d).toISOString());
 		_dic['monthlyAuctionDate'] = new Date(d).toUTCString();
 		_dic['chitStartsOn'] = new Date(this.chitStartsOn).toUTCString();
 		_dic['c_user'] = this.c_user;
@@ -118,7 +115,6 @@ export class ChitModalPage implements OnInit {
 	};
 
 	cb_formChitSubmit = (res:any) => {
-		console.log(res);
 		if ('message' in res) {
 			this.presentToast(res['text'], 2000, 'success');
 			this.dismissModal(true);
@@ -129,6 +125,6 @@ export class ChitModalPage implements OnInit {
 	}
 
 	changeUser() {
-		console.log(this.formChit.value, 'this.selectedUser');
+		
 	}
 }

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { ModalController, ToastController } from '@ionic/angular';
+import { ModalController, NavParams, ToastController } from '@ionic/angular';
 import { registerLocaleData } from '@angular/common';
 import enIN from '@angular/common/locales/en-IN';
 import { UserModalPage } from '../user-modal/user-modal.page';
@@ -21,7 +21,7 @@ registerLocaleData(enIN);
 @Component({
 	selector: 'app-reports',
 	templateUrl: './reports.page.html',
-	styleUrls: ['./reports.page.scss'],
+	styleUrls: ['./reports.page.scss']
 })
 export class ReportsPage implements OnInit {
 	currentUser: any;
@@ -30,6 +30,9 @@ export class ReportsPage implements OnInit {
 	subscriptionStatus: any;
 	subscriptionDate: any;
 	subscriptionOver: any;
+	chitData: any = this.navParams.get('chitData') || {};
+	payMonthData: any = this.navParams.get('payMonthData') || {};
+	moduleFrom:any= this.navParams.get('from') || '';
 	selectedDate:any='';
 	gridData:any=[];
 	totalCollections:number = 0;
@@ -44,7 +47,8 @@ export class ReportsPage implements OnInit {
 		private storageService: StorageService,
 		public datepipe: DatePipe,
 		private currencyPipe: CurrencyPipe,
-		private platform: Platform
+		private platform: Platform,
+		private navParams: NavParams,
 	) {
 		this.selectedDate = new Date().toISOString();
 		this.authenticationService.currentUser.subscribe(
@@ -81,12 +85,10 @@ export class ReportsPage implements OnInit {
 			}
 			this.dateChangeFunc();
 		}
-		console.log(res);
 	};
 
 	getReportFunc = () => {
 		let _dic = { c_user: this.c_user }; //{'user_id': this.currentUser['user_id'] || ''};
-		console.log('_dic', _dic);
 		this.apiService.postmethod('chit/report', _dic, this.cb_getReportFunc);
 	};
 
@@ -95,51 +97,53 @@ export class ReportsPage implements OnInit {
 	};
 
 	async dateChangeFunc(){
-	console.log('selectedDate', this.selectedDate, this.reportsData);
 	this.gridData = [];
 	this.totalCollections = 0;
 	var temDic: any ={};
 	 for(const chit of this.reportsData){
+		if(this.moduleFrom=='popup' && chit['_id']!=this.chitData['_id'])
+			continue;
 		 for(const month of [...chit['pay_mgmt']]){
+			if(this.moduleFrom=='popup' && month['_id']!=this.payMonthData['_id'])
+				continue;
 			if('payment_list' in month && month['payment_list']){
 				for(const user of [...month['payment_list']]){
 					if('amount_list' in user && user['amount_list']){
-					for(let pay of [...user['amount_list']]){
-						let npay:any={};
-						npay = pay;
-						var fullpaymentDate:any = pay['payment_date'];
-						var paymentDate:any = new Date(fullpaymentDate).setHours(0,0,0,0);
-						var selectedDate:any = new Date(this.selectedDate).setHours(0,0,0,0);
-						if(paymentDate==selectedDate){
-							npay['chit_name'] = chit['name'];
-							npay['chit_no'] = month['chit_no'];
-							npay['pay_user'] = user['paid_user'];
-							npay['pay_user_name'] =  '';
-							npay['pay_user_no'] = user['no'];
-							npay['auction_time'] = month['auction_time'];
-							if(user['paid_user'] in this.userDic){
-								if('name' in this.userDic[user['paid_user']] && this.userDic[user['paid_user']]['name']!='')
-									npay['pay_user_name'] = this.userDic[user['paid_user']]['name'];
-								else
-								npay['pay_user_name'] = this.userDic[user['paid_user']]['mobile'];
+						for(let pay of [...user['amount_list']]){
+							let npay:any={};
+							npay = pay;
+							var fullpaymentDate:any = pay['payment_date'];
+							var paymentDate:any = new Date(fullpaymentDate).setHours(0,0,0,0);
+							var selectedDate:any = new Date(this.selectedDate).setHours(0,0,0,0);
+							if(paymentDate==selectedDate){
+								npay['chit_name'] = chit['name'];
+								npay['chit_no'] = month['chit_no'];
+								npay['pay_user'] = user['paid_user'];
+								npay['pay_user_name'] =  '';
+								npay['pay_user_no'] = user['no'];
+								npay['auction_time'] = month['auction_time'];
+								if(user['paid_user'] in this.userDic){
+									if('name' in this.userDic[user['paid_user']] && this.userDic[user['paid_user']]['name']!='')
+										npay['pay_user_name'] = this.userDic[user['paid_user']]['name'];
+									else
+									npay['pay_user_name'] = this.userDic[user['paid_user']]['mobile'];
+								}
+								if(!(chit['_id'] in temDic)){
+									temDic[chit['_id']] = {total : 0, _id: chit['_id']};
+									temDic[chit['_id']]['chit_name'] = chit['name'];
+									temDic[chit['_id']]['months'] = [];
+								}
+								temDic[chit['_id']]['months'].push(npay);
+								temDic[chit['_id']]['total'] = npay['amount'] + temDic[chit['_id']]['total'];
+								this.gridData.push(npay);
+								this.totalCollections = this.totalCollections + npay['amount'];
 							}
-							if(!(chit['_id'] in temDic)){
-								temDic[chit['_id']] = {total : 0, _id: chit['_id']};
-								temDic[chit['_id']]['chit_name'] = chit['name'];
-								temDic[chit['_id']]['months'] = [];
-							}
-							temDic[chit['_id']]['months'].push(npay);
-							temDic[chit['_id']]['total'] = npay['amount'] + temDic[chit['_id']]['total'];
-							this.gridData.push(npay);
-							this.totalCollections = this.totalCollections + npay['amount'];
 						}
-					}
 				}
 				}
 			}
 			}
 		}
-		console.log(this.gridData, temDic);
 		this.chitCollectionData = Object.values(temDic);
 	}
 
@@ -198,7 +202,6 @@ export class ReportsPage implements OnInit {
 				var tempList:any =[`${row['chit_no']} (${this.datepipe.transform(row['auction_time'], 'MMM d, y')})`, `${row['pay_user_name']?row['pay_user_name'].split('')[0]:'M'}${row['pay_user_no']} - ${row['pay_user_name']}`, this.formatAmount(Number(row['amount']))];
 				tempTable['table']['body'].push(tempList);
 			}
-			console.log(tempList);
 			docDefinition['content'].push(tempTable);
 
 		}
@@ -234,9 +237,7 @@ export class ReportsPage implements OnInit {
         encoding: Encoding.UTF8,
         recursive: true,
       });
-      console.log('File saved successfully:', result.uri);
     } catch (error) {
-      console.error('Error saving file', error);
     }
   }
 
@@ -265,11 +266,12 @@ export class ReportsPage implements OnInit {
         directory: Directory.Documents,
         recursive: true
       });
-      console.log('File saved successfully:', result.uri);
-      //console.log('File written successfully', result);
     } catch (error) {
-      //console.error('Error writing file', error);
     }
   }
+
+	dismissModal(flg = false) {
+		this.modalController.dismiss();
+	}
 
 }

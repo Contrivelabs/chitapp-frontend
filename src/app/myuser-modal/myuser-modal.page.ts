@@ -46,7 +46,6 @@ export class MyuserModalPage implements OnInit {
 			this.currentUser = val;
 			this.c_user = this.currentUser['user_id'];
 		});
-		console.log('from view page', this.chitData);
 		this.getUserFunc();
 		
 
@@ -60,7 +59,6 @@ export class MyuserModalPage implements OnInit {
 	  getMobileUsers = async ()=>{
 		try{
 			const permission = await Contacts.requestPermissions();
-			console.log('permission', permission.contacts);
 			const result = await Contacts.getContacts({
 				projection: {
 				  // Specify which fields should be retrieved.
@@ -70,7 +68,6 @@ export class MyuserModalPage implements OnInit {
 				},
 			  });
 			  for (const contact of result.contacts) {
-				console.log('INNER', contact)
 				let number = this.removeSpecialCharsExceptNumbers(contact.phones?.[0]?.number || '');
 				//const street = contact.postalAddresses?.[0]?.street;
 				number = number.substr(-10);
@@ -80,7 +77,6 @@ export class MyuserModalPage implements OnInit {
 				}
 			  }
 		}catch(e){
-			console.log(e);
 		}
 	  }
 
@@ -109,7 +105,6 @@ export class MyuserModalPage implements OnInit {
 				this.userlist = this.userlistres['data'];
 			}
 		}
-		console.log(res);
 	};
 
 	removeSpecialCharsExceptNumbers=(str:any='')=> {
@@ -118,7 +113,6 @@ export class MyuserModalPage implements OnInit {
 
 	getUserFunc = () => {
 		let _dic = { c_user: this.c_user }; //{'user_id': this.currentUser['user_id'] || ''};
-		console.log('_dic', _dic);
 		this.apiService.postmethod('user/getMyUsers', _dic, this.cb_getUserFunc);
 	};
 
@@ -145,7 +139,6 @@ export class MyuserModalPage implements OnInit {
 				_dic['name'] = p['name'];
 				_dic['mobile'] = p['mobile'];
 			}
-			console.log('_dic', _dic);
 			this.apiService.postmethod('chit/adduser', _dic, (res:any) => {
 				if (res['message'] == 'done') {
 					if('data' in res){
@@ -170,6 +163,5 @@ export class MyuserModalPage implements OnInit {
 			this.userlist = this.userlistres['data'];
 		}
 
-		console.log(this.userlist);
 	}
 }
