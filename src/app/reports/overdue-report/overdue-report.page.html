@@ -1,0 +1,111 @@
+<ion-header class="chz-header" [class.ion-no-border]="true">
+	<ion-toolbar>
+		<ion-buttons slot="start">
+			<ion-back-button defaultHref="/reports" text=""></ion-back-button>
+		</ion-buttons>
+		<ion-title>Overdue</ion-title>
+	</ion-toolbar>
+</ion-header>
+
+<ion-content class="chz-reports-content">
+	<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+		<ion-refresher-content></ion-refresher-content>
+	</ion-refresher>
+
+	<div class="chz-reports">
+		<div class="chz-reports__head">
+			<div class="chz-reports__title">Overdue Customers</div>
+			<div class="chz-export-buttons">
+				<button class="chz-export-btn" (click)="exportCsv()"><ion-icon name="document-text-outline"></ion-icon> CSV</button>
+			</div>
+		</div>
+
+		<ion-searchbar
+			#overdueSearchbar
+			class="chz-overdue-search"
+			placeholder="Search by name or mobile"
+			[value]="search"
+			(ionInput)="onSearchChange($event)"
+			(ionFocus)="searchFocused = true"
+			(ionBlur)="searchFocused = false"
+			[debounce]="0"
+		></ion-searchbar>
+
+		<div class="chz-overdue-search-status" *ngIf="searching">
+			<ion-spinner name="dots"></ion-spinner>
+			<span>Searching…</span>
+		</div>
+
+		<div class="chz-reports-skeleton" *ngIf="loading">
+			<div class="chz-skeleton-box" *ngFor="let i of [1,2,3,4,5]"></div>
+		</div>
+
+		<div class="chz-locked" *ngIf="!loading && locked">
+			<ion-icon name="lock-closed-outline"></ion-icon>
+			<div class="chz-locked__title">Advanced reports are locked</div>
+			<div class="chz-locked__text">{{ upgradeText }}</div>
+			<ion-button class="chz-form-submit" (click)="goUpgrade()">View Plans</ion-button>
+		</div>
+
+		<app-empty-state
+			*ngIf="!loading && !locked && errorText"
+			icon="cloud-offline-outline"
+			title="Unable to load report"
+			[message]="errorText"
+			actionLabel="Retry"
+			(action)="load()"
+		></app-empty-state>
+
+		<app-empty-state
+			*ngIf="!loading && !locked && !errorText && !rows.length"
+			icon="checkmark-circle-outline"
+			title="No overdue payments"
+			message="Everything due so far has been collected or is still within the grace period."
+		></app-empty-state>
+
+		<ng-container *ngIf="!loading && !locked && !errorText && rows.length">
+			<div class="chz-sort-row">
+				<button class="chz-sort-chip" [class.chz-sort-chip--active]="sortKey === 'daysOverdue'" (click)="setSort('daysOverdue')">
+					Days overdue <ion-icon [name]="sortKey === 'daysOverdue' && sortDir === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline'"></ion-icon>
+				</button>
+				<button class="chz-sort-chip" [class.chz-sort-chip--active]="sortKey === 'amount'" (click)="setSort('amount')">
+					Amount <ion-icon [name]="sortKey === 'amount' && sortDir === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline'"></ion-icon>
+				</button>
+				<button class="chz-sort-chip" [class.chz-sort-chip--active]="sortKey === 'customerName'" (click)="setSort('customerName')">
+					Name <ion-icon [name]="sortKey === 'customerName' && sortDir === 'asc' ? 'arrow-up-outline' : 'arrow-down-outline'"></ion-icon>
+				</button>
+			</div>
+
+			<div
+				class="chz-overdue-row"
+				*ngFor="let r of rows; trackBy: trackByCustomer"
+				role="button"
+				tabindex="0"
+				(click)="openCustomer(r.customerId)"
+				(keydown.enter)="openCustomer(r.customerId)"
+			>
+				<div class="chz-overdue-row__main">
+					<div class="chz-overdue-row__name">{{ r.customerName }}</div>
+					<div class="chz-overdue-row__meta">{{ r.chitName }} · {{ r.daysOverdue }} day{{ r.daysOverdue === 1 ? '' : 's' }} overdue</div>
+					<div class="chz-overdue-row__meta" *ngIf="r.collector">Collector: {{ r.collector }}</div>
+				</div>
+				<div class="chz-overdue-row__amount">{{ fmt(r.amount) }}</div>
+				<div class="chz-overdue-row__actions">
+					<button class="chz-overdue-row__action" (click)="sendReminder(r, $event)">
+						<ion-icon name="notifications-outline"></ion-icon>
+					</button>
+				</div>
+			</div>
+
+			<div class="chz-pagination" *ngIf="totalPages > 1">
+				<button class="chz-pagination__btn" [disabled]="page <= 1" (click)="prevPage()">
+					<ion-icon name="chevron-back-outline"></ion-icon>
+				</button>
+				<span class="chz-pagination__label">Page {{ page }} of {{ totalPages }} · {{ total }} total</span>
+				<button class="chz-pagination__btn" [disabled]="page >= totalPages" (click)="nextPage()">
+					<ion-icon name="chevron-forward-outline"></ion-icon>
+				</button>
+			</div>
+		</ng-container>
+	</div>
+</ion-content>

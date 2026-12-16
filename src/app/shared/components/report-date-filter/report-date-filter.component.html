@@ -1,0 +1,20 @@
+<div class="chz-date-filter">
+	<div class="chz-date-filter__select-wrap">
+		<ion-icon name="calendar-outline" class="chz-date-filter__icon"></ion-icon>
+		<ion-select
+			class="chz-date-filter__select"
+			interface="action-sheet"
+			[interfaceOptions]="{ header: 'Select date range' }"
+			[value]="value.range"
+			(ionChange)="onRangeChange($event)"
+		>
+			<ion-select-option *ngFor="let o of options" [value]="o.value">{{ o.label }}</ion-select-option>
+		</ion-select>
+	</div>
+
+	<div class="chz-date-filter__custom" *ngIf="value.range === 'custom'">
+		<input class="chz-date-filter__input" type="date" [(ngModel)]="customFrom" (change)="onCustomDateChange()" />
+		<span class="chz-date-filter__sep">to</span>
+		<input class="chz-date-filter__input" type="date" [(ngModel)]="customTo" (change)="onCustomDateChange()" />
+	</div>
+</div>

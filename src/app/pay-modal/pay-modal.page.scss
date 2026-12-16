@@ -1,107 +1,295 @@
-.ion_label {
-  min-width: 150px !important;
-  max-width: 150px !important;
-  font-size: 14px;
-  color: #3d4584;
-  font-weight: 500;
+.chz-header ion-toolbar {
+	--background: var(--chz-bg, #efebfa);
 }
-ion-input {
-  font-size: 14px;
-  color: #3d4584;
+.chz-header ion-title {
+	text-transform: none;
+	padding-top: 6px;
+	padding-bottom: 6px;
 }
-.resend_code > div {
-  width: 100%;
-  padding: 5px 5px 5px 18px;
-  font-size: 12px;
-  color: #ad8282;
+.chz-pm-title-name {
+	font-size: 15.5px;
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+	line-height: 1.2;
 }
-ion-title {
-  color: #828ebd;
-  text-transform: uppercase;
-  font-size: 14px;
+.chz-pm-title-sub {
+	margin-top: 1px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--chz-text-muted, #6b7290);
 }
-/*ion-item {
-  --highlight-color-valid: transparent;
-  --highlight-color-invalid: transparent;
-  --highlight-color-focused: var(--ion-color-light);
-}*/
-.btn_main {
-  --border-radius: 13px;
-  height: 42px;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  margin-top: 15px;
-}
-ion-content {
-  --ion-background-color: #f3f8fe;
+ion-content.chz-form-content {
+	--ion-background-color: var(--chz-bg, #efebfa);
 }
 
-ion-modal {
-  &.center {
-    --width: calc(100% - 2em);
-    align-items: center;
-    --height: auto;
-    .ion-page {
-      position: relative;
-      display: block;
-      contain: content;
-    }
-  }
+.chz-form {
+	display: flex;
+	flex-direction: column;
+	padding: 16px 20px 20px;
+	gap: 16px;
 }
 
-
-
-ion-col {
-  line-height: 28px;
-  border: solid 1px #e8eef4;
-  border-bottom-style: none;
-  border-right-style: none;
-  color: #3d4584;
-  font-size: 13px;
-  padding: 0px 2px;
+.chz-field {
+	display: flex;
+	flex-direction: column;
 }
-.tbl_header ion-col {
-  font-weight: 500;
-    background-color: #e4e8f8;
+.chz-field__label {
+	font-size: 12.5px;
+	font-weight: 700;
+	color: var(--chz-text-muted, #6b7290);
+	margin-bottom: 7px;
 }
-
-.edit_btn{
-  width: 50px !important;
-  text-align: center;
-  font-size: 18px;
-  cursor: pointer;
-}
-
-ion-col:last-child {
-  border-right: solid 1px #e8eef4;
-}
-
-ion-row:last-child ion-col {
-  border-bottom: solid 1px #e8eef4;
-}
-
-.btn_main.item-disabled {
-  cursor: default;
-  opacity: 0.9 !important;
-  pointer-events: none;
-}
-
-.userTgl {
-	margin-right: 5px;
-}
-.toggle-icon {
-	background: rgb(147 147 147 / 39%);
-}
-.col_100 {
+.chz-control {
+	display: flex;
+	align-items: center;
+	gap: 8px;
 	width: 100%;
-	background: #fff;
-	height: 40px;
+	height: 46px;
+	border: 1.5px solid var(--chz-border, #e6e8f2);
+	border-radius: var(--chz-radius-md, 16px);
+	background: var(--chz-surface, #fff);
+	padding: 0 14px;
 }
-.ion_btn {
-	float: right;
-	margin-top: 15px;
-	margin-right: 2px;
+.chz-control ion-input,
+.chz-control ion-select {
+	flex: 1;
+	min-width: 0;
+	--background: transparent;
+	--padding-start: 0;
+	--padding-end: 0;
+	--padding-top: 0;
+	--padding-bottom: 0;
+	--placeholder-color: var(--chz-text-muted, #9296ab);
+	--placeholder-opacity: 1;
+	font-size: 14.5px;
+	font-weight: 600;
+	color: var(--chz-text, #1c1f33);
+}
+.chz-control ion-input[disabled] {
+	opacity: 0.55;
+}
+.chz-control--disabled {
+	opacity: 0.7;
 }
 
+/* Amount / Collected-by: clear icon sits inline as a flex sibling */
+.chz-control__clear {
+	flex-shrink: 0;
+	border: none;
+	background: none;
+	padding: 0;
+	display: flex;
+	color: var(--chz-text-muted, #9296ab);
+	font-size: 18px;
+}
+
+.chz-field__date {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	height: 46px;
+	border: 1.5px solid var(--chz-border, #e6e8f2);
+	border-radius: var(--chz-radius-md, 16px);
+	background: var(--chz-surface, #fff);
+	padding: 0 14px;
+	font-family: inherit;
+	font-size: 14.5px;
+	font-weight: 600;
+	color: var(--chz-text, #1c1f33);
+	text-align: left;
+}
+.chz-field__date ion-icon {
+	font-size: 17px;
+	color: var(--chz-text-muted, #8b90ab);
+	flex-shrink: 0;
+}
+
+.chz-field__error {
+	margin-top: 6px;
+	font-size: 11.5px;
+	color: var(--chz-status-overdue, #d1453b);
+	padding: 0 2px;
+}
+
+/* Payment-type pills */
+.chz-pm-radio-group {
+	display: flex;
+	gap: 10px;
+}
+.chz-pm-radio-item {
+	--background: var(--chz-surface, #fff);
+	--min-height: 46px;
+	--padding-start: 12px;
+	--inner-padding-end: 12px;
+	border-radius: var(--chz-radius-md, 16px);
+	border: 1.5px solid var(--chz-border, #e6e8f2);
+	flex: 1;
+}
+.chz-pm-radio-item ion-label.ion-radio-label {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--chz-text, #1c1f33);
+	text-transform: none !important;
+}
+.chz-pm-radio-item--checked {
+	--background: var(--chz-primary-tint, #e4e8f8);
+	border-color: var(--chz-primary, #3e4685);
+}
+.chz-pm-radio-item ion-radio {
+	--color: var(--chz-border, #cfd3e6);
+	--color-checked: var(--chz-primary, #3e4685);
+	margin-right: 8px;
+}
+
+.chz-form-submit {
+	margin-top: 6px;
+	height: 48px;
+	border: none;
+	border-radius: 15px;
+	background: var(--chz-gradient-primary, linear-gradient(135deg, #6fa3f2, #3e4685));
+	color: #fff;
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 700;
+	box-shadow: 0 8px 18px rgba(62, 70, 133, 0.3);
+}
+.chz-form-submit:disabled {
+	opacity: 0.45;
+	box-shadow: none;
+}
+
+/* Payment history list */
+.chz-pm-history {
+	padding: 4px 20px 24px;
+}
+.chz-pm-heading {
+	font-size: 12px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	color: var(--chz-text-muted, #6b7290);
+	margin-bottom: 10px;
+}
+.chz-pm-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	background: var(--chz-surface, #fff);
+	border-radius: var(--chz-radius-md, 16px);
+	padding: 10px 12px;
+	box-shadow: 0 2px 10px rgba(28, 31, 51, 0.06);
+}
+.chz-pm-row + .chz-pm-row {
+	margin-top: 8px;
+}
+.chz-pm-row__main {
+	flex: 1;
+	min-width: 0;
+}
+.chz-pm-row__top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+.chz-pm-row__amount {
+	font-size: 14.5px;
+	font-weight: 800;
+	color: var(--chz-text, #1c1f33);
+}
+.chz-pm-row__amount-edit {
+	--background: var(--chz-bg, #efebfa);
+	--placeholder-color: var(--chz-text-muted, #9296ab);
+	color: var(--chz-text, #1c1f33);
+	--border-radius: 10px;
+	--padding-start: 10px;
+	--padding-end: 10px;
+	--padding-top: 6px;
+	--padding-bottom: 6px;
+	max-width: 120px;
+	font-size: 13px;
+	font-weight: 700;
+}
+.chz-pm-row__date {
+	flex-shrink: 0;
+	font-size: 11px;
+	color: var(--chz-text-muted, #6b7290);
+}
+.chz-pm-row__bottom {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-top: 3px;
+	font-size: 11.5px;
+	color: var(--chz-text-muted, #6b7290);
+}
+.chz-pm-row__mode {
+	font-weight: 700;
+	color: var(--chz-accent-blue, #5b8dee);
+}
+.chz-pm-row__dot {
+	width: 3px;
+	height: 3px;
+	border-radius: 50%;
+	background: currentColor;
+	opacity: 0.5;
+}
+.chz-pm-row__actions {
+	flex-shrink: 0;
+	display: flex;
+	gap: 6px;
+}
+.chz-pm-icon-btn {
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	border: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--chz-primary-tint, #e4e8f8);
+	color: var(--chz-primary, #3e4685);
+	padding: 0;
+}
+.chz-pm-icon-btn ion-icon {
+	font-size: 16px;
+}
+.chz-pm-icon-btn--danger {
+	background: var(--chz-status-overdue-bg, #fdecec);
+	color: var(--chz-status-overdue, #d1453b);
+}
+.chz-pm-icon-btn--success {
+	background: var(--chz-status-paid-bg, #e6f9f0);
+	color: var(--chz-status-paid, #0f9d63);
+}
+
+// Post-payment receipt confirmation banner (spec item 51).
+.chz-receipt-banner {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	background: rgba(15, 157, 99, 0.08);
+	border: 1px solid var(--chz-status-paid, #0f9d63);
+	border-radius: var(--chz-radius-md, 12px);
+	padding: 12px 14px;
+	margin: 0 0 16px;
+}
+.chz-receipt-banner__icon {
+	font-size: 24px;
+	color: var(--chz-status-paid, #0f9d63);
+	flex-shrink: 0;
+}
+.chz-receipt-banner__text {
+	flex: 1;
+	min-width: 0;
+}
+.chz-receipt-banner__title {
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+}
+.chz-receipt-banner__number {
+	font-size: 12px;
+	color: var(--chz-text-muted, #6b7290);
+}

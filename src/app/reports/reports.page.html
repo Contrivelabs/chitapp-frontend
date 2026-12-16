@@ -1,94 +1,75 @@
-<div class="ion-page" main>
-	<ion-header>
-		<ion-toolbar>
-			<ion-buttons slot="start" *ngIf="moduleFrom==''">
-				<ion-menu-button menu="main-menu"></ion-menu-button>
-			</ion-buttons>
-			<ion-title>Collection Report</ion-title>
-			<ion-buttons slot="end">
-				<ion-input
-			  value="{{ selectedDate | date: 'MMM d, y' }}"
-			  id="date"
-			  class="form-control"
-			  placeholder="Select Date"
-			></ion-input>
-			<ion-popover trigger="date" [keepContentsMounted]="true">
-			  <ng-template>
+<ion-header class="chz-header" [class.ion-no-border]="true">
+	<ion-toolbar>
+		<ion-buttons slot="start" *ngIf="!isModalPresentation">
+			<ion-back-button defaultHref="/reports" text=""></ion-back-button>
+		</ion-buttons>
+		<ion-title>Collection Report</ion-title>
+		<ion-buttons slot="end" *ngIf="isModalPresentation">
+			<ion-button (click)="dismissModal()">
+				<ion-icon name="close" slot="icon-only"></ion-icon>
+			</ion-button>
+		</ion-buttons>
+	</ion-toolbar>
+</ion-header>
+
+<ion-content class="chz-rp-content">
+	<div class="chz-hero-wrap">
+		<div class="chz-hero-back"></div>
+		<div class="chz-hero chz-rp-hero">
+			<div class="chz-hero__sheen"></div>
+			<span class="chz-hero__badge">{{ selectedDate | date: 'MMM d, y' }}</span>
+			<div class="chz-rp-hero__amount">{{ totalCollections | currency:'INR':'symbol':'.0':'en-IN' }}</div>
+			<div class="chz-rp-hero__label">Total Collected</div>
+		</div>
+	</div>
+
+	<div class="chz-pu-actions">
+		<button class="chz-pu-actions__btn" id="date">
+			<ion-icon name="calendar-outline"></ion-icon>
+			<span>{{ selectedDate | date: 'MMM d, y' }}</span>
+		</button>
+		<ion-popover trigger="date" [keepContentsMounted]="true">
+			<ng-template>
 				<ion-datetime #popoverDatetime
-				  presentation="datetime"
-				  [(ngModel)]="selectedDate"
-				  [ngModelOptions]="{standalone: true}"
-				  max="2050-12-31"
+					presentation="datetime"
+					[(ngModel)]="selectedDate"
+					[ngModelOptions]="{standalone: true}"
+					max="2050-12-31"
 					(ionChange)="dateChangeFunc();popoverDatetime.confirm(true);"
 				></ion-datetime>
-			  </ng-template>
-			</ion-popover>
-			<ion-button (click)="dismissModal()" *ngIf="moduleFrom!=''">Close</ion-button>
-			</ion-buttons>
-		</ion-toolbar>
-	</ion-header>
+			</ng-template>
+		</ion-popover>
+		<button class="chz-pu-actions__btn" (click)="export()">
+			<ion-icon name="download-outline"></ion-icon>
+			<span>Export PDF</span>
+		</button>
+	</div>
 
-	<ion-content>
-		<ion-toolbar>
-<span style="color: #828ebd;
-text-transform: uppercase;
-font-size: 16px;
-margin: 15px 10px 10px 10px;">Total: <b style="color: #277a72;">{{totalCollections | currency:'INR':'symbol':'.0':'en-IN'}}</b>
+	<div class="chz-rp-list" *ngIf="chitCollectionData.length">
+		<ion-accordion-group *ngFor="let gridData of chitCollectionData">
+			<ion-accordion value="{{gridData['_id']}}" class="chz-rp-accordion">
+				<ion-item slot="header" lines="none" class="chz-rp-accordion__header">
+					<ion-label class="chz-rp-accordion__name">{{gridData['chit_name']}}</ion-label>
+					<div class="chz-rp-accordion__total" slot="end">{{gridData['total'] | currency:'INR':'symbol':'.0':'en-IN'}}</div>
+				</ion-item>
+				<div slot="content" class="chz-rp-accordion__content">
+					<div class="chz-rp-row" *ngFor="let row of gridData['months']; let i=index;">
+						<app-avatar [name]="row['pay_user_name']" size="sm"></app-avatar>
+						<div class="chz-rp-row__main" (click)="openCustomer360(row['pay_user'])">
+							<div class="chz-rp-row__name">{{row['pay_user_name']}}</div>
+							<div class="chz-rp-row__meta">Month {{row['chit_no']}} &middot; {{row['auction_time'] | date: 'MMM d, y'}}</div>
+						</div>
+						<div class="chz-rp-row__amount">{{row['amount'] | currency:'INR':'symbol':'.0':'en-IN'}}</div>
+					</div>
+				</div>
+			</ion-accordion>
+		</ion-accordion-group>
+	</div>
 
-		</span>
-<ion-buttons slot="end">
-	<ion-button  (click)="export()"><ion-icon name="reader-outline" style="color: #f44737;"></ion-icon></ion-button>
-</ion-buttons>
-</ion-toolbar>
-<ion-accordion-group #accordionGroup  *ngFor="let gridData of chitCollectionData">
-  <ion-accordion value="{{gridData['_id']}}">
-    <ion-item slot="header" color="light">
-      <ion-label>{{gridData['chit_name']}}</ion-label>
-			<span><b style="color: #277a72;">{{gridData['total'] | currency:'INR':'symbol':'.0':'en-IN'}}</b>
-			</span>
-    </ion-item>
-    <div slot="content">
-			<ion-grid *ngIf="gridData['months'].length">
-				<ion-row class="tbl_header">
-
-					<ion-col size="4">Month</ion-col>
-					<ion-col size="5">Name</ion-col>
-					<ion-col size="3">Amount</ion-col>
-				</ion-row>
-				<ion-row *ngFor="let row of gridData['months']; let i=index;">
-					
-					<ion-col size="4">{{row['chit_no']}} ({{row['auction_time'] | date: 'MMM d, y'}})</ion-col>
-					<ion-col size="5"><span class="month_count">{{row['pay_user_name']?row['pay_user_name'].split('')[0]:'M'}}{{row['pay_user_no']}}</span> {{row['pay_user_name']}}</ion-col>
-					<ion-col size="3">
-						<span>{{row['amount'] | currency:'INR':'symbol':'.0':'en-IN' }}</span>
-					</ion-col>
-				</ion-row>
-			</ion-grid>	
-		</div>
-  </ion-accordion>
-	</ion-accordion-group>
-
-
-<!--div *ngFor="let gridData of chitCollectionData" *ngIf="0">
-<div style="color: #828ebd;
-text-transform: uppercase;
-font-size: 16px;
-margin: 15px 10px 10px 10px;">{{gridData['chit_name']}}
-Total: <b style="color: #277a72;">{{gridData['total'] | currency:'INR':'symbol':'.0':'en-IN'}}</b></div>
-		<ion-grid *ngIf="gridData['months'].length">
-			<ion-row class="tbl_header">
-				<ion-col size="3">Amount</ion-col>
-				<ion-col size="4">Month</ion-col>
-				<ion-col size="5">Name</ion-col>
-			</ion-row>
-			<ion-row *ngFor="let row of gridData['months']; let i=index;">
-				<ion-col size="3">
-					<span>{{row['amount'] | currency:'INR':'symbol':'.0':'en-IN' }}</span>
-				</ion-col>
-				<ion-col size="4">{{row['chit_no']}} ({{row['auction_time'] | date: 'MMM d, y'}})</ion-col>
-				<ion-col size="5"><span class="month_count">{{row['pay_user_name']?row['pay_user_name'].split('')[0]:'M'}}{{row['pay_user_no']}}</span> {{row['pay_user_name']}}</ion-col>
-			</ion-row>
-		</ion-grid>	
-		</div>
-	</ion-content>
-</div-->
+	<app-empty-state
+		*ngIf="!chitCollectionData.length"
+		icon="receipt-outline"
+		title="No collections"
+		message="No payments were recorded on this date."
+	></app-empty-state>
+</ion-content>

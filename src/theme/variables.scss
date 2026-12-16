@@ -236,3 +236,62 @@
     --ion-card-background: #1e1e1e;
   }*/
 }
+
+/** Chitz design tokens — added for UI modernization (additive only, does not replace ion-color-* above) **/
+:root {
+	/* spacing scale */
+	--chz-space-1: 4px;
+	--chz-space-2: 8px;
+	--chz-space-3: 12px;
+	--chz-space-4: 16px;
+	--chz-space-5: 24px;
+	--chz-space-6: 32px;
+
+	/* radii */
+	--chz-radius-sm: 8px;
+	--chz-radius-md: 12px;
+	--chz-radius-lg: 16px;
+
+	/* surfaces */
+	--chz-bg: #efebfa;
+	--chz-surface: #ffffff;
+	--chz-border: #e6e8f2;
+	--chz-text: #1c1f33;
+	--chz-text-muted: #6b7290;
+
+	/* brand */
+	--chz-primary: #3e4685;
+	--chz-primary-tint: #e4e8f8;
+
+	/* status */
+	--chz-status-paid: #0f9d63;
+	--chz-status-paid-bg: #e6f9f0;
+	--chz-status-partial: #b7791f;
+	--chz-status-partial-bg: #fff4e0;
+	--chz-status-due: #5c6180;
+	--chz-status-due-bg: #eef0f7;
+	--chz-status-overdue: #d1453b;
+	--chz-status-overdue-bg: #fdecec;
+
+	/* typography */
+	--chz-font-display: 32px;
+	--chz-font-h1: 22px;
+	--chz-font-h2: 17px;
+	--chz-font-body: 15px;
+	--chz-font-caption: 13px;
+	--chz-font-label: 12px;
+}
+
+/** Chitz v2 — "trending" visual pass (Apple Music-inspired), additive tokens only **/
+:root {
+	--chz-radius-xl: 28px;
+	--chz-radius-lg: 22px;
+
+	--chz-accent-blue: #5b8dee;
+	--chz-accent-blue-soft: #eaf1fe;
+	--chz-accent-slate: #3d4759;
+
+	--chz-gradient-primary: linear-gradient(135deg, #6fa3f2 0%, #3e4685 100%);
+	--chz-glass-bg: rgba(255, 255, 255, 0.72);
+	--chz-glass-border: rgba(255, 255, 255, 0.6);
+}

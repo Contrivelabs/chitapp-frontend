@@ -1,0 +1,26 @@
+.app-ring {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+.app-ring__track { stroke: var(--chz-border, #eceef7); }
+.app-ring__value { transition: stroke-dashoffset 0.4s ease; }
+.app-ring__value--paid { stroke: #0f9d63; }
+.app-ring__value--partial { stroke: #e0a52c; }
+.app-ring__value--due { stroke: var(--chz-accent-blue, #5b8dee); }
+.app-ring__label {
+	position: absolute;
+	font-size: 11px;
+	font-weight: 800;
+	color: var(--chz-text, #3d4584);
+}
+
+/* Variant for placement on top of the dark gradient hero card — the default
+   track/value colors are tuned for white card backgrounds and read poorly there. */
+.app-ring--on-dark .app-ring__track { stroke: rgba(255, 255, 255, 0.28); }
+.app-ring--on-dark .app-ring__value--paid { stroke: #7de3b3; }
+.app-ring--on-dark .app-ring__value--partial { stroke: #ffd166; }
+.app-ring--on-dark .app-ring__value--due { stroke: #ffffff; }
+.app-ring--on-dark .app-ring__label { color: #ffffff; }

@@ -1,87 +1,174 @@
-ion-content {
-	--ion-background-color: #f3f8fe;
+ion-app {
+	display: block;
+	height: 100%;
 }
-ion-card {
-	background: #fff;
-	border-radius: 12px;
-	box-shadow: rgb(0 0 0 / 20%) 0px 1px 1px -1px,
-		rgb(0 0 0 / 14%) 0px 0px 1px 0px, rgb(0 0 0 / 10%) 0px 1px 1px 0px;
-}
-.chit_subtitle {
-	width: 50%;
-	float: left;
-	font-size: 12px;
-	color: #828ebd;
-	text-transform: uppercase;
-}
-.chit_people_count {
-	float: right;
-	width: auto;
-	text-align: right;
-	background-color: #e4e8f8;
-	padding: 5px 15px;
-	border-radius: 50px;
-}
-.chit_people_count ion-icon {
-	float: right;
-	font-size: 18px;
-}
-.chit_people_count_n {
-	margin-left: 5px;
-	float: right;
-	color: #7278a1;
-	margin-top: 1px;
-}
-.chit_title {
-	clear: both;
-	margin-top: 10px;
-	float: left;
+.chz-shell {
+	position: relative;
 	width: 100%;
-	margin-bottom: 10px;
-	font-weight: bold;
-	color: #3d4584;
+	height: 100%;
 }
-.col_50 {
-	width: 50%;
-	float: left;
+.chz-main {
+	position: absolute;
+	inset: 0;
 }
-.col_tt {
+/* Note: bottom clearance for the floating pill tab bar is handled per-page via
+   ion-content's --padding-bottom (see global.scss) — ion-router-outlet's absolute
+   positioning does not reliably inherit padding from this ancestor for scroll sizing. */
+@media (min-width: 992px) {
+	.chz-shell--nav .chz-main {
+		padding-left: 248px;
+	}
+}
+
+/* Floating glass pill tab bar: phones / narrow tablets */
+.chz-tabbar {
+	position: fixed;
+	left: 20px;
+	right: 20px;
+	bottom: calc(14px + env(safe-area-inset-bottom));
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	height: 52px;
+	padding: 4px;
+	border-radius: 26px;
+	background: var(--chz-glass-bg, rgba(255, 255, 255, 0.72));
+	border: 1px solid var(--chz-glass-border, rgba(255, 255, 255, 0.6));
+	box-shadow: 0 10px 24px rgba(20, 24, 50, 0.14), 0 1px 2px rgba(20, 24, 50, 0.05);
+	backdrop-filter: blur(24px) saturate(180%);
+	-webkit-backdrop-filter: blur(24px) saturate(180%);
+	z-index: 20;
+}
+@media (min-width: 992px) {
+	.chz-tabbar {
+		display: none;
+	}
+}
+.chz-tabbar__item {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	height: 100%;
+	border-radius: 20px;
 	font-size: 12px;
-	color: #828ebd;
-	text-transform: uppercase;
+	font-weight: 700;
+	color: var(--chz-text-muted, #9296ab);
+	text-decoration: none;
+	background: none;
+	border: none;
+	font-family: inherit;
+	transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, flex-grow 0.2s ease;
 }
-.col_bt {
-	color: #3d4584;
-	margin-top: 6px;
-	font-size: 13px;
+.chz-tabbar__item ion-icon {
+	font-size: 19px;
+	flex-shrink: 0;
 }
-.ion_icon {
-	font-size: 18px;
-	line-height: 20px;
-	float: left;
-	margin-right: 5px;
-	margin-top: -1px;
+.chz-tabbar__item span {
+	white-space: nowrap;
 }
-ion-title {
-	color: #828ebd;
-	text-transform: uppercase;
+.chz-tabbar__item.chz-active {
+	flex-grow: 1.6;
+	color: #ffffff;
+	background: var(--chz-gradient-primary, linear-gradient(135deg, #6fa3f2, #3e4685));
+	box-shadow: 0 6px 14px rgba(62, 70, 133, 0.32);
+}
+
+/* Sidebar: tablet landscape / desktop */
+.chz-sidebar {
+	display: none;
+}
+@media (min-width: 992px) {
+	.chz-sidebar {
+		display: flex;
+		flex-direction: column;
+		position: fixed;
+		top: 0;
+		left: 0;
+		bottom: 0;
+		width: 248px;
+		padding: 24px 16px;
+		background: var(--chz-surface, #ffffff);
+		border-right: 1px solid var(--chz-border, #e6e8f2);
+		z-index: 20;
+	}
+}
+.chz-sidebar__brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 19px;
+	font-weight: 800;
+	color: var(--chz-text, #1c1f33);
+	margin-bottom: 28px;
+	padding: 0 8px;
+}
+.chz-sidebar__brand-mark {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 10px;
+	background: var(--chz-gradient-primary, linear-gradient(135deg, #6fa3f2, #3e4685));
+	color: #fff;
+	font-size: 15px;
+	font-weight: 800;
+}
+.chz-sidebar__nav {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.chz-sidebar__link {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 12px;
+	border-radius: 14px;
+	color: var(--chz-text-muted, #5c6180);
+	text-decoration: none;
 	font-size: 14px;
+	font-weight: 600;
 }
-ion-label {
-	color: #828ebd !important;
-	text-transform: uppercase;
-	font-size: 13px !important;
-	font-weight: 500 !important;
+.chz-sidebar__link ion-icon {
+	font-size: 19px;
 }
-
-
-.col_100 {
-	width: 100%;
-	height: 20px;
+.chz-sidebar__link.chz-active {
+	background: var(--chz-gradient-primary, linear-gradient(135deg, #6fa3f2, #3e4685));
+	color: #fff;
+	box-shadow: 0 6px 14px rgba(62, 70, 133, 0.28);
 }
-
-.col_50 {
-	width: 50%;
-	height: 20px;
-	float: left;
+.chz-sidebar__account {
+	margin-top: auto;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px;
+	border-radius: 14px;
+	border: none;
+	background: var(--chz-bg, #f6f7fb);
+	cursor: pointer;
+	text-align: left;
+	font-family: inherit;
+	text-decoration: none;
+	color: inherit;
+}
+.chz-sidebar__account ion-icon {
+	font-size: 30px;
+	color: var(--chz-primary, #3e4685);
+}
+.chz-sidebar__account-text {
+	display: flex;
+	flex-direction: column;
+	font-size: 12px;
+}
+.chz-sidebar__account-plan {
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+}
+.chz-sidebar__account-till {
+	color: var(--chz-text-muted, #8b90ab);
+	font-size: 11px;
 }

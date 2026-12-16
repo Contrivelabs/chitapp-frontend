@@ -1,0 +1,36 @@
+<ion-header class="chz-header" [class.ion-no-border]="true">
+	<ion-toolbar>
+		<ion-buttons slot="start">
+			<ion-back-button defaultHref="/home" text=""></ion-back-button>
+		</ion-buttons>
+		<ion-title>Chit Calculator</ion-title>
+	</ion-toolbar>
+</ion-header>
+
+<ion-content>
+	<div class="chz-calc-home">
+		<div class="chz-calc-tile" (click)="open('quick')">
+			<ion-icon name="calculator-outline"></ion-icon>
+			<div>
+				<h3>Quick Calculator</h3>
+				<p>Enter a chit taken amount, instantly see the monthly installment and dividend split.</p>
+			</div>
+		</div>
+
+		<div class="chz-calc-tile" (click)="open('planner')">
+			<ion-icon name="map-outline"></ion-icon>
+			<div>
+				<h3>Chit Planner</h3>
+				<p>Project a full month-by-month schedule for a new or existing chit, and compare against real auction history.</p>
+			</div>
+		</div>
+
+		<div class="chz-calc-tile" (click)="open('scenarios')">
+			<ion-icon name="bookmarks-outline"></ion-icon>
+			<div>
+				<h3>Saved Scenarios</h3>
+				<p>Your saved what-if calculations.</p>
+			</div>
+		</div>
+	</div>
+</ion-content>

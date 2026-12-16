@@ -1,0 +1,86 @@
+<ion-header class="chz-header" [class.ion-no-border]="true">
+	<ion-toolbar>
+		<ion-buttons slot="start">
+			<ion-back-button defaultHref="/calculator" text=""></ion-back-button>
+		</ion-buttons>
+		<ion-title>Chit Planner</ion-title>
+	</ion-toolbar>
+</ion-header>
+
+<ion-content>
+	<div class="chz-calc">
+		<span class="chz-projection-badge">Projected — not a guarantee</span>
+
+		<div class="chz-calc-field">
+			<label>Chit Amount</label>
+			<ion-input type="number" placeholder="e.g. 100000" [(ngModel)]="chitAmount" (ionInput)="onInputChange()"></ion-input>
+		</div>
+		<div class="chz-calc-field">
+			<label>Number of Members</label>
+			<ion-input type="number" placeholder="e.g. 20" [(ngModel)]="totalUsers" (ionInput)="onInputChange()"></ion-input>
+		</div>
+		<div class="chz-calc-field">
+			<label>Number of Months</label>
+			<ion-input type="number" placeholder="e.g. 20" [(ngModel)]="totalMonths" (ionInput)="onInputChange()"></ion-input>
+		</div>
+		<div class="chz-calc-field">
+			<label>Assumed Average Discount % per Month (0 = no one discounts)</label>
+			<ion-input type="number" placeholder="0" [(ngModel)]="assumedDiscountPercent" (ionInput)="onInputChange()"></ion-input>
+		</div>
+
+		<div *ngIf="!planValid && planMessage" class="chz-plan-summary">{{ planMessage }}</div>
+
+		<ng-container *ngIf="planValid">
+			<div class="chz-plan-summary">
+				<div><div class="label">Total dividend pool (all months)</div><div class="value">{{ fmt(totalDividendPool) }}</div></div>
+				<div><div class="label">Total paid if you never win</div><div class="value">{{ fmt(totalInstallmentIfNeverWin) }}</div></div>
+			</div>
+
+			<div style="overflow-x:auto">
+				<table class="chz-plan-table">
+					<thead>
+						<tr><th>Month</th><th>Assumed Taken</th><th>Installment</th><th>Dividend</th><th>Discount %</th></tr>
+					</thead>
+					<tbody>
+						<tr *ngFor="let m of planMonths">
+							<td>{{ m.month }}</td>
+							<td>{{ fmt(m.assumedTakenAmount) }}</td>
+							<td>{{ fmt(m.payAmount) }}</td>
+							<td>{{ fmt(m.kaserAmount) }}</td>
+							<td>{{ m.discountPercent }}%</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<ion-button expand="block" class="ion-margin-top" [disabled]="saving" (click)="saveScenario()">{{ saving ? 'Saving…' : 'Save Scenario' }}</ion-button>
+			<ion-button expand="block" fill="outline" (click)="createChitFromPlan()">Create Chit with these numbers</ion-button>
+		</ng-container>
+
+		<div class="chz-section-title">Historical Auction Data</div>
+		<span class="chz-historical-badge">Historical — actual past auctions, not a prediction</span>
+
+		<div class="chz-calc-field">
+			<label>Choose one of your chits</label>
+			<ion-select placeholder="Select a chit" [(ngModel)]="selectedChitId" (ionChange)="onChitSelected()">
+				<ion-select-option *ngFor="let c of myChits" [value]="c._id">{{ c.name }}</ion-select-option>
+			</ion-select>
+		</div>
+
+		<div *ngIf="historyLoading">Loading…</div>
+		<div *ngIf="historyError" class="chz-plan-summary">{{ historyError }}</div>
+
+		<div *ngIf="history && history.auctionsHeld === 0" class="chz-plan-summary">No completed auctions yet for this chit.</div>
+
+		<ng-container *ngIf="history && history.auctionsHeld > 0">
+			<div class="chz-plan-summary">
+				<div><div class="label">Auctions held</div><div class="value">{{ history.auctionsHeld }}</div></div>
+				<div><div class="label">Median discount</div><div class="value">{{ history.medianDiscountPercent }}%</div></div>
+			</div>
+			<div class="chz-plan-summary">
+				<div><div class="label">Min / Max discount</div><div class="value">{{ history.minDiscountPercent }}% / {{ history.maxDiscountPercent }}%</div></div>
+				<div><div class="label">Min / Max taken amount</div><div class="value">{{ fmt(history.minTakenAmount) }} / {{ fmt(history.maxTakenAmount) }}</div></div>
+			</div>
+		</ng-container>
+	</div>
+</ion-content>

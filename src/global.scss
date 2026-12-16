@@ -38,3 +38,262 @@
 ion-popover [popover]:not(:popover-open):not(dialog[open]) {
     display: contents;
 }
+/* Reserve scroll space at the bottom of routed pages so the last item in a list isn't
+   hidden behind the fixed bottom tab bar (app.component.html / .chz-tabbar). Scoped to
+   ion-content inside the main router outlet only — modals (ion-modal) are unaffected. */
+.chz-shell--nav ion-router-outlet ion-content {
+	--padding-bottom: 24px;
+}
+.chz-shell--tabbar ion-router-outlet ion-content {
+	--padding-bottom: calc(80px + env(safe-area-inset-bottom));
+}
+@media (min-width: 992px) {
+	.chz-shell--nav ion-router-outlet ion-content,
+	.chz-shell--tabbar ion-router-outlet ion-content {
+		--padding-bottom: 24px;
+	}
+}
+
+/* Shared "hero" gradient card + stacked-card peek + stat row.
+   Used by any page that shows a summary/overview block (Home, Chit-view, ...).
+   Keep this in sync with the tokens in theme/variables.scss (--chz-*). */
+.chz-hero-wrap {
+	position: relative;
+	margin: 18px 20px 26px;
+}
+.chz-hero-back {
+	position: absolute;
+	left: 12px;
+	right: 12px;
+	top: -8px;
+	height: 28px;
+	border-radius: 18px 18px 0 0;
+	background: var(--chz-hero-back-gradient, linear-gradient(135deg, #d3cdf3, #b7c0ee));
+}
+.chz-hero {
+	position: relative;
+	z-index: 1;
+	overflow: hidden;
+	margin: 0;
+	padding: 14px 16px;
+	border-radius: var(--chz-radius-lg, 22px);
+	background: var(--chz-gradient-primary, linear-gradient(135deg, #7fb0f7 0%, #5b7de0 45%, #3e4685 100%));
+	box-shadow: 0 10px 22px rgba(62, 70, 133, 0.28);
+}
+.chz-hero__sheen {
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 60%);
+	pointer-events: none;
+}
+.chz-hero__icon {
+	position: absolute;
+	right: -14px;
+	bottom: -16px;
+	font-size: 76px;
+	color: rgba(255, 255, 255, 0.1);
+	transform: rotate(-14deg);
+	pointer-events: none;
+}
+.chz-hero__badge {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	font-size: 9.5px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: rgba(255, 255, 255, 0.9);
+	background: rgba(255, 255, 255, 0.16);
+	padding: 3px 9px;
+	border-radius: 999px;
+	margin-bottom: 10px;
+}
+.chz-hero__row {
+	position: relative;
+	display: flex;
+}
+.chz-hero__stat {
+	flex: 1;
+}
+.chz-hero__stat + .chz-hero__stat {
+	margin-left: 14px;
+	padding-left: 14px;
+	border-left: 1px solid rgba(255, 255, 255, 0.2);
+}
+.chz-hero__stat-value {
+	font-size: 19px;
+	font-weight: 800;
+	color: #fff;
+	line-height: 1;
+}
+.chz-hero__stat-label {
+	margin-top: 3px;
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	color: rgba(255, 255, 255, 0.75);
+}
+
+/* ============================================================
+   Chitz v2 — alert / action-sheet / select-popup restyle
+   ------------------------------------------------------------
+   ion-alert and ion-action-sheet render with Stencil's *scoped*
+   CSS (not shadow DOM), so plain class selectors below reach
+   their internal markup. Applied via the `cssClass` passed to
+   alertController.create() / actionSheetController.create()
+   ("chz-alert" / "chz-action-sheet"). ion-select's default
+   tap-to-choose popup is itself an ion-alert under the hood and
+   always carries Ionic's own "select-alert" class automatically,
+   so it's restyled here too without touching any component code.
+   ============================================================ */
+
+/* Popup surface must follow the theme, since the title/label colors below do */
+ion-alert.chz-alert,
+ion-alert.select-alert {
+	--background: var(--chz-surface, #fff);
+}
+.chz-alert .alert-wrapper,
+.select-alert .alert-wrapper {
+	border-radius: var(--chz-radius-lg, 22px) !important;
+	overflow: hidden;
+}
+.chz-alert .alert-head,
+.select-alert .alert-head {
+	padding: 20px 20px 6px !important;
+	text-align: left !important;
+}
+.chz-alert .alert-title,
+.select-alert .alert-title {
+	font-size: 16.5px !important;
+	font-weight: 800 !important;
+	color: var(--chz-text, #1c1f33) !important;
+}
+.chz-alert .alert-message,
+.select-alert .alert-message {
+	padding: 0 20px 16px !important;
+	font-size: 13.5px !important;
+	color: var(--chz-text-muted, #6b7290) !important;
+	text-align: left !important;
+}
+
+/* radio list — used by ion-select's default popup (.select-alert), and by
+   any plain alertController.create({cssClass:'chz-alert', inputs:[{type:
+   'radio', ...}]}) such as the cancellation-reason picker, so both share
+   the same overlap fix instead of the plain alert regressing the bug this
+   was originally written to solve. */
+.chz-alert .alert-radio-group,
+.select-alert .alert-radio-group {
+	border-top: 1px solid var(--chz-border, #e6e8f2) !important;
+	border-bottom: none !important;
+	padding: 6px 8px !important;
+}
+.chz-alert .alert-button-inner,
+.select-alert .alert-button-inner {
+	justify-content: flex-start !important;
+}
+.chz-alert .alert-radio-icon,
+.select-alert .alert-radio-icon {
+	position: relative !important;
+	left: 0 !important;
+	right: auto !important;
+	top: 0 !important;
+	order: 0 !important;
+	flex-shrink: 0;
+	margin: 0 12px 0 14px;
+}
+.chz-alert .alert-radio-label,
+.select-alert .alert-radio-label {
+	padding: 12px 14px 12px 0 !important;
+	order: 1 !important;
+	flex: 1;
+	font-size: 14.5px !important;
+	font-weight: 600 !important;
+	color: var(--chz-text, #1c1f33) !important;
+	white-space: normal !important;
+}
+.chz-alert .alert-tappable,
+.select-alert .alert-tappable {
+	border-radius: var(--chz-radius-md, 16px);
+	height: auto !important;
+	min-height: 46px;
+	overflow: visible !important;
+	padding: 2px 0;
+}
+.chz-alert [aria-checked="true"].alert-tappable,
+.select-alert [aria-checked="true"].alert-tappable {
+	background: var(--chz-primary-tint, #e4e8f8);
+}
+.chz-alert [aria-checked="true"] .alert-radio-label,
+.select-alert [aria-checked="true"] .alert-radio-label {
+	color: var(--chz-primary, #3e4685) !important;
+	font-weight: 700 !important;
+}
+.chz-alert [aria-checked="true"] .alert-radio-icon,
+.select-alert [aria-checked="true"] .alert-radio-icon {
+	border-color: var(--chz-primary, #3e4685) !important;
+}
+.chz-alert [aria-checked="true"] .alert-radio-inner,
+.select-alert [aria-checked="true"] .alert-radio-inner {
+	background-color: var(--chz-primary, #3e4685) !important;
+	border-color: var(--chz-primary, #3e4685) !important;
+}
+
+/* Cancel / confirm buttons — shared by delete-confirmation alerts and the select popup */
+.chz-alert .alert-button-group,
+.select-alert .alert-button-group {
+	padding: 12px 14px 16px !important;
+	gap: 8px;
+}
+.chz-alert .alert-button,
+.select-alert .alert-button {
+	flex: 1;
+	height: 42px;
+	margin: 0 !important;
+	border-radius: 13px !important;
+	border: none !important;
+	font-weight: 700 !important;
+	font-size: 13.5px !important;
+	text-transform: none !important;
+	text-align: center !important;
+	background: var(--chz-primary-tint, #e4e8f8) !important;
+	color: var(--chz-primary, #3e4685) !important;
+}
+.chz-alert .alert-button:not(.alert-button-role-cancel),
+.select-alert .alert-button:not(.alert-button-role-cancel) {
+	background: var(--chz-gradient-primary, linear-gradient(135deg, #6fa3f2, #3e4685)) !important;
+	color: #fff !important;
+}
+.chz-alert .alert-button.alert-button-role-destructive {
+	background: var(--chz-status-overdue-bg, #fdecec) !important;
+	color: var(--chz-status-overdue, #d1453b) !important;
+}
+
+/* Action sheet (account / plan menu) */
+.chz-action-sheet .action-sheet-group {
+	border-radius: var(--chz-radius-lg, 22px) !important;
+	background: var(--chz-surface, #fff) !important;
+}
+.chz-action-sheet .action-sheet-title {
+	font-size: 15px !important;
+	font-weight: 800 !important;
+	color: var(--chz-text, #1c1f33) !important;
+	background: none !important;
+}
+.chz-action-sheet .action-sheet-sub-title {
+	font-size: 12.5px !important;
+	color: var(--chz-text-muted, #6b7290) !important;
+}
+.chz-action-sheet .action-sheet-button {
+	font-size: 15px !important;
+	font-weight: 600 !important;
+	color: var(--chz-text, #1c1f33) !important;
+}
+.chz-action-sheet .action-sheet-destructive {
+	color: var(--chz-status-overdue, #d1453b) !important;
+}
+.chz-action-sheet .action-sheet-cancel {
+	font-weight: 700 !important;
+	color: var(--chz-primary, #3e4685) !important;
+}

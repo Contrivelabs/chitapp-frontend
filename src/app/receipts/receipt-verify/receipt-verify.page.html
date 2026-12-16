@@ -1,0 +1,31 @@
+<ion-header class="chz-header" [class.ion-no-border]="true">
+	<ion-toolbar>
+		<ion-title>Receipt Verification</ion-title>
+	</ion-toolbar>
+</ion-header>
+
+<ion-content class="chz-verify-content">
+	<div class="chz-verify-page">
+		<div class="chz-reports-skeleton" *ngIf="loading">
+			<div class="chz-skeleton-box"></div>
+		</div>
+
+		<ng-container *ngIf="!loading">
+			<div class="chz-verify-result" [class.chz-verify-result--invalid]="!valid">
+				<ion-icon [name]="valid ? 'checkmark-circle' : 'close-circle'"></ion-icon>
+				<div class="chz-verify-result__title">{{ valid ? 'Verified' : 'Not Found' }}</div>
+
+				<ng-container *ngIf="valid && data">
+					<div class="chz-verify-row"><span>Receipt</span><span>{{ data.receiptNumber }}</span></div>
+					<div class="chz-verify-row"><span>Amount</span><span>{{ fmt(data.amount) }}</span></div>
+					<div class="chz-verify-row"><span>Date</span><span>{{ data.date | date: 'MMM d, y' }}</span></div>
+					<div class="chz-verify-row"><span>Chit</span><span>{{ data.chitName }}</span></div>
+					<div class="chz-verify-row"><span>Issued by</span><span>{{ data.companyName }}</span></div>
+					<div class="chz-verify-row"><span>Status</span><span>{{ data.status }}</span></div>
+				</ng-container>
+
+				<div class="chz-verify-note" *ngIf="!valid">This receipt number could not be verified.</div>
+			</div>
+		</ng-container>
+	</div>
+</ion-content>

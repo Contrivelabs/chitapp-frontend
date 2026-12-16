@@ -1,0 +1,20 @@
+<div class="app-ring" [class.app-ring--on-dark]="onDark" [style.width.px]="size" [style.height.px]="size">
+	<svg [attr.width]="size" [attr.height]="size" [attr.viewBox]="'0 0 ' + size + ' ' + size">
+		<circle
+			[attr.cx]="center" [attr.cy]="center" [attr.r]="radius"
+			fill="transparent" [attr.stroke-width]="strokeWidth"
+			class="app-ring__track"
+		></circle>
+		<circle
+			[attr.cx]="center" [attr.cy]="center" [attr.r]="radius"
+			fill="transparent" [attr.stroke-width]="strokeWidth"
+			[attr.stroke-dasharray]="circumference"
+			[attr.stroke-dashoffset]="offset"
+			stroke-linecap="round"
+			class="app-ring__value"
+			[class]="'app-ring__value--' + status"
+			[attr.transform]="'rotate(-90 ' + center + ' ' + center + ')'"
+		></circle>
+	</svg>
+	<div class="app-ring__label">{{ label }}</div>
+</div>

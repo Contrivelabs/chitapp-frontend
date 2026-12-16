@@ -1,0 +1,132 @@
+<ion-header class="chz-header" [class.ion-no-border]="true">
+	<ion-toolbar>
+		<ion-title>Reports</ion-title>
+	</ion-toolbar>
+</ion-header>
+
+<ion-content class="chz-reports-content">
+	<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+		<ion-refresher-content></ion-refresher-content>
+	</ion-refresher>
+
+	<div class="chz-reports">
+		<div class="chz-reports__head">
+			<div class="chz-reports__title">Business Overview</div>
+			<app-report-date-filter [value]="dateRange" (valueChange)="onRangeChange($event)"></app-report-date-filter>
+		</div>
+
+		<!-- Loading -->
+		<div class="chz-reports-skeleton" *ngIf="loading">
+			<div class="chz-reports-skeleton__kpis">
+				<div class="chz-skeleton-box" *ngFor="let i of [1,2,3,4,5,6]"></div>
+			</div>
+			<div class="chz-skeleton-box chz-skeleton-box--chart"></div>
+		</div>
+
+		<!-- Error -->
+		<app-empty-state
+			*ngIf="!loading && errorText"
+			icon="cloud-offline-outline"
+			title="Unable to load report"
+			[message]="errorText"
+			actionLabel="Retry"
+			(action)="load()"
+		></app-empty-state>
+
+		<ng-container *ngIf="!loading && !errorText && data">
+			<!-- KPI grid -->
+			<div class="chz-reports-kpis">
+				<app-kpi-card
+					label="Expected"
+					[value]="fmt(data.summary?.expected?.value)"
+					[changePercent]="data.summary?.expected?.changePercent ?? null"
+					icon="wallet-outline"
+				></app-kpi-card>
+				<app-kpi-card
+					label="Collected"
+					[value]="fmt(data.summary?.collected?.value)"
+					[changePercent]="data.summary?.collected?.changePercent ?? null"
+					icon="cash-outline"
+					[clickable]="true"
+					(click)="openCategory('/reports/collections')"
+				></app-kpi-card>
+				<app-kpi-card
+					label="Collection Rate"
+					[value]="(data.summary?.collectionRate?.value ?? 0) + '%'"
+					[changePercent]="data.summary?.collectionRate?.changePercent ?? null"
+					icon="speedometer-outline"
+				></app-kpi-card>
+				<app-kpi-card
+					label="Outstanding"
+					[value]="fmt(data.summary?.outstanding?.value)"
+					[changePercent]="data.summary?.outstanding?.changePercent ?? null"
+					[invert]="true"
+					icon="alert-circle-outline"
+					[clickable]="true"
+					(click)="openOutstanding()"
+				></app-kpi-card>
+				<app-kpi-card
+					label="Customers"
+					[value]="(data.summary?.customersCount?.value ?? 0) + ''"
+					icon="people-outline"
+				></app-kpi-card>
+				<app-kpi-card
+					label="Active Chits"
+					[value]="(data.summary?.activeChitsCount?.value ?? 0) + ''"
+					icon="albums-outline"
+				></app-kpi-card>
+			</div>
+
+			<!-- Collection trend -->
+			<div class="chz-reports-card">
+				<div class="chz-reports-card__title">Collection Trend</div>
+				<div class="chz-reports-chart-wrap" *ngIf="data.trend?.length">
+					<canvas #trendCanvas></canvas>
+				</div>
+				<div class="chz-reports-empty" *ngIf="!data.trend?.length">No collection data for the selected period.</div>
+			</div>
+
+			<!-- Needs attention -->
+			<div class="chz-reports-card" *ngIf="(data.needsAttention?.overdueCount || data.needsAttention?.chitsBelowThreshold?.length)">
+				<div class="chz-reports-card__title">Needs Attention</div>
+
+				<button
+					class="chz-attention-row"
+					*ngIf="data.needsAttention?.overdueCount"
+					(click)="openOverdue()"
+				>
+					<span class="chz-attention-row__dot chz-attention-row__dot--red"></span>
+					<span class="chz-attention-row__text">
+						<strong>{{ fmt(data.needsAttention?.overdueAmount) }}</strong> overdue ·
+						{{ data.needsAttention?.overdueCount }} installment{{ (data.needsAttention?.overdueCount || 0) === 1 ? '' : 's' }}
+					</span>
+					<ion-icon name="chevron-forward-outline"></ion-icon>
+				</button>
+
+				<button
+					class="chz-attention-row"
+					*ngFor="let c of data.needsAttention?.chitsBelowThreshold"
+					(click)="openChit(c.chitId)"
+				>
+					<span class="chz-attention-row__dot chz-attention-row__dot--amber"></span>
+					<span class="chz-attention-row__text">
+						<strong>{{ c.chitName }}</strong> is at {{ c.collectionRate }}% collection this period
+					</span>
+					<ion-icon name="chevron-forward-outline"></ion-icon>
+				</button>
+			</div>
+
+			<!-- Report categories -->
+			<div class="chz-reports-card">
+				<div class="chz-reports-card__title">Reports</div>
+				<div class="chz-reports-grid">
+					<button class="chz-reports-tile" *ngFor="let cat of categories" (click)="openCategory(cat.route)">
+						<ion-icon [name]="cat.icon"></ion-icon>
+						<div class="chz-reports-tile__label">{{ cat.label }}</div>
+						<div class="chz-reports-tile__desc">{{ cat.description }}</div>
+					</button>
+				</div>
+			</div>
+		</ng-container>
+	</div>
+</ion-content>

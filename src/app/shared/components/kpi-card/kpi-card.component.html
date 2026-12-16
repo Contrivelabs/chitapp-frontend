@@ -1,0 +1,19 @@
+<div class="chz-kpi" [class.chz-kpi--clickable]="clickable">
+	<div class="chz-kpi__head">
+		<div class="chz-kpi__icon-badge" *ngIf="icon">
+			<ion-icon [name]="icon" class="chz-kpi__icon"></ion-icon>
+		</div>
+		<div class="chz-kpi__label">{{ label }}</div>
+	</div>
+	<div class="chz-kpi__value">{{ value }}</div>
+	<div
+		class="chz-kpi__trend"
+		*ngIf="changePercent !== null && changePercent !== undefined"
+		[class.chz-kpi__trend--up]="isPositive === true"
+		[class.chz-kpi__trend--down]="isPositive === false"
+	>
+		<ion-icon [name]="trendIcon"></ion-icon>
+		<span>{{ displayPercent }}</span>
+		<span class="chz-kpi__trend-label">{{ previousLabel }}</span>
+	</div>
+</div>

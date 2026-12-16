@@ -1,145 +1,121 @@
-ion-content {
-	--ion-background-color: #f3f8fe;
+.chz-header ion-toolbar {
+	--background: var(--chz-bg, #efebfa);
 }
-ion-card {
-	background: #fff;
+.chz-header ion-title {
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+	text-transform: none;
+	font-size: 16px;
+}
+.chz-mu-searchbar {
+	background: var(--chz-bg, #efebfa);
+	padding: 0 12px 4px;
+}
+.chz-mu-searchbar ion-searchbar {
+	--background: var(--chz-surface, #fff);
+	--border-radius: var(--chz-radius-md, 16px);
+	--box-shadow: 0 2px 8px rgba(28, 31, 51, 0.06);
+	--placeholder-color: var(--chz-text-muted, #9296ab);
+	--color: var(--chz-text, #1c1f33);
+	--icon-color: var(--chz-text-muted, #9296ab);
+	--clear-button-color: var(--chz-text-muted, #9296ab);
+	padding: 0;
+}
+
+/* Segment — same pill/underline treatment used across the app */
+.chz-segment {
+	display: flex;
+	margin: 4px 12px 10px;
+	padding: 4px;
+	--background: transparent;
+	background: var(--chz-bg, #efebfa);
+	border-radius: 16px;
+}
+.chz-segment ion-segment-button {
+	flex: 1;
+	--background: transparent;
+	--background-checked: transparent;
+	--color: var(--chz-text-muted, #8b90ab);
+	--color-checked: #ffffff;
+	--indicator-color: var(--chz-primary, #3e4685);
+	--indicator-box-shadow: 0 4px 10px rgba(62, 70, 133, 0.28);
+	--border-radius: 12px;
+	--padding-top: 0;
+	--padding-bottom: 0;
+	min-height: 38px;
+	min-width: 0;
+	font-weight: 700;
+	font-size: 12.5px;
+	text-transform: none;
+	letter-spacing: 0;
+}
+.chz-segment ion-segment-button::part(indicator) {
 	border-radius: 12px;
-	box-shadow: rgb(0 0 0 / 20%) 0px 1px 1px -1px,
-		rgb(0 0 0 / 14%) 0px 0px 1px 0px, rgb(0 0 0 / 10%) 0px 1px 1px 0px;
 }
-.chit_subtitle {
-	width: 50%;
-	float: left;
-	font-size: 12px;
-	color: #828ebd;
-	text-transform: uppercase;
+.chz-segment ion-segment-button ion-label {
+	margin: 0;
+	text-transform: none;
+	white-space: nowrap;
 }
-.chit_people_count {
-	float: right;
-	width: auto;
-	text-align: right;
-	background-color: #e4e8f8;
-	padding: 5px 15px;
-	border-radius: 50px;
+
+ion-content.chz-mu-content {
+	--ion-background-color: var(--chz-bg, #efebfa);
 }
-.chit_people_count ion-icon {
-	float: right;
-	font-size: 18px;
+.chz-mu-viewport {
+	min-height: 100%;
 }
-.chit_people_count_n {
-	margin-left: 5px;
-	float: right;
-	color: #7278a1;
+
+.chz-mu-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	height: 64px;
+	padding: 0 20px;
+}
+.chz-mu-row__main {
+	flex: 1;
+	min-width: 0;
+}
+.chz-mu-row__name {
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.chz-mu-row__mobile {
 	margin-top: 1px;
-}
-.chit_title {
-	clear: both;
-	margin-top: 10px;
-	float: left;
-	width: 100%;
-	margin-bottom: 10px;
-	font-weight: bold;
-	color: #3d4584;
-}
-.col_50 {
-	width: 50%;
-	float: left;
-}
-.col_tt {
 	font-size: 12px;
-	color: #828ebd;
-	text-transform: uppercase;
+	color: var(--chz-text-muted, #6b7290);
 }
-.col_bt {
-	color: #3d4584;
-	margin-top: 6px;
-	font-size: 13px;
+.chz-mu-row__add {
+	flex-shrink: 0;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	border: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--chz-primary-tint, #e4e8f8);
+	color: var(--chz-primary, #3e4685);
+	padding: 0;
 }
-.ion_icon {
+.chz-mu-row__add ion-icon {
 	font-size: 18px;
-	line-height: 20px;
-	float: left;
-	margin-right: 5px;
 }
-ion-title {
-	color: #828ebd;
-	text-transform: uppercase;
-	font-size: 14px;
+.chz-mu-row__added {
+	flex-shrink: 0;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--chz-status-paid-bg, #e6f9f0);
+	color: var(--chz-status-paid, #0f9d63);
 }
-ion-label {
-	color: #828ebd !important;
-	text-transform: uppercase;
-	font-size: 13px !important;
-	font-weight: 500 !important;
-}
-.month_count {
-	float: left;
-	background-color: #e4e8f8;
-	border-radius: 50px;
-	font-size: 14px;
-	color: #7278a1;
-	font-weight: bold;
-	margin: 0px 10px;
-	width: 50px;
-	height: 50px;
-	text-align: center;
-	line-height: 50px;
-	text-transform: uppercase;
-}
-ion-item.u_item {
-	padding-left: 0px;
-	background-color: #fff;
-	background-color: #fff;
-	padding: 10px 0px;
-	border-bottom: 1px solid #f3f8fd;
-}
-.item-inner {
-	padding-right: 0px;
-}
-.pay_details {
-	width: calc(100% - 110px);
-	float: left;
-}
-.pay_details_top,
-.pay_details_bottom {
-	float: left;
-	width: 100%;
-}
-.pay_taken_amount {
-	clear: both;
-	float: left;
-	width: auto;
-	font-weight: 500;
-	color: #3d4584;
-	font-size: 13px;
-	text-transform: uppercase;
-}
-.pay_taken_uname {
-	float: right;
-	width: auto;
-	text-align: right;
-	border-radius: 50px;
-	font-size: 12px;
-	color: #828ebd;
-	text-transform: uppercase;
-}
-.pay_month_amount {
-	float: left;
-	width: auto;
-	color: #3d4584;
-	margin-top: 6px;
-	font-size: 13px;
-	font-weight: 500;
-}
-ion-list {
-	padding-top: 0px;
-	padding-bottom: 0px;
-}
-.add_user_icon {
-	width: 40px;
-	text-align: center;
-	font-size: 22px;
-	color: #2e2e2e;
-	line-height: 40px;
-	cursor: pointer;
+.chz-mu-row__added ion-icon {
+	font-size: 18px;
 }

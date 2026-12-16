@@ -1,57 +1,97 @@
-<ion-header>
+<ion-header class="chz-header" [class.ion-no-border]="true">
 	<ion-toolbar>
-		<ion-buttons slot="start">
-			<ion-menu-button menu="main-menu"></ion-menu-button>
-		</ion-buttons>
-		<ion-title>Groups</ion-title>
-		<ion-buttons slot="end">
-			<ion-button (click)="chitModal()">
-				<ion-icon name="add" slot="icon-only"></ion-icon>
-			</ion-button>
-		</ion-buttons>
+		<ion-title></ion-title>
 	</ion-toolbar>
 </ion-header>
 
-<ion-content main>
-	<ion-card
-		*ngFor="let c of chitlist"
-		[routerLink]="['/chit-view']"
-		[queryParams]="{'id': c['_id']}"
-	>
-		<ion-card-header style="float: left; width: 100%; padding-bottom: 5px">
-			<ion-card-subtitle class="chit_subtitle"
-				>{{c['name']}}
-				<span class="startedAtDate" *ngIf="c['chit_starts_on']"
-					>{{c['chit_starts_on'] | date:'MMM d, y'}}</span
-				></ion-card-subtitle
-			>
-			<div
-				class="chit_people_count"
-				[ngClass]="{my_chits: c['c_user']==c_user}"
-			>
-				<span class="chit_people_count_n">{{c['total_users']}}</span>
-				<ion-icon name="people" class="chit_people_icon"></ion-icon>
+<ion-content class="chz-home-content">
+	<div class="chz-page-head">
+		<div class="chz-page-head__brand">
+			<img src="assets/icon/chitz-logo.png" alt="Chitz" class="chz-page-head__brand-logo" />
+		</div>
+		<div class="chz-page-head__greeting">
+			<div class="chz-page-head__hello">Hello {{ currentUser?.name || 'there' }}!</div>
+			<div class="chz-page-head__sub">Let's manage your chits.</div>
+		</div>
+		<button class="chz-page-head__add" (click)="chitModal()">
+			<ion-icon name="add"></ion-icon>
+		</button>
+	</div>
+
+	<app-subscription-banner [plan]="subPlan"></app-subscription-banner>
+	<app-plan-widget [plan]="subPlan" [usage]="subUsage"></app-plan-widget>
+
+	<div class="chz-hero-wrap" *ngIf="chitlist.length">
+	<div class="chz-hero-back"></div>
+	<div class="chz-hero">
+		<div class="chz-hero__sheen"></div>
+		<ion-icon name="albums-outline" class="chz-hero__icon"></ion-icon>
+
+		<span class="chz-hero__badge">Overview</span>
+
+		<div class="chz-hero__row">
+			<div class="chz-hero__stat">
+				<div class="chz-hero__stat-value">{{ chitlist.length }}</div>
+				<div class="chz-hero__stat-label">Active</div>
 			</div>
-			<ion-card-title class="chit_title"
-				>{{c['chit_amount'] |
-				currency:'INR':'symbol':'.0':'en-IN'}}</ion-card-title
-			>
-		</ion-card-header>
-		<ion-card-content style="float: left; width: 100%; padding-bottom: 16px">
-			<div class="col_50">
-				<div class="col_tt">Done/Total</div>
-				<div class="col_bt">
-					<ion-icon name="wallet-outline" class="ion_icon"></ion-icon>
-					{{c['done_chit']}}/{{c['total_month']}}
+			<div class="chz-hero__stat">
+				<div class="chz-hero__stat-value">{{ myChitsCount }}</div>
+				<div class="chz-hero__stat-label">Organizing</div>
+			</div>
+			<div class="chz-hero__stat">
+				<div class="chz-hero__stat-value">{{ totalMembersAcrossChits }}</div>
+				<div class="chz-hero__stat-label">Members</div>
+			</div>
+		</div>
+	</div>
+	</div>
+
+	<div class="chz-chit-list" *ngIf="chitlist.length">
+		<a
+			class="chz-chit-card"
+			*ngFor="let c of chitlist"
+			[routerLink]="['/chit-view']"
+			[queryParams]="{'id': c['_id']}"
+		>
+			<div class="chz-chit-card__top">
+				<app-progress-ring
+					[percent]="c['total_month'] ? (c['done_chit'] / c['total_month'] * 100) : 0"
+					[label]="(c['done_chit'] || 0) + '/' + (c['total_month'] || 0)"
+					[status]="chitStatus(c)"
+					[size]="52"
+				></app-progress-ring>
+				<div class="chz-chit-card__main">
+					<div class="chz-chit-card__name">{{ c['name'] }}</div>
+					<div class="chz-chit-card__meta">
+						<app-status-badge *ngIf="c['c_user']==c_user" status="accent" label="Organizer"></app-status-badge>
+						<span class="chz-chit-card__date" *ngIf="c['chit_starts_on']">
+							Started {{ c['chit_starts_on'] | date:'MMM d, y' }}
+						</span>
+					</div>
+				</div>
+				<div class="chz-chit-card__amount">
+					{{ c['chit_amount'] | currency:'INR':'symbol':'.0':'en-IN' }}
 				</div>
 			</div>
-			<div class="col_50">
-				<div class="col_tt">Auction Date</div>
-				<div class="col_bt">
-					<ion-icon name="calendar-outline" class="ion_icon"></ion-icon>
-					{{c['monthly_auction_date'] | date:'dd'}} of every month
+			<div class="chz-chit-card__bottom">
+				<div class="chz-chit-card__stat">
+					<ion-icon name="people-outline"></ion-icon>
+					{{ c['total_users'] }} members
+				</div>
+				<div class="chz-chit-card__stat">
+					<ion-icon name="calendar-outline"></ion-icon>
+					Auction on {{ c['monthly_auction_date'] | date:'dd' }} of every month
 				</div>
 			</div>
-		</ion-card-content>
-	</ion-card>
+		</a>
+	</div>
+
+	<app-empty-state
+		*ngIf="!chitlist.length"
+		icon="file-tray-full-outline"
+		title="No chits yet"
+		message="Create your first chit group to start tracking auctions and payments."
+		actionLabel="Create Chit"
+		(action)="chitModal()"
+	></app-empty-state>
 </ion-content>

@@ -1,0 +1,8 @@
+<div class="app-empty">
+	<ion-icon [name]="icon" class="app-empty__icon"></ion-icon>
+	<div class="app-empty__title">{{ title }}</div>
+	<div class="app-empty__message" *ngIf="message">{{ message }}</div>
+	<ion-button *ngIf="actionLabel" (click)="action.emit()" class="app-empty__action">
+		{{ actionLabel }}
+	</ion-button>
+</div>

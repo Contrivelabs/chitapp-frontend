@@ -1,4 +1,12 @@
 export * from './api.service';
 export * from './authentication.service';
 export * from './ion-loader.service';
-export * from './storage.service';
+export * from './storage.service';export * from './app-preferences.service';
+export * from './subscription.service';
+export * from './customer360.service';
+export * from './reports.service';
+export * from './report-export.service';
+export * from './reports-refresh.service';
+export * from './receipts.service';
+export * from './qrcode.service';
+export * from './calculator.service';

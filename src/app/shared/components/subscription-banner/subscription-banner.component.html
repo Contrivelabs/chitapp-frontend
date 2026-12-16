@@ -1,0 +1,11 @@
+<div class="app-sub-banner" [ngClass]="variantClass" *ngIf="variant">
+	<ion-icon [name]="icon" class="app-sub-banner__icon"></ion-icon>
+	<div class="app-sub-banner__body">
+		<div class="app-sub-banner__title">{{ title }}</div>
+		<div class="app-sub-banner__message">{{ message }}</div>
+	</div>
+	<button type="button" class="app-sub-banner__cta" (click)="act()">{{ ctaLabel }}</button>
+	<button type="button" class="app-sub-banner__dismiss" (click)="dismiss()" aria-label="Dismiss">
+		<ion-icon name="close"></ion-icon>
+	</button>
+</div>

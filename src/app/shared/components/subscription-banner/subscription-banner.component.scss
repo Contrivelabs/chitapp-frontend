@@ -1,0 +1,76 @@
+.app-sub-banner {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	padding: 12px 14px;
+	border-radius: 14px;
+	margin: 0 16px 14px;
+	background: var(--chz-status-partial-bg, #fff4e0);
+	border: 1px solid var(--chz-border, rgba(0, 0, 0, 0.08));
+}
+
+.app-sub-banner__icon {
+	font-size: 20px;
+	margin-top: 1px;
+	color: var(--chz-text, #1c1e21);
+	flex-shrink: 0;
+}
+
+.app-sub-banner__body {
+	flex: 1;
+	min-width: 0;
+}
+
+.app-sub-banner__title {
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--chz-text, #1c1e21);
+}
+
+.app-sub-banner__message {
+	font-size: 12px;
+	color: var(--chz-text-muted, #6b7280);
+	margin-top: 2px;
+	line-height: 1.4;
+}
+
+.app-sub-banner__cta {
+	appearance: none;
+	border: 1px solid var(--chz-primary, #3e4685);
+	background: transparent;
+	color: var(--chz-primary, #3e4685);
+	font-size: 12px;
+	font-weight: 700;
+	padding: 6px 12px;
+	border-radius: 999px;
+	white-space: nowrap;
+	align-self: center;
+}
+
+.app-sub-banner__dismiss {
+	appearance: none;
+	border: none;
+	background: transparent;
+	color: var(--chz-text-muted, #6b7280);
+	font-size: 16px;
+	line-height: 1;
+	padding: 2px;
+	flex-shrink: 0;
+}
+
+.app-sub-banner--expired,
+.app-sub-banner--past-due,
+.app-sub-banner--payment-failed {
+	background: var(--chz-status-overdue-bg, #fdecec);
+}
+
+.app-sub-banner--expired .app-sub-banner__cta,
+.app-sub-banner--past-due .app-sub-banner__cta,
+.app-sub-banner--payment-failed .app-sub-banner__cta {
+	border-color: #d1453b;
+	color: #d1453b;
+}
+
+.app-sub-banner--cancelled {
+	background: var(--chz-status-due-bg, #eef0f7);
+}

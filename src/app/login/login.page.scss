@@ -1,199 +1,284 @@
-ion-content {
-	--ion-background-color: #f3f8fe;
+ion-content.chz-login-content {
+	--ion-background-color: var(--chz-bg, #f2f4fc);
 }
 
-.main {
-	height: 100vh;
+.chz-login-page {
+	position: relative;
+	min-height: 100%;
 	display: flex;
 	flex-direction: column;
+	width: 100%;
+	box-sizing: border-box;
+	overflow: hidden;
+	background: var(--chz-bg, #f2f4fc);
+	padding: 0 20px 28px;
+}
+
+/* ---------- Aurora / mesh-gradient backdrop blobs ---------- */
+.chz-login-blob {
+	position: absolute;
+	border-radius: 50%;
+	filter: blur(50px);
+	pointer-events: none;
+	z-index: 0;
+}
+.chz-login-blob--a {
+	width: 220px;
+	height: 220px;
+	top: -60px;
+	left: -70px;
+	background: rgba(111, 163, 242, 0.45);
+}
+.chz-login-blob--b {
+	width: 260px;
+	height: 260px;
+	top: 20px;
+	right: -100px;
+	background: rgba(139, 92, 246, 0.3);
+}
+.chz-login-blob--c {
+	width: 200px;
+	height: 200px;
+	top: 250px;
+	left: 50%;
+	transform: translateX(-50%);
+	background: rgba(52, 211, 153, 0.22);
+}
+
+/* ---------- Top: floating mark + heading, right on the aurora canvas ---------- */
+.chz-login-top {
+	position: relative;
+	z-index: 1;
+	padding-top: 56px;
+	text-align: center;
+}
+
+.chz-login-back {
+	position: absolute;
+	top: 6px;
+	left: 0;
+	width: 38px;
+	height: 38px;
+	border: none;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
 	justify-content: center;
+	background: #ffffff;
+	color: var(--chz-primary, #3e4685);
+	box-shadow: 0 6px 16px rgba(31, 41, 102, 0.14);
+}
+.chz-login-back ion-icon {
+	font-size: 18px;
 }
 
-.btn_main {
-	--border-radius: 13px;
-	height: 42px;
+.chz-login-mark {
+	width: 76px;
+	height: 76px;
+	margin: 0 auto 18px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #ffffff;
+	box-shadow: 0 12px 28px rgba(31, 41, 102, 0.16);
+}
+.chz-login-mark__logo {
+	width: 46px;
+	height: 46px;
+	object-fit: contain;
+	border-radius: 50%;
+}
+.chz-login-mark__icon {
+	font-size: 32px;
+	color: var(--chz-primary, #3e4685);
+}
+
+.chz-login-heading {
+	margin: 0;
+	font-size: 22px;
+	font-weight: 800;
+	color: var(--chz-text, #1c1f33);
+}
+.chz-login-tagline {
+	margin: 8px 0 0;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--chz-text-muted, #6b7290);
+	line-height: 1.5;
+	padding: 0 14px;
+}
+
+/* ---------- Floating glass card ---------- */
+.chz-login-card {
+	position: relative;
+	z-index: 1;
+	margin-top: 26px;
+	background: var(--chz-glass-bg, rgba(255, 255, 255, 0.72));
+	backdrop-filter: blur(24px);
+	-webkit-backdrop-filter: blur(24px);
+	border: 1px solid var(--chz-glass-border, rgba(255, 255, 255, 0.6));
+	border-radius: 28px;
+	box-shadow: 0 20px 50px rgba(31, 41, 102, 0.14);
+	padding: 26px 22px 22px;
+	box-sizing: border-box;
+}
+
+/* form fields — shared field pattern used across the app */
+.chz-login-form {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+.chz-field {
+	display: flex;
+	flex-direction: column;
+}
+.chz-field__label {
+	font-size: 12.5px;
+	font-weight: 700;
+	color: var(--chz-text-muted, #6b7290);
+	margin-bottom: 7px;
+}
+.chz-field__error {
+	margin-top: 6px;
+	font-size: 11.5px;
+	color: var(--chz-status-overdue, #d1453b);
+	padding: 0 2px;
+}
+
+.chz-control {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	height: 48px;
+	border: 1.5px solid var(--chz-border, #e6e8f2);
+	border-radius: 18px;
+	background: var(--chz-surface, #fff);
+	padding: 0 14px;
+}
+.chz-control ion-input {
+	flex: 1;
+	min-width: 0;
+	--background: transparent;
+	--padding-start: 0;
+	--padding-end: 0;
+	--padding-top: 0;
+	--padding-bottom: 0;
+	--placeholder-color: var(--chz-text-muted, #9296ab);
+	--placeholder-opacity: 1;
+	font-size: 14.5px;
+	font-weight: 600;
+	color: var(--chz-text, #1c1f33);
+}
+.chz-control.chz-field__prefixed {
+	padding-left: 0;
+}
+.chz-field__prefix {
+	flex-shrink: 0;
+	align-self: stretch;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0 14px;
+	border-radius: 18px 0 0 18px;
+	background: var(--chz-primary-tint, #e4e8f8);
+	color: var(--chz-primary, #3e4685);
 	font-size: 14px;
-	font-weight: 500;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
+	font-weight: 700;
 }
 
-.btn_back {
-	background: none !important;
-	box-shadow: none !important;
-	float: left;
-	line-height: 30px;
-	color: #3e4685;
-	font-weight: 500;
+.chz-form-submit {
+	margin-top: 6px;
+	height: 50px;
+	border: none;
+	border-radius: 999px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	background: var(--chz-primary, #3e4685);
+	color: #fff;
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 700;
+	box-shadow: 0 10px 24px rgba(62, 70, 133, 0.3);
 }
-.btn_back_icon {
-	float: left;
-	margin-top: 8px;
+.chz-form-submit:disabled {
+	opacity: 0.45;
+	box-shadow: none;
+}
+.chz-form-submit ion-icon {
+	font-size: 17px;
+}
+
+/* OTP step */
+.chz-login-otp {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+}
+.chz-login-otp__row {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+}
+.chz-login-otp__box,
+ion-input.chz-login-otp__box {
+	width: 44px;
+	height: 52px;
+	flex-shrink: 0;
+	text-align: center;
+	--background: var(--chz-surface, #fff);
+	--border-radius: 18px;
+	--padding-start: 0;
+	--padding-end: 0;
+	--padding-top: 0;
+	--padding-bottom: 0;
+	--placeholder-color: var(--chz-text-muted, #9296ab);
+	box-shadow: inset 0 0 0 1.5px var(--chz-border, #e6e8f2);
+	border-radius: 18px;
+	font-size: 20px;
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+}
+.chz-login-otp__box.ion-focused {
+	box-shadow: inset 0 0 0 1.5px var(--chz-primary, #3e4685);
+}
+
+.chz-login-resend {
+	text-align: center;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--chz-text-muted, #6b7290);
+}
+.chz-login-resend__label {
 	margin-right: 4px;
+}
+.chz-login-resend__status {
+	color: var(--chz-text, #1c1f33);
+}
+.chz-login-resend__link {
+	color: var(--chz-primary, #3e4685);
+	font-weight: 700;
+}
+
+.chz-login-footer {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	margin-top: 18px;
+	text-align: center;
+	font-size: 11.5px;
+	font-weight: 600;
+	color: var(--chz-text-muted, #6b7290);
+	opacity: 0.8;
 }
 
 @media screen and (min-width: 767px) {
-	ion-card {
-		width: 600px;
-		margin: auto;
+	.chz-login-page {
+		max-width: 480px;
+		margin: 0 auto;
 	}
-}
-.resend_code {
-	height: 30px;
-	margin-top: 8px;
-	font-size: 11px;
-	color: #ad8282;
-}
-
-/*ion-item {
-	--highlight-color-valid: transparent;
-	--highlight-color-invalid: transparent;
-	--highlight-color-focused: var(--ion-color-light);
-}*/
-
-/*ion-card {
-    --background: #fff;
-    box-shadow: none;
-    -webkit-box-shadow: none;
-    overflow: scroll;
-  }*/
-
-.item-highlight {
-	display: none !important;
-	visibility: hidden !important;
-}
-.input {
-	background-color: rgb(240, 240, 240);
-	border: 1px solid rgb(210, 210, 210);
-	border-radius: 9px;
-	font-size: 0.9em !important;
-}
-.otp_input {
-	width: 50px;
-	height: 40px;
-	margin: 10px;
-	--background: #fff;
-	-webkit-padding-end: 0;
-	--padding-end: 0;
-	font-size: 26px;
-	--padding-start: 0px;
-	text-align: center;
-	border-bottom: 1px solid #e1e1e1;
-}
-.otp_input input:focus {
-	border-bottom: 1px solid #3880ff;
-}
-.otp_input:first-child {
-	margin-left: 0px;
-}
-.otp_input:last-child {
-	margin-right: 0px;
-}
-.otp_input_col {
-	display: flex;
-}
-.otpinput {
-	letter-spacing: 30px;
-	-webkit-padding-end: 0;
-	--padding-end: 0;
-	font-size: 30px;
-	border: none;
-	background: white;
-}
-.white {
-	color: white;
-}
-.OTP-border {
-	ion-col {
-		div {
-			border-bottom: 1px solid;
-		}
-	}
-}
-
-.small {
-	font-size: 13px;
-	a {
-		text-decoration: unset !important;
-	}
-}
-.button-color {
-	background-color: var(--ion-color-mytheme);
-}
-.logo {
-	width: 1.25em !important;
-}
-.grid {
-	height: 100vh;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-}
-.row {
-	display: flex;
-	flex-direction: row;
-	justify-content: center;
-}
-.img-logo {
-	height: 120px;
-	width: 120px;
-}
-.fire-logo {
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	padding-bottom: 30px;
-}
-.bold {
-	font-weight: bold;
-}
-.block {
-	display: block;
-}
-.transition {
-	background: linear-gradient(to right, #f57c00 14%, #ffca00 96%);
-}
-.btn-color {
-	color: #ffa000;
-}
-.error {
-	color: red;
-	text-align: center;
-	display: block;
-	font-weight: bold;
-}
-
-.login_input {
-	//color: #ffffff;
-}
-
-.card-content-md {
-	padding-left: 16px;
-	padding-right: 16px;
-	padding-top: 25px;
-	padding-bottom: 25px;
-	font-size: 14px;
-	line-height: 1.5;
-}
-.vertical-center {
-	.fixed-content,
-	.scroll-content {
-		display: flex;
-		align-items: center;
-
-		ion-list {
-			max-width: 300px;
-			width: 100%;
-			margin: auto;
-			text-align: center;
-		}
-	}
-}
-
-.welcomeText {
-	text-transform: uppercase;
-	font-size: 14px;
-	color: #99a0cd;
-	font-weight: 500;
 }

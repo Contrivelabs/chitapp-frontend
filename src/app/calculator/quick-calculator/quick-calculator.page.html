@@ -1,0 +1,47 @@
+<ion-header class="chz-header" [class.ion-no-border]="true">
+	<ion-toolbar>
+		<ion-buttons slot="start">
+			<ion-back-button defaultHref="/calculator" text=""></ion-back-button>
+		</ion-buttons>
+		<ion-title>Quick Calculator</ion-title>
+	</ion-toolbar>
+</ion-header>
+
+<ion-content>
+	<div class="chz-calc">
+		<div class="chz-calc-field">
+			<label>Chit Amount</label>
+			<ion-input type="number" placeholder="e.g. 100000" [(ngModel)]="chitAmount" (ionInput)="onInputChange()"></ion-input>
+		</div>
+		<div class="chz-calc-field">
+			<label>Number of Members</label>
+			<ion-input type="number" placeholder="e.g. 20" [(ngModel)]="totalUsers" (ionInput)="onInputChange()"></ion-input>
+		</div>
+		<div class="chz-calc-field">
+			<label>Chit Taken Amount (this month's auction)</label>
+			<ion-input type="number" placeholder="e.g. 95000" [(ngModel)]="takenAmount" (ionInput)="onInputChange()"></ion-input>
+		</div>
+
+		<div class="chz-calc-result" *ngIf="baseInstallment && !preview">
+			<div class="chz-calc-row"><span class="label">Base Installment (before any auction)</span><span class="value">{{ fmt(baseInstallment) }}</span></div>
+		</div>
+
+		<div class="chz-calc-result" *ngIf="preview" [class.invalid]="!preview.valid">
+			<ng-container *ngIf="preview.valid; else invalidBlock">
+				<div class="chz-calc-row"><span class="label">Monthly Installment (Pay Amount)</span><span class="value">{{ fmt(preview.payAmount) }}</span></div>
+				<div class="chz-calc-row"><span class="label">Dividend Amount (Kasar)</span><span class="value">{{ fmt(preview.kaserAmount) }}</span></div>
+				<div class="chz-calc-row"><span class="label">Discount</span><span class="value">{{ preview.discountPercent }}%</span></div>
+				<div class="chz-calc-badge" *ngIf="confirming">Confirming with server…</div>
+				<div class="chz-calc-badge" *ngIf="confirmed">✓ Confirmed by the Chitz calculation engine</div>
+			</ng-container>
+			<ng-template #invalidBlock>
+				<div class="chz-calc-row"><span class="value">{{ preview.message }}</span></div>
+			</ng-template>
+		</div>
+
+		<ion-button expand="block" class="ion-margin-top" [disabled]="!preview?.valid || saving" (click)="saveScenario()">
+			{{ saving ? 'Saving…' : 'Save Scenario' }}
+		</ion-button>
+		<ion-button expand="block" fill="outline" (click)="openPlanner()">Open Chit Planner instead</ion-button>
+	</div>
+</ion-content>

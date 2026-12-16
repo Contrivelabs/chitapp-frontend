@@ -1,159 +1,180 @@
-<ion-header>
+<ion-header class="chz-header" [class.ion-no-border]="true">
 	<ion-toolbar>
-		<ion-title>{{memberDetails['name']}} ({{ amount_paid | currency:'INR':'symbol':'.0':'en-IN'}}/{{payMonthData['chit_pay_amout'] | currency:'INR':'symbol':'.0':'en-IN'}})</ion-title>
+		<ion-title>
+			<div class="chz-pm-title-name">{{memberDetails['name']}}</div>
+			<div class="chz-pm-title-sub">{{ amount_paid | currency:'INR':'symbol':'.0':'en-IN'}} / {{payMonthData['chit_pay_amout'] | currency:'INR':'symbol':'.0':'en-IN'}}</div>
+		</ion-title>
 		<ion-buttons slot="end">
-			<ion-button (click)="dismissModal()">Close</ion-button>
+			<ion-button (click)="dismissModal()">
+				<ion-icon name="close" slot="icon-only"></ion-icon>
+			</ion-button>
 		</ion-buttons>
 	</ion-toolbar>
 </ion-header>
-<ion-content>
+<ion-content class="chz-form-content">
 
-	<form [formGroup]="paymentUser" (ngSubmit)="paymentSubmit()">
-		<ion-item>
-			<!--ion-label position="fixed" class="ion_label">&nbsp;</ion-label-->
-		<ion-list style="width: 100%;">
+	<form class="chz-form" [formGroup]="paymentUser" (ngSubmit)="paymentSubmit()">
+		<div class="chz-field">
+			<label class="chz-field__label">Payment Type</label>
 			<ion-radio-group
 				[allowEmptySelection]="false"
 				value="Banquet"
 				[(ngModel)]="PaymentType"
-				[ngModelOptions]="{standalone: true}" (ionChange)="radioChangeFunc($event)"
+				[ngModelOptions]="{standalone: true}"
+				(ionChange)="radioChangeFunc($event)"
+				class="chz-pm-radio-group"
 			>
-				<ion-item no-lines lines="none" class="ion-no-padding" style="float:left;">
+				<ion-item no-lines lines="none" class="ion-no-padding chz-pm-radio-item" [class.chz-pm-radio-item--checked]="PaymentType=='full'">
 					<ion-label class="ion-radio-label">Full payment</ion-label>
 					<ion-radio slot="start" value="full"></ion-radio>
 				</ion-item>
-	
-				<ion-item no-lines lines="none" class="ion-no-padding">
+
+				<ion-item no-lines lines="none" class="ion-no-padding chz-pm-radio-item" [class.chz-pm-radio-item--checked]="PaymentType=='part'">
 					<ion-label class="ion-radio-label">Part payment</ion-label>
 					<ion-radio slot="start" value="part"></ion-radio>
 				</ion-item>
 			</ion-radio-group>
-		</ion-list>
-	</ion-item>
-		<ion-item [disabled]="PaymentType=='full'">
-			<ion-label position="fixed" class="ion_label">Amount</ion-label>
-			<ion-input
-				type="text"
-				placeholder="Enter Amount"
-				formControlName="paymentAmount"
-				class="form-control" 
-			></ion-input>
-			<ion-icon *ngIf="PaymentType!='full' && f?.['paymentAmount']?.value!=''" name="close-circle-outline" (click)="resetAmount()"></ion-icon>
-		</ion-item>
-		<div class="resend_code">
-			<div
-			*ngIf="f?.['paymentAmount']?.touched && f?.['paymentAmount']?.invalid"
-				class="alert alert-danger"
-			>
-				<div *ngIf="f?.['paymentAmount']?.errors?.['required']">Amount is required.</div>
-				<div *ngIf="f?.['paymentAmount']?.errors?.['pattern']">
-					Please enter valid amount.
-				</div>
+		</div>
+
+		<div class="chz-field">
+			<label class="chz-field__label">Amount</label>
+			<div class="chz-control" [class.chz-control--disabled]="PaymentType=='full'">
+				<ion-input
+					type="text"
+					placeholder="Enter Amount"
+					formControlName="paymentAmount"
+					[disabled]="PaymentType=='full'"
+				></ion-input>
+				<button
+					type="button"
+					class="chz-control__clear"
+					*ngIf="PaymentType!='full' && f?.['paymentAmount']?.value!=''"
+					(click)="resetAmount()"
+				>
+					<ion-icon name="close-circle"></ion-icon>
+				</button>
+			</div>
+			<div class="chz-field__error" *ngIf="f?.['paymentAmount']?.touched && f?.['paymentAmount']?.invalid">
+				<span *ngIf="f?.['paymentAmount']?.errors?.['required']">Amount is required.</span>
+				<span *ngIf="f?.['paymentAmount']?.errors?.['pattern']">Please enter valid amount.</span>
 			</div>
 		</div>
 
-		<ion-item>
-			<ion-label position="fixed" class="ion_label">Date</ion-label>
-			<ion-input
-			value="{{ paymentDate | date: 'MMM d, y' }}"
-			id="date"
-			class="form-control"
-			placeholder="Select Date"
-		  ></ion-input>
-		  <ion-popover trigger="date" [keepContentsMounted]="true">
-			<ng-template>
-			  <ion-datetime 
-				presentation="datetime"
-				[(ngModel)]="paymentDate"
-				[ngModelOptions]="{standalone: true}"
-				max="2050-12-31"
-			  ></ion-datetime>
-			</ng-template>
-		  </ion-popover>
-		</ion-item>
-		<div class="resend_code">
-			<div	
-				*ngIf="f?.['paymentDate']?.touched && f?.['paymentDate']?.invalid" 
-				class="alert alert-danger"
-			>
-				<div *ngIf="f?.['paymentDate']?.errors?.['required']">
-					Payment date is required.
-				</div>
+		<div class="chz-field">
+			<label class="chz-field__label">Date</label>
+			<button type="button" class="chz-field__date" id="date">
+				<ion-icon name="calendar-outline"></ion-icon>
+				<span>{{ paymentDate ? (paymentDate | date: 'MMM d, y') : 'Select Date' }}</span>
+			</button>
+			<ion-popover trigger="date" [keepContentsMounted]="true">
+				<ng-template>
+					<ion-datetime
+						presentation="datetime"
+						[(ngModel)]="paymentDate"
+						[ngModelOptions]="{standalone: true}"
+						max="2050-12-31"
+					></ion-datetime>
+				</ng-template>
+			</ion-popover>
+			<div class="chz-field__error" *ngIf="f?.['paymentDate']?.touched && f?.['paymentDate']?.invalid">
+				<span *ngIf="f?.['paymentDate']?.errors?.['required']">Payment date is required.</span>
 			</div>
 		</div>
-		<ion-item>
-			<ion-label position="fixed" class="ion_label">Mode</ion-label>
-			<ion-select formControlName="paymentMode" (ionChange)="changeMode($event)">
-				<ion-select-option value="Cash">Cash</ion-select-option>
-				<ion-select-option value="Online">Online</ion-select-option>
-			</ion-select>
-		</ion-item>
-		<ion-item>
-			<ion-label position="fixed" class="ion_label">Collected by</ion-label>
-			<ion-input
-				type="text"
-				placeholder="Enter name"
-				formControlName="collectedBy"
-				class="form-control"
-			></ion-input>
-			<ion-icon *ngIf="f?.['collectedBy']?.value!=''" name="close-circle-outline" (click)="resetName()"></ion-icon>
-		</ion-item>
-		<div class="resend_code">
-			<div
-			*ngIf="f?.['collectedBy']?.touched && f?.['collectedBy']?.invalid"
-				class="alert alert-danger"
-			>
-				<div *ngIf="f?.['collectedBy']?.errors?.['required']">Name is required.</div>
+
+		<div class="chz-field">
+			<label class="chz-field__label">Mode</label>
+			<div class="chz-control">
+				<ion-select formControlName="paymentMode" placeholder="Select Mode" (ionChange)="changeMode($event)">
+					<ion-select-option value="Cash">Cash</ion-select-option>
+					<ion-select-option value="Online">Online</ion-select-option>
+				</ion-select>
 			</div>
 		</div>
-		<ion-button
-			expand="block"
+
+		<div class="chz-field">
+			<label class="chz-field__label">Collected by</label>
+			<div class="chz-control">
+				<ion-input
+					type="text"
+					placeholder="Enter name"
+					formControlName="collectedBy"
+				></ion-input>
+				<button
+					type="button"
+					class="chz-control__clear"
+					*ngIf="f?.['collectedBy']?.value!=''"
+					(click)="resetName()"
+				>
+					<ion-icon name="close-circle"></ion-icon>
+				</button>
+			</div>
+			<div class="chz-field__error" *ngIf="f?.['collectedBy']?.touched && f?.['collectedBy']?.invalid">
+				<span *ngIf="f?.['collectedBy']?.errors?.['required']">Name is required.</span>
+			</div>
+		</div>
+
+		<button
 			type="submit"
-			class="btn_main"
+			class="chz-form-submit"
 			[disabled]="!paymentUser.valid || paymentDate=='' || f?.['paymentAmount']?.value==0 || f?.['paymentAmount']?.value==''"
-			>Update</ion-button
-		>
+		>Update</button>
 	</form>
 
-	<ion-grid *ngIf="payment_list_dic['amount_list'] && payment_list_dic['amount_list'].length">
-  <ion-row class="tbl_header">
-    <ion-col size="2">Amount</ion-col>
-    <ion-col size="3">Date</ion-col>
-    <ion-col size="2">Mode</ion-col>
-		<ion-col size="3">Collected By</ion-col>
-		<ion-col class="edit_btn" size="2"></ion-col>
-  </ion-row>
-	<ion-row *ngFor="let row of payment_list_dic['amount_list']; let i=index;">
-    <ion-col size="2">
-			<span *ngIf="i!=(payment_list_dic['amount_list'].length-1) || (!editFlag && i==(payment_list_dic['amount_list'].length-1))">{{row['amount'] | currency:'INR':'symbol':'.0':'en-IN' }}</span>
-			<span *ngIf="i==(payment_list_dic['amount_list'].length-1) && editFlag">
-					<ion-input style="padding-top: 0px !important;padding-bottom: 0px !important;height: 27px;background: #d9dbe6;border-bottom: 1px solid #7f7f7f;font-size: 13px;"
+	<!-- Post-payment receipt confirmation (spec item 51) -- appears right
+	     after a successful submit, cleared on modal reopen since lastReceipt
+	     is a plain component field, not persisted state. -->
+	<div class="chz-receipt-banner" *ngIf="lastReceipt">
+		<ion-icon name="checkmark-circle" class="chz-receipt-banner__icon"></ion-icon>
+		<div class="chz-receipt-banner__text">
+			<div class="chz-receipt-banner__title">Payment recorded</div>
+			<div class="chz-receipt-banner__number">Receipt {{ lastReceipt.receiptNumber }}</div>
+		</div>
+		<ion-button size="small" fill="outline" (click)="viewLastReceipt()">View Receipt</ion-button>
+	</div>
+
+	<div class="chz-pm-history" *ngIf="payment_list_dic['amount_list'] && payment_list_dic['amount_list'].length">
+		<div class="chz-pm-heading">Payment History</div>
+		<div class="chz-pm-row" *ngFor="let row of payment_list_dic['amount_list']; let i=index;">
+			<div class="chz-pm-row__main">
+				<div class="chz-pm-row__top">
+					<span
+						class="chz-pm-row__amount"
+						*ngIf="i!=(payment_list_dic['amount_list'].length-1) || (!editFlag && i==(payment_list_dic['amount_list'].length-1))"
+					>{{row['amount'] | currency:'INR':'symbol':'.0':'en-IN' }}</span>
+					<ion-input
+						*ngIf="i==(payment_list_dic['amount_list'].length-1) && editFlag"
+						class="chz-pm-row__amount-edit"
+						fill="outline"
 						type="text"
 						placeholder="Enter Amount"
 						[(ngModel)]="row['amount']"
-						class="form-control" 
 					></ion-input>
-			</span>
-		</ion-col>
-    <ion-col size="3">{{row['payment_date'] | date: 'MMM d, y'}}</ion-col>
-    <ion-col size="2">{{row['mode']}}</ion-col>
-		<ion-col size="3">{{row['collected_by']}}</ion-col>
-		<ion-col size="2" class="edit_btn" style="display: flex;justify-content: center;">
-			<div class="userTgl ion_checbox_css" (click)="editTglFunc(row)" *ngIf="i==(payment_list_dic['amount_list'].length-1) && !editFlag">
-			<ion-icon name="create-outline" slot="icon-only"></ion-icon>
-			</div>
-			<div class="userTgl ion_checbox_css" (click)="deleteConfirmFunc(row)" *ngIf="i==(payment_list_dic['amount_list'].length-1) && !editFlag">
-				<ion-icon name="close-outline" slot="icon-only"></ion-icon>
+					<span class="chz-pm-row__date">{{row['payment_date'] | date: 'MMM d, y'}}</span>
 				</div>
-
-				<div class="userTgl ion_checbox_css" (click)="saveConfirmFunc(row)"  *ngIf="i==(payment_list_dic['amount_list'].length-1) && editFlag">
-					<ion-icon name="checkmark-outline" slot="icon-only" style="color: #009688;"></ion-icon>
-					</div>
-
-				<div class="userTgl ion_checbox_css" (click)="resetFunc()"  *ngIf="i==(payment_list_dic['amount_list'].length-1) && editFlag">
-					<ion-icon name="refresh-outline" slot="icon-only" style="color: red;"></ion-icon>
-					</div>
-		</ion-col>
-  </ion-row>
-</ion-grid>
+				<div class="chz-pm-row__bottom">
+					<span class="chz-pm-row__mode">{{row['mode']}}</span>
+					<span class="chz-pm-row__dot" *ngIf="row['collected_by']"></span>
+					<span>{{row['collected_by']}}</span>
+				</div>
+			</div>
+			<div class="chz-pm-row__actions" *ngIf="i==(payment_list_dic['amount_list'].length-1)">
+				<ng-container *ngIf="!editFlag">
+					<button class="chz-pm-icon-btn" (click)="editTglFunc(row)">
+						<ion-icon name="create-outline"></ion-icon>
+					</button>
+					<button class="chz-pm-icon-btn chz-pm-icon-btn--danger" (click)="deleteConfirmFunc(row)">
+						<ion-icon name="close-outline"></ion-icon>
+					</button>
+				</ng-container>
+				<ng-container *ngIf="editFlag">
+					<button class="chz-pm-icon-btn chz-pm-icon-btn--success" (click)="saveConfirmFunc(row)">
+						<ion-icon name="checkmark-outline"></ion-icon>
+					</button>
+					<button class="chz-pm-icon-btn chz-pm-icon-btn--danger" (click)="resetFunc()">
+						<ion-icon name="refresh-outline"></ion-icon>
+					</button>
+				</ng-container>
+			</div>
+		</div>
+	</div>
 </ion-content>

@@ -7,6 +7,8 @@ import { IonicModule } from "@ionic/angular";
 import { ChitViewPageRoutingModule } from "./chit-view-routing.module";
 
 import { ChitViewPage } from "./chit-view.page";
+import { ProgressRingComponent } from "../shared/components/progress-ring/progress-ring.component";
+import { AvatarComponent } from "../shared/components/avatar/avatar.component";
 
 @NgModule({
   imports: [
@@ -15,6 +17,8 @@ import { ChitViewPage } from "./chit-view.page";
     ReactiveFormsModule,
     IonicModule,
     ChitViewPageRoutingModule,
+    ProgressRingComponent,
+    AvatarComponent,
   ],
   declarations: [ChitViewPage],
 })

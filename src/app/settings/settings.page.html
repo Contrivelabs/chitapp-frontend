@@ -1,0 +1,112 @@
+<ion-header class="chz-header" [class.ion-no-border]="true">
+	<ion-toolbar>
+		<ion-title></ion-title>
+	</ion-toolbar>
+</ion-header>
+
+<ion-content class="chz-settings-content">
+	<div class="chz-page-head">
+		<div class="chz-page-head__brand">
+			<ion-icon name="settings-outline"></ion-icon>
+		</div>
+		<div class="chz-page-head__greeting">
+			<div class="chz-page-head__hello">Settings</div>
+			<div class="chz-page-head__sub">Your account & app preferences</div>
+		</div>
+	</div>
+
+	<div class="chz-settings-profile">
+		<div class="chz-settings-profile__avatar">{{ (currentUser?.name || 'C').charAt(0) | uppercase }}</div>
+		<div class="chz-settings-profile__main">
+			<div class="chz-settings-profile__name">{{ currentUser?.name || 'Chitz user' }}</div>
+			<div class="chz-settings-profile__meta">
+				<app-status-badge status="accent" [label]="currentUser?.subscriptionStatus=='Y' ? 'Pro plan' : 'Trial plan'"></app-status-badge>
+				<span class="chz-settings-profile__till" *ngIf="currentUser?.['edate']">Valid till {{ currentUser?.['edate'] | date }}</span>
+			</div>
+		</div>
+	</div>
+
+	<div class="chz-settings-section">
+		<div class="chz-settings-section__title">Account</div>
+		<button class="chz-settings-card chz-settings-card--tap" (click)="openMyAccount()">
+			<div class="chz-settings-card__icon"><ion-icon name="person-outline"></ion-icon></div>
+			<div class="chz-settings-card__body">
+				<div class="chz-settings-card__label">My Account</div>
+				<div class="chz-settings-card__value">Edit your name and mobile number</div>
+			</div>
+			<ion-icon name="chevron-forward" class="chz-settings-card__chevron"></ion-icon>
+		</button>
+	</div>
+
+	<div class="chz-settings-section">
+		<div class="chz-settings-section__title">Billing</div>
+		<button class="chz-settings-card chz-settings-card--tap" [routerLink]="['/subscription']">
+			<div class="chz-settings-card__icon"><ion-icon name="card-outline"></ion-icon></div>
+			<div class="chz-settings-card__body">
+				<div class="chz-settings-card__label">Plan & Subscription</div>
+				<div class="chz-settings-card__value">View usage, change plan, or manage billing</div>
+			</div>
+			<ion-icon name="chevron-forward" class="chz-settings-card__chevron"></ion-icon>
+		</button>
+	</div>
+
+	<div class="chz-settings-section">
+		<div class="chz-settings-section__title">Appearance</div>
+
+		<div class="chz-settings-card">
+			<div class="chz-settings-card__icon"><ion-icon name="color-palette-outline"></ion-icon></div>
+			<div class="chz-settings-card__body">
+				<div class="chz-settings-card__label">Theme Color</div>
+				<div class="chz-settings-card__value">Pick an accent color for the app</div>
+				<div class="chz-theme-swatches">
+					<button
+						class="chz-theme-swatch"
+						*ngFor="let t of themes"
+						[class.chz-theme-swatch--active]="t.key === activeThemeKey"
+						[style.background]="t.gradient"
+						(click)="selectTheme(t.key)"
+						[attr.aria-label]="t.label"
+					>
+						<ion-icon name="checkmark" *ngIf="t.key === activeThemeKey"></ion-icon>
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<div class="chz-settings-card">
+			<div class="chz-settings-card__icon"><ion-icon name="language-outline"></ion-icon></div>
+			<div class="chz-settings-card__body">
+				<div class="chz-settings-card__label">Language</div>
+				<div class="chz-settings-card__value">Choose your preferred language</div>
+				<div class="chz-control chz-settings-card__control">
+					<ion-select
+						[(ngModel)]="activeLanguageKey"
+						(ionChange)="onLanguageChange($event)"
+						placeholder="Select language"
+					>
+						<ion-select-option *ngFor="let l of languages" [value]="l.key">{{ l.native }}</ion-select-option>
+					</ion-select>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="chz-settings-section">
+		<div class="chz-settings-section__title">Help</div>
+		<button class="chz-settings-card chz-settings-card--tap" (click)="openDemoTour()">
+			<div class="chz-settings-card__icon"><ion-icon name="play-circle-outline"></ion-icon></div>
+			<div class="chz-settings-card__body">
+				<div class="chz-settings-card__label">Demo Tour</div>
+				<div class="chz-settings-card__value">See a quick walkthrough of Chitz</div>
+			</div>
+			<ion-icon name="chevron-forward" class="chz-settings-card__chevron"></ion-icon>
+		</button>
+	</div>
+
+	<button class="chz-settings-logout" (click)="logoutFunc()">
+		<ion-icon name="log-out-outline"></ion-icon>
+		Logout
+	</button>
+
+	<div class="chz-settings-version">Powered by ContriveLabs</div>
+</ion-content>

@@ -1,93 +1,135 @@
-ion-content {
-	--ion-background-color: #f3f8fe;
+ion-content.chz-home-content {
+	--ion-background-color: var(--chz-bg, #f3f5fb);
 }
-ion-card {
-	background: #fff;
-	border-radius: 12px;
-	box-shadow: rgb(0 0 0 / 20%) 0px 1px 1px -1px,
-		rgb(0 0 0 / 14%) 0px 0px 1px 0px, rgb(0 0 0 / 10%) 0px 1px 1px 0px;
+.chz-header ion-toolbar {
+	--background: var(--chz-bg, #f3f5fb);
+	--min-height: 6px;
 }
-.chit_subtitle {
-	width: 50%;
-	float: left;
-	font-size: 14px;
-	color: #000;
-	text-transform: uppercase;
+.chz-header ion-title { display: none; }
+
+.chz-page-head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 20px 16px;
 }
-.chit_people_count {
-	float: right;
-	width: auto;
-	text-align: right;
-	background-color: #e4e8f8;
-	padding: 5px 15px;
-	border-radius: 50px;
+.chz-page-head__brand {
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	background: var(--chz-surface, #fff);
+	box-shadow: 0 4px 12px rgba(28, 31, 51, 0.1);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
 }
-.chit_people_count ion-icon {
-	float: right;
-	font-size: 18px;
+.chz-page-head__brand-logo {
+	width: 24px;
+	height: 24px;
+	object-fit: contain;
 }
-.chit_people_count_n {
-	margin-left: 5px;
-	float: right;
-	color: #7278a1;
-	margin-top: 1px;
+.chz-page-head__greeting {
+	flex: 1;
+	min-width: 0;
 }
-.chit_title {
-	clear: both;
-	margin-top: 10px;
-	float: left;
-	width: 100%;
-	margin-bottom: 10px;
-	font-weight: bold;
-	color: #3d4584;
+.chz-page-head__hello {
+	font-size: 20px;
+	font-weight: 800;
+	letter-spacing: -0.01em;
+	color: var(--chz-text, #1c1f33);
+	line-height: 1.2;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
-.col_50 {
-	width: 50%;
-	float: left;
+.chz-page-head__sub {
+	margin-top: 2px;
+	font-size: 12.5px;
+	color: var(--chz-text-muted, #6b7290);
 }
-.col_tt {
-	font-size: 12px;
-	color: #828ebd;
-	text-transform: uppercase;
+.chz-page-head__add {
+	width: 44px;
+	height: 44px;
+	flex-shrink: 0;
+	border-radius: 16px;
+	border: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--chz-gradient-primary, linear-gradient(135deg, #6fa3f2, #3e4685));
+	color: #fff;
+	box-shadow: 0 8px 18px rgba(62, 70, 133, 0.3);
 }
-.col_bt {
-	color: #3d4584;
+.chz-page-head__add ion-icon {
+	font-size: 24px;
+}
+
+.chz-chit-list {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	padding: 0 20px 24px;
+}
+
+.chz-chit-card {
+	display: block;
+	background: var(--chz-surface, #fff);
+	border-radius: var(--chz-radius-lg, 22px);
+	padding: 18px;
+	box-shadow: 0 2px 10px rgba(28, 31, 51, 0.06);
+	text-decoration: none;
+	color: inherit;
+}
+.chz-chit-card__top {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+}
+.chz-chit-card__main {
+	flex: 1;
+	min-width: 0;
+}
+.chz-chit-card__name {
+	font-size: 16px;
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.chz-chit-card__meta {
+	display: flex;
+	align-items: center;
+	gap: 8px;
 	margin-top: 6px;
-	font-size: 13px;
+	flex-wrap: wrap;
 }
-.ion_icon {
+.chz-chit-card__date {
+	font-size: 11px;
+	color: var(--chz-text-muted, #6b7290);
+}
+.chz-chit-card__amount {
 	font-size: 18px;
-	line-height: 20px;
-	float: left;
-	margin-right: 5px;
+	font-weight: 800;
+	color: var(--chz-primary, #3e4685);
+	white-space: nowrap;
+	flex-shrink: 0;
 }
-ion-title {
-	color: #828ebd;
-	text-transform: uppercase;
-	font-size: 14px;
+.chz-chit-card__bottom {
+	display: flex;
+	gap: 16px;
+	margin-top: 14px;
+	padding-top: 14px;
+	border-top: 1px solid var(--chz-border, #e6e8f2);
 }
-ion-label {
-	color: #828ebd !important;
-	text-transform: uppercase;
-	font-size: 13px !important;
-	font-weight: 500 !important;
+.chz-chit-card__stat {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+	color: var(--chz-text-muted, #6b7290);
 }
-.my_chits {
-	background: #e6ffe6;
-}
-.my_chits .chit_people_count_n,
-.my_chits .chit_people_icon {
-	color: #009688;
-}
-.chit_people_icon {
-	color: #3d4584;
-}
-.startedAtDate {
-	font-size: 10px;
-	background: #edecec;
-	color: #464545;
-	text-transform: capitalize;
-	padding: 4px;
-	border-radius: 20px;
-	margin-left: 6px;
+.chz-chit-card__stat ion-icon {
+	font-size: 15px;
 }

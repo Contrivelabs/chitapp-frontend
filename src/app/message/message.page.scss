@@ -1,150 +1,213 @@
-.ion_label {
-	min-width: 180px !important;
-	max-width: 180px !important;
-	font-size: 14px;
-	color: #3d4584;
-	font-weight: 500;
+ion-content.chz-msg-content {
+	--ion-background-color: var(--chz-bg, #efebfa);
 }
-ion-input {
-	font-size: 14px;
-	color: #3d4584;
+.chz-header ion-toolbar {
+	--background: var(--chz-bg, #efebfa);
 }
-.resend_code > div {
-	width: 100%;
-	padding: 5px 5px 5px 18px;
+.chz-header ion-title {
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+	text-transform: none;
+	font-size: 17px;
+}
+
+.chz-msg-section {
+	padding: 16px 20px 0;
+}
+.chz-msg-heading {
 	font-size: 12px;
-	color: #ad8282;
-}
-ion-title {
-	color: #828ebd;
+	font-weight: 700;
 	text-transform: uppercase;
-	font-size: 14px;
-}
-/*ion-item {
-	--highlight-color-valid: transparent;
-	--highlight-color-invalid: transparent;
-	--highlight-color-focused: var(--ion-color-light);
-}*/
-.btn_main {
-	--border-radius: 13px;
-	height: 42px;
-	font-size: 14px;
-	font-weight: 500;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	margin-top: 15px;
-}
-ion-content {
-	--ion-background-color: #fff;
+	letter-spacing: 0.03em;
+	color: var(--chz-text-muted, #6b7290);
+	margin-bottom: 10px;
 }
 
-#myInput {
-	width: calc(100% - 20px);
-	border: 0;
-	border-radius: 0;
-	background: transparent;
-	resize: none;
-	border: 1px solid #e3e3e3;
-	margin: 10px;
-	padding: 5px;
-	outline: none;
-	min-height: 200px !important;
+/* Recipient chips: avatar with a removable badge, name underneath */
+/* Setting only overflow-x here makes the browser compute overflow-y as "auto" too
+   (per the CSS overflow spec, one non-visible axis forces the other off "visible"),
+   which was clipping the remove badge poking above each avatar. Extra top padding
+   gives the badge room inside the scrollable box instead. */
+.chz-msg-chips {
+	display: flex;
+	gap: 14px;
+	overflow-x: auto;
+	overflow-y: hidden;
+	padding: 8px 2px 4px;
 }
-
-textarea {
-	resize: none;
-}
-
-.txtDiv {
-	width: 100%;
-	float: left;
-}
-
-.showCont {
+.chz-msg-chip {
+	position: relative;
+	flex-shrink: 0;
 	display: flex;
 	flex-direction: column;
-	float: left;
-	margin-left: 10px;
-	margin-top: 10px;
-	position: relative;
-}
-
-.showContIcon {
-	float: left;
-	background-color: #e4e8f8;
-	border-radius: 50px;
-	font-size: 20px;
-	color: #7278a1;
-	font-weight: bold;
-	margin: 0px 10px;
-	width: 40px;
-	height: 40px;
-	text-align: center;
-	line-height: 40px;
-	text-transform: uppercase;
-	position: relative;
-}
-
-.showContName {
-	float: left;
-	width: auto;
-	color: #3d4584;
-	margin-top: 2px;
-	font-size: 12px;
-	font-weight: 400;
-	text-align: center;
+	align-items: center;
+	gap: 6px;
 	width: 60px;
 }
-
-.showContClose {
+.chz-msg-chip__remove {
 	position: absolute;
-	background: #fb948b;
+	top: 0;
+	right: 2px;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	border: 2px solid var(--chz-bg, #efebfa);
+	background: var(--chz-status-overdue, #d1453b);
 	color: #fff;
-	width: 20px;
-	height: 20px;
-	line-height: 24px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+}
+.chz-msg-chip__remove ion-icon {
+	font-size: 11px;
+}
+.chz-msg-chip__name {
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--chz-text, #1c1f33);
 	text-align: center;
-	border-radius: 36px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 60px;
+}
+
+/* "Add recipient" chip + its expandable picker panel */
+.chz-msg-chip__add {
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	border: 1.5px dashed var(--chz-border, #e6e8f2);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--chz-primary, #3e4685);
 	cursor: pointer;
-	z-index: 2;
-	right: -10px;
-	top: 0px;
-	font-size: 14px;
+	transition: background 0.15s ease, border-color 0.15s ease;
+}
+.chz-msg-chip__add ion-icon {
+	font-size: 20px;
+}
+.chz-msg-chip__add--open {
+	background: var(--chz-primary-tint, #e4e8f8);
+	border-color: var(--chz-primary, #3e4685);
+	border-style: solid;
 }
 
-.showGrup {
+.chz-msg-add-panel {
+	margin-top: 10px;
 	display: flex;
-	overflow: auto;
-	flex-direction: row;
-	padding-right: 10px;
-}
-
-.previewSection{
-	display: flex;
-	overflow: auto;
 	flex-direction: column;
-	margin-top: 15px;
-    padding-bottom: 10px;
-	.previewSectionDiv{
-		padding: 0px 15px 5px;
-	}
-	.showContName{
-		width: auto;
-		font-size: 14px;
-		text-align: left;
-	}
+	gap: 8px;
+	background: var(--chz-surface, #fff);
+	border-radius: var(--chz-radius-md, 16px);
+	padding: 8px;
+	box-shadow: 0 2px 10px rgba(28, 31, 51, 0.06);
+}
+.chz-msg-add-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 6px 6px;
+	border-radius: 12px;
+	cursor: pointer;
+}
+.chz-msg-add-row__main {
+	flex: 1;
+	min-width: 0;
+}
+.chz-msg-add-row__name {
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.chz-msg-add-row__meta {
+	margin-top: 1px;
+	font-size: 11px;
+	color: var(--chz-text-muted, #6b7290);
+}
+.chz-msg-add-row__icon {
+	flex-shrink: 0;
+	font-size: 22px;
+	color: var(--chz-primary, #3e4685);
 }
 
-.dueSummary{
-	color: #afb0b3;
-    text-transform: uppercase;
-    font-size: 14px;
-    margin-bottom: 5px;
-    margin-left: 15px;
-    font-weight: bold;
+/* Due summary rows */
+.chz-msg-list {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.chz-msg-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	background: var(--chz-surface, #fff);
+	border-radius: var(--chz-radius-md, 16px);
+	padding: 10px 12px;
+	box-shadow: 0 2px 10px rgba(28, 31, 51, 0.06);
+}
+.chz-msg-row__main {
+	flex: 1;
+	min-width: 0;
+}
+.chz-msg-row__name {
+	font-size: 13.5px;
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.chz-msg-row__meta {
+	margin-top: 1px;
+	font-size: 11px;
+	color: var(--chz-text-muted, #6b7290);
+}
+.chz-msg-row__amount {
+	flex-shrink: 0;
+	font-size: 13.5px;
+	font-weight: 800;
+	color: var(--chz-status-overdue, #d1453b);
+	white-space: nowrap;
 }
 
-.showGroupBox{
-	height: calc(100% - 60px);
-	overflow: auto;
+/* Sample message textarea */
+.chz-msg-textarea {
+	width: 100%;
+	min-height: 120px;
+	border: 1px solid var(--chz-border, #e6e8f2);
+	border-radius: var(--chz-radius-md, 16px);
+	background: var(--chz-surface, #fff);
+	padding: 12px 14px;
+	font-family: inherit;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--chz-text, #1c1f33);
+	resize: none;
+	outline: none;
+	box-sizing: border-box;
+}
+
+.chz-msg-send {
+	display: block;
+	width: calc(100% - 40px);
+	margin: 20px 20px 24px;
+	height: 48px;
+	border: none;
+	border-radius: 15px;
+	background: var(--chz-gradient-primary, linear-gradient(135deg, #6fa3f2, #3e4685));
+	color: #fff;
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 700;
+	box-shadow: 0 8px 18px rgba(62, 70, 133, 0.3);
+}
+.chz-msg-send:disabled {
+	opacity: 0.45;
+	box-shadow: none;
 }

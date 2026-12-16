@@ -1,0 +1,16 @@
+<button type="button" class="app-plan-widget" *ngIf="plan" (click)="manage()">
+	<div class="app-plan-widget__icon"><ion-icon name="ribbon-outline"></ion-icon></div>
+	<div class="app-plan-widget__main">
+		<div class="app-plan-widget__row">
+			<span class="app-plan-widget__name">{{ plan.name }}</span>
+			<span class="app-plan-widget__status">{{ statusLabel }}</span>
+		</div>
+		<div class="app-plan-widget__usage" *ngIf="topLimit as t">
+			<div class="app-plan-widget__track">
+				<div class="app-plan-widget__fill" [style.width.%]="t.percent"></div>
+			</div>
+			<span class="app-plan-widget__usage-label">{{ t.label }}: {{ t.used }}/{{ t.limit }}</span>
+		</div>
+	</div>
+	<ion-icon name="chevron-forward" class="app-plan-widget__chevron"></ion-icon>
+</button>

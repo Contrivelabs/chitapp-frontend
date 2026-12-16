@@ -103,6 +103,10 @@ export class ChitViewPage implements OnInit {
 		}
 	};
 
+	openCustomer360(memberId: string) {
+		this.router.navigate(['/customer-view'], { queryParams: { id: memberId } });
+	}
+
 	segmentChanged(ev: any) {
 		this.tabId = ev.currentTarget.value;
 	}
@@ -235,6 +239,7 @@ export class ChitViewPage implements OnInit {
 		}
 
 		const alert = await this.alertController.create({
+			cssClass: 'chz-alert',
 			header: 'Are you sure you want to remove member from this chit?',
 			buttons: [
 			  {
@@ -454,6 +459,7 @@ if ('message' in res && res['message'] == 'done') {
 	chitDelete(){
 		this.alertController
 		.create({
+			cssClass: 'chz-alert',
 			header: 'Delete group',
 			message: 'Are you sure you want to delete this group permanently?',
 			buttons: [
@@ -489,4 +495,30 @@ if ('message' in res && res['message'] == 'done') {
 				this.router.navigateByUrl('/home');
 			}
 		};
+
+	// --- Added for chit-view redesign: read-only, derived from data already on this page ---
+	auctionPercent(p: any = {}): number {
+		let amountPaid = 0;
+		for (const a of p['payment_list'] || []) {
+			if ('amount_paid' in a && !isNaN(a['amount_paid'])) {
+				amountPaid = amountPaid + Number(a['amount_paid']);
+			}
+		}
+		return Number((amountPaid / Number(p['chit_taken_amount'])) * 100) || 0;
+	}
+
+	auctionStatus(p: any = {}): 'paid' | 'partial' | 'due' {
+		const pct = this.auctionPercent(p);
+		if (pct >= 100) return 'paid';
+		if (pct > 0) return 'partial';
+		return 'due';
+	}
+
+	chitOverallStatus(): 'paid' | 'partial' | 'due' {
+		const done = this.payL.length || 0;
+		const total = Number(this.chitDataObj['total_month']) || 0;
+		if (total > 0 && done >= total) return 'paid';
+		if (done > 0) return 'partial';
+		return 'due';
+	}
 }

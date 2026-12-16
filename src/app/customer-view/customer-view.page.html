@@ -1,0 +1,432 @@
+<ion-header class="chz-header" [class.ion-no-border]="true">
+	<ion-toolbar>
+		<ion-buttons slot="start">
+			<ion-button (click)="goBack()">
+				<ion-icon name="arrow-back"></ion-icon>
+			</ion-button>
+		</ion-buttons>
+		<ion-title>{{ data?.customer?.name || 'Customer' }}</ion-title>
+	</ion-toolbar>
+</ion-header>
+
+<ion-content class="chz-c360-content">
+	<!-- Loading -->
+	<div class="chz-c360-state" *ngIf="loading">
+		<ion-spinner name="crescent"></ion-spinner>
+		<div class="chz-c360-state__text">Loading customer…</div>
+	</div>
+
+	<!-- Not found -->
+	<div class="chz-c360-state" *ngIf="!loading && notFound">
+		<ion-icon name="person-remove-outline"></ion-icon>
+		<div class="chz-c360-state__text">This customer isn't in your contact book.</div>
+	</div>
+
+	<ng-container *ngIf="!loading && !notFound && data">
+		<!-- Locked (feature gated) -->
+		<div class="chz-c360-locked" *ngIf="data.locked">
+			<div class="chz-c360-profile-mini">
+				<app-avatar [name]="data.customer.name" size="lg"></app-avatar>
+				<div>
+					<div class="chz-c360-name">{{ data.customer.name }}</div>
+					<div class="chz-c360-mobile">{{ data.customer.mobile }}</div>
+				</div>
+			</div>
+			<div class="chz-c360-locked__icon"><ion-icon name="lock-closed-outline"></ion-icon></div>
+			<div class="chz-c360-locked__title">Customer 360 is a paid feature</div>
+			<div class="chz-c360-locked__text">{{ data.text || "Upgrade your plan to see this customer's full relationship history, payment health, and follow-ups." }}</div>
+			<ion-button class="chz-form-submit" expand="block" (click)="goUpgrade()">View Plans</ion-button>
+		</div>
+
+		<!-- Full 360 view -->
+		<div class="chz-c360" *ngIf="!data.locked">
+			<!-- Profile header -->
+			<div class="chz-c360-profile">
+				<app-avatar [name]="data.customer.name" size="lg" [highlight]="data.customer.active"></app-avatar>
+				<div class="chz-c360-profile__info">
+					<div class="chz-c360-name">{{ data.customer.name }}</div>
+					<div class="chz-c360-mobile">{{ data.customer.mobile }}</div>
+					<div class="chz-c360-since" *ngIf="data.customer.customerSince">
+						Customer since {{ data.customer.customerSince | date:'MMM y' }}
+					</div>
+				</div>
+				<div class="chz-c360-chip" [ngClass]="statusClass(data.paymentHealth?.status?.code)" *ngIf="data.paymentHealth?.status">
+					{{ data.paymentHealth.status.emoji }} {{ data.paymentHealth.status.label }}
+				</div>
+			</div>
+			<div class="chz-c360-segment" *ngIf="data.paymentHealth?.segment">
+				Segment: <strong>{{ data.paymentHealth.segment }}</strong>
+				<span class="chz-c360-badge" *ngIf="!data.customer.active">Inactive</span>
+			</div>
+
+			<!-- Section tabs -->
+			<div class="chz-c360-tabs">
+				<button class="chz-c360-tab" [class.chz-c360-tab--active]="activeTab === 'overview'" (click)="setTab('overview')">
+					<ion-icon name="stats-chart-outline"></ion-icon>
+					<span>Overview</span>
+				</button>
+				<button class="chz-c360-tab" [class.chz-c360-tab--active]="activeTab === 'chits'" (click)="setTab('chits')">
+					<ion-icon name="layers-outline"></ion-icon>
+					<span>Chits</span>
+				</button>
+				<button class="chz-c360-tab" [class.chz-c360-tab--active]="activeTab === 'history'" (click)="setTab('history')">
+					<ion-icon name="time-outline"></ion-icon>
+					<span>History</span>
+				</button>
+				<button class="chz-c360-tab" [class.chz-c360-tab--active]="activeTab === 'notes'" (click)="setTab('notes')">
+					<ion-icon name="document-text-outline"></ion-icon>
+					<span>Notes</span>
+				</button>
+			</div>
+
+			<!-- ============ OVERVIEW TAB ============ -->
+			<ng-container *ngIf="activeTab === 'overview'">
+				<!-- Payment health -->
+				<div class="chz-c360-card chz-c360-health" *ngIf="data.paymentHealth">
+					<app-progress-ring
+						[percent]="data.paymentHealth.score"
+						[label]="data.paymentHealth.score + ''"
+						[status]="healthRingStatus(data.paymentHealth.score)"
+						[size]="64"
+						[strokeWidth]="6"
+					></app-progress-ring>
+					<div class="chz-c360-health__info">
+						<div class="chz-c360-health__label">Payment Health</div>
+						<div class="chz-c360-health__desc">{{ data.paymentHealth.label }}</div>
+						<div class="chz-c360-health__meta">
+							{{ data.paymentHealth.onTimeCount }} on time · {{ data.paymentHealth.lateCount }} late · {{ data.paymentHealth.missedCount }} overdue
+						</div>
+						<div class="chz-c360-health__note">Operational indicator only — not a credit score.</div>
+					</div>
+				</div>
+
+				<!-- KPI grid -->
+				<div class="chz-c360-kpis" *ngIf="data.summary">
+					<div class="chz-c360-kpi">
+						<div class="chz-c360-kpi__value">{{ data.summary.activeChits }}</div>
+						<div class="chz-c360-kpi__label">Active Chits</div>
+					</div>
+					<div class="chz-c360-kpi">
+						<div class="chz-c360-kpi__value">{{ data.summary.completedChits }}</div>
+						<div class="chz-c360-kpi__label">Completed</div>
+					</div>
+					<div class="chz-c360-kpi">
+						<div class="chz-c360-kpi__value">{{ data.summary.totalChitValue | currency:'INR':'symbol':'.0':'en-IN' }}</div>
+						<div class="chz-c360-kpi__label">Total Chit Value</div>
+					</div>
+					<div class="chz-c360-kpi">
+						<div class="chz-c360-kpi__value">{{ data.summary.totalPaid | currency:'INR':'symbol':'.0':'en-IN' }}</div>
+						<div class="chz-c360-kpi__label">Total Paid</div>
+					</div>
+					<div class="chz-c360-kpi">
+						<div class="chz-c360-kpi__value">{{ data.summary.totalOutstanding | currency:'INR':'symbol':'.0':'en-IN' }}</div>
+						<div class="chz-c360-kpi__label">Outstanding</div>
+					</div>
+					<div class="chz-c360-kpi" [class.chz-c360-kpi--warn]="data.summary.totalOverdue > 0">
+						<div class="chz-c360-kpi__value">{{ data.summary.totalOverdue | currency:'INR':'symbol':'.0':'en-IN' }}</div>
+						<div class="chz-c360-kpi__label">Overdue</div>
+					</div>
+					<div class="chz-c360-kpi">
+						<div class="chz-c360-kpi__value">{{ data.summary.paymentRate }}%</div>
+						<div class="chz-c360-kpi__label">Payment Rate</div>
+					</div>
+				</div>
+
+				<!-- Payment behaviour trend -->
+				<div class="chz-c360-section" *ngIf="data.paymentBehaviour">
+					<div class="chz-c360-section__title">Payment Behaviour</div>
+					<div class="chz-c360-card chz-c360-behaviour">
+						<div class="chz-c360-behaviour__bars">
+							<div class="chz-c360-bar">
+								<div class="chz-c360-bar__col chz-c360-bar__col--paid" [style.height.px]="behaviourBarHeight(data.paymentBehaviour.onTimeCount)"></div>
+								<div class="chz-c360-bar__label">{{ data.paymentBehaviour.onTimeCount }}</div>
+								<div class="chz-c360-bar__caption">On time</div>
+							</div>
+							<div class="chz-c360-bar">
+								<div class="chz-c360-bar__col chz-c360-bar__col--partial" [style.height.px]="behaviourBarHeight(data.paymentBehaviour.lateCount)"></div>
+								<div class="chz-c360-bar__label">{{ data.paymentBehaviour.lateCount }}</div>
+								<div class="chz-c360-bar__caption">Late</div>
+							</div>
+							<div class="chz-c360-bar">
+								<div class="chz-c360-bar__col chz-c360-bar__col--overdue" [style.height.px]="behaviourBarHeight(data.paymentBehaviour.missedCount)"></div>
+								<div class="chz-c360-bar__label">{{ data.paymentBehaviour.missedCount }}</div>
+								<div class="chz-c360-bar__caption">Overdue</div>
+							</div>
+						</div>
+						<div class="chz-c360-behaviour__note" *ngIf="data.paymentBehaviour.averageDelayDays">
+							Average delay when late: {{ data.paymentBehaviour.averageDelayDays }} day{{ data.paymentBehaviour.averageDelayDays === 1 ? '' : 's' }}
+						</div>
+					</div>
+				</div>
+
+				<!-- Upcoming events -->
+				<div class="chz-c360-section" *ngIf="data.upcomingEvents?.length">
+					<div class="chz-c360-section__title">Upcoming</div>
+					<div class="chz-c360-event" *ngFor="let e of data.upcomingEvents">
+						<ion-icon [name]="e.type === 'payment_due' ? 'alert-circle-outline' : 'hammer-outline'"></ion-icon>
+						<div class="chz-c360-event__body">
+							<div class="chz-c360-event__title">{{ e.type === 'payment_due' ? 'Payment due' : 'Auction' }} — {{ e.chitName }}</div>
+							<div class="chz-c360-event__meta">
+								{{ e.date | date:'MMM d, y' }}<span *ngIf="e.amount"> · {{ e.amount | currency:'INR':'symbol':'.0':'en-IN' }}</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</ng-container>
+
+			<!-- ============ CHITS TAB ============ -->
+			<ng-container *ngIf="activeTab === 'chits'">
+				<!-- Active chits -->
+				<div class="chz-c360-section" *ngIf="data.activeChits?.length">
+					<div class="chz-c360-section__title">Active Chits</div>
+					<div class="chz-c360-chit" *ngFor="let c of data.activeChits">
+						<div class="chz-c360-chit__row">
+							<div class="chz-c360-chit__name">{{ c.name }}</div>
+							<div class="chz-c360-chip" [ngClass]="chitStatusClass(c.paymentStatus)">{{ c.paymentStatus }}</div>
+						</div>
+						<div class="chz-c360-chit__meta">
+							{{ c.chitAmount | currency:'INR':'symbol':'.0':'en-IN' }} · Month {{ c.currentMonth }}/{{ c.totalMonths }} · {{ c.slots }} slot{{ c.slots > 1 ? 's' : '' }}
+						</div>
+						<div class="chz-c360-chit__figures">
+							<span>Paid {{ c.totalPaid | currency:'INR':'symbol':'.0':'en-IN' }}</span>
+							<span [class.chz-c360-text--warn]="c.outstanding > 0">Outstanding {{ c.outstanding | currency:'INR':'symbol':'.0':'en-IN' }}</span>
+						</div>
+						<div class="chz-c360-chit__due" *ngIf="c.nextDueDate">Next due {{ c.nextDueDate | date:'MMM d, y' }}</div>
+					</div>
+				</div>
+
+				<!-- Completed chits -->
+				<div class="chz-c360-section" *ngIf="data.completedChits?.length">
+					<div class="chz-c360-section__title">Completed Chits</div>
+					<div class="chz-c360-chit chz-c360-chit--done" *ngFor="let c of data.completedChits">
+						<div class="chz-c360-chit__row">
+							<div class="chz-c360-chit__name">{{ c.name }}</div>
+							<ion-icon name="checkmark-circle" color="success"></ion-icon>
+						</div>
+						<div class="chz-c360-chit__meta">
+							{{ c.chitAmount | currency:'INR':'symbol':'.0':'en-IN' }} · {{ c.totalMonths }} months
+						</div>
+					</div>
+				</div>
+
+				<div class="chz-c360-empty" *ngIf="!data.activeChits?.length && !data.completedChits?.length">
+					No chits with this customer yet.
+				</div>
+			</ng-container>
+
+			<!-- ============ HISTORY TAB ============ -->
+			<ng-container *ngIf="activeTab === 'history'">
+				<!-- History sub-tabs -- this tab alone had four dense sections, so it
+				     gets its own lighter-weight underline switcher (vs. the filled pill
+				     bar above) to signal it's a second-level grouping, not a sibling. -->
+				<div class="chz-c360-subtabs">
+					<button class="chz-c360-subtab" [class.chz-c360-subtab--active]="activeHistorySubTab === 'payments'" (click)="setHistorySubTab('payments')">
+						Payments<span class="chz-c360-subtab__count" *ngIf="paymentsCount">{{ paymentsCount }}</span>
+					</button>
+					<button class="chz-c360-subtab" [class.chz-c360-subtab--active]="activeHistorySubTab === 'ledger'" (click)="setHistorySubTab('ledger')">
+						Ledger<span class="chz-c360-subtab__count" *ngIf="ledgerCount">{{ ledgerCount }}</span>
+					</button>
+					<button class="chz-c360-subtab" [class.chz-c360-subtab--active]="activeHistorySubTab === 'receipts'" (click)="setHistorySubTab('receipts')">
+						Receipts<span class="chz-c360-subtab__count" *ngIf="receiptsListCount">{{ receiptsListCount }}</span>
+					</button>
+					<button class="chz-c360-subtab" [class.chz-c360-subtab--active]="activeHistorySubTab === 'auctions'" (click)="setHistorySubTab('auctions')">
+						Auctions<span class="chz-c360-subtab__count" *ngIf="auctionsCount">{{ auctionsCount }}</span>
+					</button>
+					<button class="chz-c360-subtab" [class.chz-c360-subtab--active]="activeHistorySubTab === 'timeline'" (click)="setHistorySubTab('timeline')">
+						Timeline<span class="chz-c360-subtab__count" *ngIf="timelineCount">{{ timelineCount }}</span>
+					</button>
+					<button class="chz-c360-subtab" [class.chz-c360-subtab--active]="activeHistorySubTab === 'communication'" (click)="setHistorySubTab('communication')">
+						Messages<span class="chz-c360-subtab__count" *ngIf="communicationCount">{{ communicationCount }}</span>
+					</button>
+				</div>
+
+				<!-- Payment history (ledger) -->
+				<div class="chz-c360-section" *ngIf="activeHistorySubTab === 'payments'">
+					<div *ngIf="paymentsLoaded && !payments.length" class="chz-c360-empty">No transactions recorded yet.</div>
+					<div class="chz-c360-txn" *ngFor="let p of payments">
+						<div class="chz-c360-txn__row">
+							<div class="chz-c360-txn__chit">{{ p.chitName }} · Slot {{ p.slotNo }}</div>
+							<div class="chz-c360-chip" [ngClass]="installmentStatusClass(p.status)">{{ installmentStatusLabel(p.status) }}</div>
+						</div>
+						<div class="chz-c360-txn__row">
+							<div class="chz-c360-txn__date">{{ p.date | date:'MMM d, y' }}<span *ngIf="p.mode"> · {{ p.mode }}</span></div>
+							<div class="chz-c360-txn__amount" *ngIf="p.amount">{{ p.amount | currency:'INR':'symbol':'.0':'en-IN' }}</div>
+						</div>
+					</div>
+					<ion-button class="chz-c360-more" fill="clear" size="small" *ngIf="paymentsLoaded && paymentsPage < paymentsTotalPages" (click)="loadMorePayments()">
+						Load more
+					</ion-button>
+					<div class="chz-c360-state chz-c360-state--inline" *ngIf="paymentsLoading && !payments.length">
+						<ion-spinner name="crescent"></ion-spinner>
+					</div>
+				</div>
+
+				<!-- Digital Ledger (spec items 15-22): chronological due/paid rows with
+				     a running balance, plus Generate Statement (spec item 24). -->
+				<div class="chz-c360-section" *ngIf="activeHistorySubTab === 'ledger'">
+					<div class="chz-ledger-range">
+						<ion-input type="date" [(ngModel)]="ledgerFromDate" fill="outline" size="small"></ion-input>
+						<span class="chz-ledger-range__sep">–</span>
+						<ion-input type="date" [(ngModel)]="ledgerToDate" fill="outline" size="small"></ion-input>
+						<ion-button size="small" fill="outline" (click)="applyLedgerRange()">Apply</ion-button>
+					</div>
+					<ion-button class="chz-ledger-statement" size="small" fill="clear" [disabled]="generatingStatement" (click)="generateStatement()">
+						<ion-icon name="document-text-outline" slot="start"></ion-icon>
+						Generate Statement
+					</ion-button>
+					<ion-button class="chz-ledger-statement" size="small" fill="clear" (click)="openCalculator()">
+						<ion-icon name="calculator-outline" slot="start"></ion-icon>
+						Chit Calculator
+					</ion-button>
+
+					<div *ngIf="ledgerLoaded && !ledger.length" class="chz-c360-empty">No activity in this range.</div>
+					<div
+						class="chz-ledger-row"
+						*ngFor="let row of ledger"
+						[class.chz-ledger-row--clickable]="row.receiptId"
+						(click)="openLedgerReceipt(row)"
+					>
+						<div class="chz-ledger-row__top">
+							<span class="chz-ledger-row__desc">{{ row.description }}</span>
+							<span class="chz-ledger-row__amount" [class.chz-ledger-row__amount--paid]="row.type === 'PAYMENT'">
+								{{ row.type === 'PAYMENT' ? '+' : '' }}{{ (row.type === 'PAYMENT' ? row.paid : row.due) | currency:'INR':'symbol':'.0':'en-IN' }}
+							</span>
+						</div>
+						<div class="chz-ledger-row__bottom">
+							<span>{{ row.date | date:'MMM d, y' }}<span *ngIf="row.receiptNumber"> · {{ row.receiptNumber }}</span></span>
+							<span>Balance {{ row.balance | currency:'INR':'symbol':'.0':'en-IN' }}</span>
+						</div>
+					</div>
+					<ion-button class="chz-c360-more" fill="clear" size="small" *ngIf="ledgerLoaded && ledgerPage < ledgerTotalPages" (click)="loadMoreLedger()">
+						Load more
+					</ion-button>
+					<div class="chz-c360-state chz-c360-state--inline" *ngIf="ledgerLoading && !ledger.length">
+						<ion-spinner name="crescent"></ion-spinner>
+					</div>
+				</div>
+
+				<!-- Receipts (spec items 13/14) -->
+				<div class="chz-c360-section" *ngIf="activeHistorySubTab === 'receipts'">
+					<div *ngIf="receiptsLoaded && !receiptsList.length" class="chz-c360-empty">No receipts yet.</div>
+					<div class="chz-ledger-row chz-ledger-row--clickable" *ngFor="let r of receiptsList" (click)="openReceipt(r)">
+						<div class="chz-ledger-row__top">
+							<span class="chz-ledger-row__desc">{{ r.receiptNumber }}</span>
+							<span class="chz-ledger-row__amount">{{ r.amount | currency:'INR':'symbol':'.0':'en-IN' }}</span>
+						</div>
+						<div class="chz-ledger-row__bottom">
+							<span>{{ r.issuedAt | date:'MMM d, y' }} · {{ r.chitName }}</span>
+							<span *ngIf="r.status === 'CANCELLED'" class="chz-ledger-row__cancelled">Cancelled</span>
+						</div>
+					</div>
+					<ion-button class="chz-c360-more" fill="clear" size="small" *ngIf="receiptsLoaded && receiptsPage < receiptsTotalPages" (click)="loadMoreReceiptsList()">
+						Load more
+					</ion-button>
+					<div class="chz-c360-state chz-c360-state--inline" *ngIf="receiptsLoading && !receiptsList.length">
+						<ion-spinner name="crescent"></ion-spinner>
+					</div>
+				</div>
+
+				<!-- Auction history -->
+				<div class="chz-c360-section" *ngIf="activeHistorySubTab === 'auctions'">
+					<div class="chz-c360-empty" *ngIf="!auctionsLoading && !(auctionsLoaded ? auctions : data.auctionSummary)?.length">No auctions won yet.</div>
+					<div class="chz-c360-auction" *ngFor="let a of (auctionsLoaded ? auctions : data.auctionSummary)">
+						<ion-icon name="trophy-outline"></ion-icon>
+						<div class="chz-c360-auction__body">
+							<div class="chz-c360-auction__title">{{ a.chitName }}</div>
+							<div class="chz-c360-auction__meta">{{ a.auctionDate | date:'MMM d, y' }} · Took {{ a.takenAmount | currency:'INR':'symbol':'.0':'en-IN' }}</div>
+						</div>
+					</div>
+					<div class="chz-c360-state chz-c360-state--inline" *ngIf="auctionsLoading && !data.auctionSummary?.length">
+						<ion-spinner name="crescent"></ion-spinner>
+					</div>
+				</div>
+
+				<!-- Timeline -->
+				<div class="chz-c360-section" *ngIf="activeHistorySubTab === 'timeline'">
+					<div class="chz-c360-empty" *ngIf="!timelineLoading && !(timelineLoaded ? fullTimeline : data.timeline)?.length">Nothing to show yet.</div>
+					<div class="chz-c360-timeline">
+						<div class="chz-c360-timeline__item" *ngFor="let t of (timelineLoaded ? fullTimeline : data.timeline)">
+							<ion-icon [name]="timelineIcon(t.type)"></ion-icon>
+							<div class="chz-c360-timeline__body">
+								<div class="chz-c360-timeline__title">{{ t.title }}</div>
+								<div class="chz-c360-timeline__detail">{{ t.detail }}</div>
+								<div class="chz-c360-timeline__date">{{ t.date | date:'MMM d, y, h:mm a' }}</div>
+							</div>
+						</div>
+					</div>
+					<div class="chz-c360-state chz-c360-state--inline" *ngIf="timelineLoading && !data.timeline?.length">
+						<ion-spinner name="crescent"></ion-spinner>
+					</div>
+				</div>
+
+				<!-- Communication log -->
+				<div class="chz-c360-section" *ngIf="activeHistorySubTab === 'communication'">
+					<div *ngIf="!commLoading && !(commLoaded ? communication : data.communicationSummary?.recent)?.length" class="chz-c360-empty">No messages sent yet.</div>
+					<div class="chz-c360-comm" *ngFor="let m of (commLoaded ? communication : data.communicationSummary?.recent)">
+						<ion-icon name="chatbubble-ellipses-outline"></ion-icon>
+						<div class="chz-c360-comm__body">
+							<div class="chz-c360-comm__snippet">{{ m.message_snippet }}</div>
+							<div class="chz-c360-comm__date">{{ m.c_time | date:'MMM d, y, h:mm a' }} · SMS</div>
+						</div>
+					</div>
+					<ion-button class="chz-c360-more" fill="clear" size="small" *ngIf="commLoaded && commPage < commTotalPages" (click)="loadMoreCommunication()">
+						Load more
+					</ion-button>
+					<div class="chz-c360-state chz-c360-state--inline" *ngIf="commLoading && !data.communicationSummary?.recent?.length">
+						<ion-spinner name="crescent"></ion-spinner>
+					</div>
+				</div>
+			</ng-container>
+
+			<!-- ============ NOTES TAB ============ -->
+			<ng-container *ngIf="activeTab === 'notes'">
+				<!-- Notes -->
+				<div class="chz-c360-section">
+					<div class="chz-c360-section__title">Notes</div>
+					<div class="chz-c360-note-form">
+						<textarea class="chz-c360-textarea" [(ngModel)]="newNote" placeholder="Add an internal note about this customer…" rows="2"></textarea>
+						<ion-button class="chz-form-submit" size="small" [disabled]="!newNote?.trim() || savingNote" (click)="addNote()">
+							{{ savingNote ? 'Saving…' : 'Add Note' }}
+						</ion-button>
+					</div>
+					<div *ngIf="notesLoaded && !notes.length" class="chz-c360-empty">No notes yet.</div>
+					<div class="chz-c360-note" *ngFor="let n of notes">
+						<div class="chz-c360-note__text">{{ n.note }}</div>
+						<div class="chz-c360-note__date">{{ n.c_time | date:'MMM d, y, h:mm a' }}</div>
+					</div>
+				</div>
+
+				<!-- Follow-ups -->
+				<div class="chz-c360-section">
+					<div class="chz-c360-section__title">Follow-ups</div>
+					<div class="chz-c360-followup-form">
+						<textarea class="chz-c360-textarea" [(ngModel)]="newFollowupNote" placeholder="What needs following up?" rows="2"></textarea>
+						<div class="chz-c360-followup-form__row">
+							<input class="chz-c360-input" type="date" [(ngModel)]="newFollowupDate" />
+							<input class="chz-c360-input" type="number" [(ngModel)]="newFollowupAmount" placeholder="Amount (optional)" />
+						</div>
+						<ion-button class="chz-form-submit" size="small" [disabled]="!newFollowupNote.trim() || !newFollowupDate || savingFollowup" (click)="addFollowup()">
+							{{ savingFollowup ? 'Saving…' : 'Create Follow-up' }}
+						</ion-button>
+					</div>
+					<div *ngIf="followupsLoaded && !followups.length" class="chz-c360-empty">No follow-ups yet.</div>
+					<div class="chz-c360-followup" *ngFor="let f of followups">
+						<div class="chz-c360-followup__row">
+							<div class="chz-c360-followup__note">{{ f.note }}</div>
+							<div class="chz-c360-chip" [ngClass]="f.status === 'Completed' ? 'chz-c360-chip--paid' : (f.status === 'Cancelled' ? 'chz-c360-chip--due' : 'chz-c360-chip--partial')">
+							{{ f.status }}
+						</div>
+					</div>
+					<div class="chz-c360-followup__meta">
+						{{ f.followup_date | date:'MMM d, y' }}<span *ngIf="f.amount"> · {{ f.amount | currency:'INR':'symbol':'.0':'en-IN' }}</span>
+					</div>
+					<div class="chz-c360-followup__actions" *ngIf="f.status === 'Pending'">
+						<button class="chz-c360-link" (click)="updateFollowupStatus(f, 'Completed')">Mark done</button>
+						<button class="chz-c360-link chz-c360-link--muted" (click)="updateFollowupStatus(f, 'Cancelled')">Cancel</button>
+					</div>
+				</div>
+				</div>
+			</ng-container>
+		</div>
+	</ng-container>
+</ion-content>

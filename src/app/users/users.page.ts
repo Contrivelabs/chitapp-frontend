@@ -18,6 +18,7 @@ export class UsersPage implements OnInit {
 	currentUser: any = {};
 	c_user: string = '';
 	userlist: any = [];
+	memberSearchQuery: string = '';
 	constructor(
 		private router: Router,
 		private modalController: ModalController,
@@ -139,6 +140,18 @@ export class UsersPage implements OnInit {
 			}
 		});
 		return await modal.present();
+	}
+
+	get filteredUserlist(): any[] {
+		const q = (this.memberSearchQuery || '').trim().toLowerCase();
+		if (!q) return this.userlist;
+		return this.userlist.filter(
+			(u: any) => (u['name'] || '').toLowerCase().includes(q) || (u['mobile'] || '').includes(q)
+		);
+	}
+
+	openCustomer360(p: any) {
+		this.router.navigate(['/customer-view'], { queryParams: { id: p['_id'] } });
 	}
 
 	async userEditModel(p: any) {

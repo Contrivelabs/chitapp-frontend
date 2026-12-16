@@ -1,0 +1,221 @@
+ion-content.chz-reports-content {
+	--ion-background-color: var(--chz-bg, #efebfa);
+}
+.chz-header ion-toolbar {
+	--background: var(--chz-bg, #efebfa);
+}
+.chz-header ion-title {
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+	font-size: 17px;
+}
+
+.chz-reports {
+	padding: 6px 16px 40px;
+	max-width: 720px;
+	margin: 0 auto;
+}
+.chz-reports__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 8px;
+}
+.chz-reports__title {
+	font-size: 17px;
+	font-weight: 800;
+	color: var(--chz-text, #1c1f33);
+}
+.chz-export-buttons {
+	display: flex;
+	gap: 8px;
+}
+.chz-export-btn {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--chz-primary, #3e4685);
+	background: var(--chz-surface, #fff);
+	border: 1px solid var(--chz-border, #e6e8f2);
+	border-radius: var(--chz-radius-sm, 8px);
+	padding: 6px 10px;
+	font-family: inherit;
+}
+.chz-export-btn ion-icon {
+	font-size: 14px;
+}
+
+.chz-overdue-search {
+	--background: var(--chz-surface, #fff);
+	--color: var(--chz-text, #1c1f33);
+	--placeholder-color: var(--chz-text-muted, #9296ab);
+	--icon-color: var(--chz-text-muted, #9296ab);
+	--clear-button-color: var(--chz-text-muted, #9296ab);
+	--border-radius: var(--chz-radius-md, 12px);
+	padding: 0 0 10px;
+}
+// Local, non-blocking proof a search request is actually in flight -- no
+// full-screen overlay, no DOM swap near the input, just a small line under
+// the searchbar.
+.chz-overdue-search-status {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0 2px 10px;
+	font-size: 12px;
+	color: var(--chz-text-muted, #6b7290);
+}
+.chz-overdue-search-status ion-spinner {
+	width: 14px;
+	height: 14px;
+	color: var(--chz-primary, #3e4685);
+}
+
+.chz-sort-row {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 10px;
+	overflow-x: auto;
+}
+.chz-sort-chip {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	flex: 0 0 auto;
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--chz-text-muted, #6b7290);
+	background: var(--chz-surface, #fff);
+	border: 1px solid var(--chz-border, #e6e8f2);
+	border-radius: var(--chz-radius-xl, 28px);
+	padding: 6px 12px;
+	font-family: inherit;
+}
+.chz-sort-chip--active {
+	color: #fff;
+	background: var(--chz-primary, #3e4685);
+	border-color: var(--chz-primary, #3e4685);
+}
+.chz-sort-chip ion-icon {
+	font-size: 12px;
+}
+
+.chz-overdue-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	background: var(--chz-surface, #fff);
+	border: 1px solid var(--chz-border, #e6e8f2);
+	border-radius: var(--chz-radius-md, 12px);
+	padding: 12px 14px;
+	margin-bottom: 8px;
+	text-align: left;
+	font-family: inherit;
+	// Now a div with role="button" (a native <button> can't legally contain
+	// the reminder <button> inside it) -- restore the affordances a real
+	// button gave for free.
+	cursor: pointer;
+}
+.chz-overdue-row:focus-visible {
+	outline: 2px solid var(--chz-primary, #3e4685);
+	outline-offset: 2px;
+}
+.chz-overdue-row__main {
+	flex: 1;
+	min-width: 0;
+}
+.chz-overdue-row__name {
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+}
+.chz-overdue-row__meta {
+	font-size: 11px;
+	color: var(--chz-text-muted, #6b7290);
+	margin-top: 2px;
+}
+.chz-overdue-row__amount {
+	font-size: 15px;
+	font-weight: 800;
+	color: var(--chz-status-overdue, #d1453b);
+	flex: 0 0 auto;
+}
+.chz-overdue-row__actions {
+	flex: 0 0 auto;
+}
+.chz-overdue-row__action {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	border: 1px solid var(--chz-border, #e6e8f2);
+	background: var(--chz-bg, #efebfa);
+	color: var(--chz-primary, #3e4685);
+}
+
+.chz-pagination {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	margin-top: 10px;
+}
+.chz-pagination__btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	border: 1px solid var(--chz-border, #e6e8f2);
+	background: var(--chz-surface, #fff);
+	color: var(--chz-primary, #3e4685);
+}
+.chz-pagination__btn:disabled {
+	opacity: 0.4;
+}
+.chz-pagination__label {
+	font-size: 12px;
+	color: var(--chz-text-muted, #6b7290);
+}
+
+.chz-locked {
+	text-align: center;
+	padding: 40px 20px;
+	max-width: 360px;
+	margin: 0 auto;
+}
+.chz-locked ion-icon {
+	font-size: 38px;
+	color: var(--chz-primary, #3e4685);
+	margin-bottom: 12px;
+}
+.chz-locked__title {
+	font-size: 17px;
+	font-weight: 800;
+	color: var(--chz-text, #1c1f33);
+}
+.chz-locked__text {
+	font-size: 13px;
+	color: var(--chz-text-muted, #6b7290);
+	margin: 8px 0 18px;
+}
+
+.chz-skeleton-box {
+	height: 66px;
+	border-radius: var(--chz-radius-md, 12px);
+	background: linear-gradient(90deg, var(--chz-border, #e6e8f2) 25%, var(--chz-surface, #fff) 37%, var(--chz-border, #e6e8f2) 63%);
+	background-size: 400% 100%;
+	animation: chz-shimmer 1.4s ease infinite;
+	margin-bottom: 8px;
+}
+@keyframes chz-shimmer {
+	0% { background-position: 100% 50%; }
+	100% { background-position: 0 50%; }
+}

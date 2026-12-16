@@ -1,0 +1,200 @@
+ion-content.chz-reports-content {
+	--ion-background-color: var(--chz-bg, #efebfa);
+}
+.chz-header ion-toolbar {
+	--background: var(--chz-bg, #efebfa);
+}
+.chz-header ion-title {
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+	font-size: 17px;
+}
+
+.chz-reports {
+	padding: 6px 16px 40px;
+	max-width: 720px;
+	margin: 0 auto;
+}
+.chz-reports__head {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 10px;
+	margin-bottom: 16px;
+}
+.chz-reports__head app-report-date-filter {
+	display: block;
+	width: 100%;
+}
+.chz-reports__title {
+	font-size: 17px;
+	font-weight: 800;
+	color: var(--chz-text, #1c1f33);
+}
+
+.chz-reports-kpis {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 10px;
+	margin-bottom: 18px;
+}
+
+.chz-reports-card {
+	background: var(--chz-surface, #fff);
+	border: 1px solid var(--chz-border, #e6e8f2);
+	border-radius: var(--chz-radius-lg, 16px);
+	padding: 16px;
+	margin-bottom: 16px;
+}
+.chz-reports-card__title-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 12px;
+}
+.chz-reports-card__title {
+	font-size: 15px;
+	font-weight: 800;
+	color: var(--chz-text, #1c1f33);
+	margin-bottom: 12px;
+}
+.chz-reports-card__title-row .chz-reports-card__title {
+	margin-bottom: 0;
+}
+.chz-export-buttons {
+	display: flex;
+	gap: 8px;
+	flex: 0 0 auto;
+}
+.chz-export-btn {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--chz-primary, #3e4685);
+	background: var(--chz-bg, #efebfa);
+	border: 1px solid var(--chz-border, #e6e8f2);
+	border-radius: var(--chz-radius-sm, 8px);
+	padding: 6px 10px;
+	font-family: inherit;
+	white-space: nowrap;
+}
+.chz-export-btn ion-icon {
+	font-size: 14px;
+}
+.chz-reports-empty {
+	font-size: 13px;
+	color: var(--chz-text-muted, #6b7290);
+	padding: 20px 0;
+	text-align: center;
+}
+
+.chz-locked {
+	text-align: center;
+	padding: 40px 20px;
+	max-width: 360px;
+	margin: 0 auto;
+}
+.chz-locked ion-icon {
+	font-size: 38px;
+	color: var(--chz-primary, #3e4685);
+	margin-bottom: 12px;
+}
+.chz-locked__title {
+	font-size: 17px;
+	font-weight: 800;
+	color: var(--chz-text, #1c1f33);
+}
+.chz-locked__text {
+	font-size: 13px;
+	color: var(--chz-text-muted, #6b7290);
+	margin: 8px 0 18px;
+}
+
+.chz-leaderboard-tabs {
+	display: flex;
+	gap: 8px;
+	overflow-x: auto;
+	margin-bottom: 10px;
+	padding-bottom: 2px;
+}
+.chz-leaderboard-tab {
+	flex: 0 0 auto;
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--chz-text-muted, #6b7290);
+	background: var(--chz-bg, #efebfa);
+	border: 1px solid var(--chz-border, #e6e8f2);
+	border-radius: 999px;
+	padding: 6px 14px;
+	font-family: inherit;
+}
+.chz-leaderboard-tab--active {
+	color: #fff;
+	background: var(--chz-primary, #3e4685);
+	border-color: var(--chz-primary, #3e4685);
+}
+
+.chz-leaderboard-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	background: none;
+	border: none;
+	border-bottom: 1px solid var(--chz-border, #e6e8f2);
+	padding: 10px 0;
+	text-align: left;
+	font-family: inherit;
+}
+.chz-leaderboard-row:last-child {
+	border-bottom: none;
+}
+.chz-leaderboard-row__rank {
+	flex: 0 0 auto;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	background: var(--chz-bg, #efebfa);
+	color: var(--chz-text-muted, #6b7290);
+	font-size: 11px;
+	font-weight: 800;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.chz-leaderboard-row__name {
+	flex: 1;
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.chz-leaderboard-row__value {
+	flex: 0 0 auto;
+	font-size: 13px;
+	font-weight: 800;
+	color: var(--chz-primary, #3e4685);
+}
+
+.chz-reports-skeleton__kpis {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 10px;
+	margin-bottom: 16px;
+}
+.chz-skeleton-box {
+	height: 84px;
+	border-radius: var(--chz-radius-lg, 16px);
+	background: linear-gradient(90deg, var(--chz-border, #e6e8f2) 25%, var(--chz-surface, #fff) 37%, var(--chz-border, #e6e8f2) 63%);
+	background-size: 400% 100%;
+	animation: chz-shimmer 1.4s ease infinite;
+}
+@keyframes chz-shimmer {
+	0% { background-position: 100% 50%; }
+	100% { background-position: 0 50%; }
+}

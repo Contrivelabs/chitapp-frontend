@@ -7,6 +7,7 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { MyuserModalPageRoutingModule } from './myuser-modal-routing.module';
 
 import { MyuserModalPage } from './myuser-modal.page';
+import { AvatarComponent } from '../shared/components/avatar/avatar.component';
 
 @NgModule({
   imports: [
@@ -14,7 +15,8 @@ import { MyuserModalPage } from './myuser-modal.page';
     FormsModule,
     IonicModule,
     MyuserModalPageRoutingModule,
-    ScrollingModule
+    ScrollingModule,
+    AvatarComponent
   ],
   declarations: [MyuserModalPage]
 })

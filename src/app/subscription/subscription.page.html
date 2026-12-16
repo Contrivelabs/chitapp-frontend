@@ -1,0 +1,103 @@
+<ion-header class="chz-header" [class.ion-no-border]="true">
+	<ion-toolbar>
+		<ion-buttons slot="start">
+			<ion-button (click)="goBack()">
+				<ion-icon name="arrow-back"></ion-icon>
+			</ion-button>
+		</ion-buttons>
+		<ion-title>Subscription</ion-title>
+	</ion-toolbar>
+</ion-header>
+
+<ion-content class="chz-sub-content">
+	<div class="chz-sub" *ngIf="plan">
+
+		<!-- Current Plan -->
+		<div class="chz-sub-plan">
+			<div class="chz-sub-plan__label">Current Plan</div>
+			<div class="chz-sub-plan__row">
+				<div class="chz-sub-plan__name">{{ plan.name }}</div>
+				<div
+					class="chz-sub-plan__status"
+					[class.chz-sub-plan__status--warn]="plan.status === 'PAST_DUE' || plan.status === 'PAYMENT_FAILED' || plan.status === 'EXPIRED'"
+					[class.chz-sub-plan__status--info]="plan.status === 'CANCELLED'"
+				>{{ statusCopy().title }}</div>
+			</div>
+			<div class="chz-sub-plan__meta" *ngIf="plan.currentPeriodEnd">
+				Next billing: {{ plan.currentPeriodEnd | date }}
+			</div>
+			<div class="chz-sub-plan__meta" *ngIf="!plan.isLegacy">
+				Renewal: {{ plan.autoRenew ? 'Automatic' : 'Off' }}
+			</div>
+		</div>
+
+		<!-- Status banner -->
+		<div
+			class="chz-sub-banner"
+			[class.chz-sub-banner--warn]="plan.status === 'PAST_DUE' || plan.status === 'PAYMENT_FAILED' || plan.status === 'EXPIRED'"
+			[class.chz-sub-banner--info]="plan.status === 'CANCELLED' || plan.status === 'TRIAL'"
+		>
+			<ion-icon name="information-circle-outline"></ion-icon>
+			<span *ngIf="plan.status !== 'TRIAL'">{{ statusCopy().message }}</span>
+			<span *ngIf="plan.status === 'TRIAL'">Your free trial ends in {{ trialDaysRemaining() }} day{{ trialDaysRemaining() === 1 ? '' : 's' }}.</span>
+			<span *ngIf="plan.status === 'CANCELLED' && plan.cancelAt"> Your subscription will remain active until {{ plan.cancelAt | date }}.</span>
+		</div>
+
+		<!-- Usage -->
+		<div class="chz-sub-section">
+			<div class="chz-sub-section__title">Usage</div>
+			<div class="chz-sub-usage" *ngFor="let bar of usageBars()">
+				<div class="chz-sub-usage__row">
+					<span class="chz-sub-usage__label">{{ bar.label }}</span>
+					<span class="chz-sub-usage__count">{{ usageLabel(bar) }}</span>
+				</div>
+				<div class="chz-sub-usage__track">
+					<div
+						class="chz-sub-usage__fill"
+						[class.chz-sub-usage__fill--warn]="isNearLimit(bar)"
+						[class.chz-sub-usage__fill--full]="isAtLimit(bar)"
+						[style.width.%]="bar.limit === -1 ? 6 : usagePercent(bar)"
+					></div>
+				</div>
+				<div class="chz-sub-usage__hint chz-sub-usage__hint--warn" *ngIf="isNearLimit(bar)">
+					You're approaching your {{ bar.label.toLowerCase() }} limit.
+				</div>
+				<div class="chz-sub-usage__hint chz-sub-usage__hint--full" *ngIf="isAtLimit(bar)">
+					{{ bar.label }} limit reached.
+					<button type="button" class="chz-sub-usage__upgrade" (click)="goToPricing()">Upgrade Plan</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Billing -->
+		<div class="chz-sub-section">
+			<div class="chz-sub-section__title">Billing History</div>
+			<app-empty-state
+				*ngIf="!billingHistory.length"
+				icon="receipt-outline"
+				title="No billing history yet"
+				message="Invoices and receipts will show up here once you're on a paid plan."
+			></app-empty-state>
+			<div class="chz-sub-invoice" *ngFor="let row of billingHistory">
+				<div class="chz-sub-invoice__main">
+					<div class="chz-sub-invoice__desc">{{ row.description }}</div>
+					<div class="chz-sub-invoice__date">{{ row.date | date }}</div>
+				</div>
+				<div class="chz-sub-invoice__amount">{{ row.amount | currency:'INR':'symbol':'.0-0':'en-IN' }}</div>
+			</div>
+		</div>
+
+		<!-- Actions -->
+		<div class="chz-sub-actions">
+			<button type="button" class="chz-form-submit" (click)="goToPricing()" *ngIf="plan.status !== 'CANCELLED'">
+				{{ plan.isLegacy ? 'View Plans' : 'Change Plan' }}
+			</button>
+			<button type="button" class="chz-sub-actions__secondary" (click)="restoreSubscription()" *ngIf="canReactivate()">
+				Restore Subscription
+			</button>
+			<button type="button" class="chz-sub-actions__danger" (click)="confirmCancel()" *ngIf="canCancel()">
+				Cancel Subscription
+			</button>
+		</div>
+	</div>
+</ion-content>

@@ -1,0 +1,38 @@
+.chz-calc {
+	padding: 16px;
+}
+.chz-calc-field {
+	margin-bottom: 14px;
+}
+.chz-calc-field label {
+	display: block;
+	font-size: 13px;
+	color: var(--ion-color-medium);
+	margin-bottom: 4px;
+}
+.chz-calc-result {
+	margin-top: 18px;
+	padding: 16px;
+	border-radius: 14px;
+	background: var(--ion-color-light, #f4f5f8);
+}
+.chz-calc-result.invalid {
+	background: rgba(var(--ion-color-danger-rgb), 0.08);
+}
+.chz-calc-row {
+	display: flex;
+	justify-content: space-between;
+	padding: 6px 0;
+	font-size: 14px;
+}
+.chz-calc-row .label {
+	color: var(--ion-color-medium);
+}
+.chz-calc-row .value {
+	font-weight: 600;
+}
+.chz-calc-badge {
+	font-size: 11px;
+	color: var(--ion-color-medium);
+	margin-top: 8px;
+}

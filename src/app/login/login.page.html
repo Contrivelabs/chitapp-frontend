@@ -1,161 +1,139 @@
-<ion-content no-padding>
-	<div class="main">
-		<ion-card>
-			<ion-card-content>
-				<ion-row class="row">
-					<div class="fire-logo">
-						<ion-text padding>
-							<h2 no-margin margin-vertical text-center class="welcomeText">
-								Welcome to Chitz
-							</h2>
-						</ion-text>
-					</div>
-				</ion-row>
-				<ion-row class="row" *ngIf="showOTPInput">
-					<ion-col>
-						<div
-							(click)="hideOTPFunc()"
-							fill="clear"
-							class="btn_back"
-							no-margin
-							no-padding
-						>
-							<ion-icon
-								name="arrow-back-outline"
-								class="btn_back_icon"
-							></ion-icon>
-							BACK
-						</div>
-					</ion-col>
-				</ion-row>
-				<form [formGroup]="form" (ngSubmit)="loginFunc()" *ngIf="!showOTPInput">
-					<ion-item class="login_input" [disabled]="showOTPInput">
-						<ion-label>+91 |</ion-label>
+<ion-content class="chz-login-content" no-padding>
+	<div class="chz-login-page">
+		<div class="chz-login-blob chz-login-blob--a"></div>
+		<div class="chz-login-blob chz-login-blob--b"></div>
+		<div class="chz-login-blob chz-login-blob--c"></div>
+
+		<div class="chz-login-top">
+			<button
+				type="button"
+				class="chz-login-back"
+				*ngIf="showOTPInput"
+				(click)="hideOTPFunc()"
+			>
+				<ion-icon name="arrow-back-outline"></ion-icon>
+			</button>
+
+			<ng-container *ngIf="!showOTPInput">
+				<div class="chz-login-mark">
+					<img src="assets/icon/chitz-logo.png" alt="Chitz" class="chz-login-mark__logo" />
+				</div>
+				<h1 class="chz-login-heading">Welcome back</h1>
+				<p class="chz-login-tagline">Login to manage your chits, auctions and payments</p>
+			</ng-container>
+
+			<ng-container *ngIf="showOTPInput">
+				<div class="chz-login-mark">
+					<ion-icon name="shield-checkmark-outline" class="chz-login-mark__icon"></ion-icon>
+				</div>
+				<h1 class="chz-login-heading">Verify OTP</h1>
+				<p class="chz-login-tagline">Code sent to {{ mobileString }}</p>
+			</ng-container>
+		</div>
+
+		<div class="chz-login-card">
+			<form class="chz-login-form" [formGroup]="form" (ngSubmit)="loginFunc()" *ngIf="!showOTPInput">
+				<div class="chz-field">
+					<label class="chz-field__label">Mobile number</label>
+					<div class="chz-control chz-field__prefixed">
+						<span class="chz-field__prefix">+91</span>
 						<ion-input
 							type="tel"
 							formControlName="mobileNumber"
 							placeholder="Enter your mobile number"
 							id="mobileNumber"
-							class="form-control"
 						></ion-input>
-					</ion-item>
-					<div class="resend_code">
-						<div 
-							*ngIf="f?.['mobileNumber']?.touched && f?.['mobileNumber']?.invalid"
-							class="alert alert-danger"
-						>
-							<div *ngIf="f?.['mobileNumber']?.errors?.['required']">
-								Mobile number is required.
-							</div>
-							<div *ngIf="f?.['mobileNumber']?.errors?.['pattern']">
-								Please, Enter 10 digit mobile number.
-							</div>
-						</div>
 					</div>
-					<ion-button
-						expand="block"
-						type="submit"
-						[disabled]="!form.valid"
-						*ngIf="!showOTPInput"
-						class="btn_main"
-						>Next</ion-button
-					>
-				</form>
-				<div *ngIf="showOTPInput">
-					<ion-row *ngIf="newuser">
-						<ion-input style="text-align: left;padding-left: 10px !important;font-size: 14px;"
-						type="text"
-						class="otp_input" placeholder="Your Name*"
-						required minLength="1" [(ngModel)]="userName">
-					</ion-input>
-					</ion-row>
-					<ion-row>
-						<ion-col
-							><div>
-								Enter the 6 digit OTP sent to<br />
-								{{mobileString}}
-							</div></ion-col
-						>
-					</ion-row>
-					<ion-row text-center class="otp_input_row">
-						<ion-col class="otp_input_col">
-							<ion-input
-								type="tel"
-								class="otp_input"
-								#otp1
-								required
-								maxLength="1"
-								[(ngModel)]="OTP[0]"
-								(keyup)="otpController($event,otp2,'')"
-							>
-							</ion-input>
-							<ion-input
-								type="tel"
-								class="otp_input"
-								#otp2
-								required
-								maxLength="1"
-								[(ngModel)]="OTP[1]"
-								(keyup)="otpController($event,otp3,otp1)"
-							>
-							</ion-input>
-							<ion-input
-								type="tel"
-								class="otp_input"
-								#otp3
-								required
-								maxLength="1"
-								[(ngModel)]="OTP[2]"
-								(keyup)="otpController($event,otp4,otp2)"
-							>
-							</ion-input>
-							<ion-input
-								type="tel"
-								class="otp_input"
-								#otp4
-								required
-								maxLength="1"
-								[(ngModel)]="OTP[3]"
-								(keyup)="otpController($event,otp5,otp3)"
-							>
-							</ion-input>
-							<ion-input
-								type="tel"
-								class="otp_input"
-								#otp5
-								required
-								maxLength="1"
-								[(ngModel)]="OTP[4]"
-								(keyup)="otpController($event,otp6,otp4)"
-							>
-							</ion-input>
-							<ion-input
-								type="tel"
-								class="otp_input"
-								#otp6
-								required
-								maxLength="1"
-								[(ngModel)]="OTP[5]"
-								(keyup)="otpController($event,'',otp5)"
-							>
-							</ion-input>
-						</ion-col>
-					</ion-row>
-					<div class="resend_code">
-						<div *ngIf="couterNotZero">Resend code in {{counterString}}</div>
-						<div (click)="loginFunc()" *ngIf="!couterNotZero && resendOTP">
-							RESEND CODE
-						</div>
+					<div class="chz-field__error" *ngIf="f?.['mobileNumber']?.touched && f?.['mobileNumber']?.invalid">
+						<span *ngIf="f?.['mobileNumber']?.errors?.['required']">Mobile number is required.</span>
+						<span *ngIf="f?.['mobileNumber']?.errors?.['pattern']">Please, Enter 10 digit mobile number.</span>
 					</div>
-					<form>
-						<ion-button expand="block" (click)="continueFunc()" class="btn_main"
-							>Continue
-							<ion-icon slot="end" name="chevron-forward-outline"></ion-icon
-						></ion-button>
-					</form>
 				</div>
-			</ion-card-content>
-		</ion-card>
+
+				<button type="submit" class="chz-form-submit" [disabled]="!form.valid">Get Verification Code</button>
+			</form>
+
+			<div class="chz-login-otp" *ngIf="showOTPInput">
+				<div class="chz-field" *ngIf="newuser">
+					<label class="chz-field__label">Your name</label>
+					<div class="chz-control">
+						<ion-input
+							type="text"
+							placeholder="Your Name"
+							required
+							minLength="1"
+							[(ngModel)]="userName"
+						></ion-input>
+					</div>
+				</div>
+
+				<div class="chz-login-otp__row">
+					<ion-input
+						type="tel"
+						class="chz-login-otp__box"
+						#otp1
+						required
+						maxLength="1"
+						[(ngModel)]="OTP[0]"
+						(keyup)="otpController($event,otp2,'')"
+					></ion-input>
+					<ion-input
+						type="tel"
+						class="chz-login-otp__box"
+						#otp2
+						required
+						maxLength="1"
+						[(ngModel)]="OTP[1]"
+						(keyup)="otpController($event,otp3,otp1)"
+					></ion-input>
+					<ion-input
+						type="tel"
+						class="chz-login-otp__box"
+						#otp3
+						required
+						maxLength="1"
+						[(ngModel)]="OTP[2]"
+						(keyup)="otpController($event,otp4,otp2)"
+					></ion-input>
+					<ion-input
+						type="tel"
+						class="chz-login-otp__box"
+						#otp4
+						required
+						maxLength="1"
+						[(ngModel)]="OTP[3]"
+						(keyup)="otpController($event,otp5,otp3)"
+					></ion-input>
+					<ion-input
+						type="tel"
+						class="chz-login-otp__box"
+						#otp5
+						required
+						maxLength="1"
+						[(ngModel)]="OTP[4]"
+						(keyup)="otpController($event,otp6,otp4)"
+					></ion-input>
+					<ion-input
+						type="tel"
+						class="chz-login-otp__box"
+						#otp6
+						required
+						maxLength="1"
+						[(ngModel)]="OTP[5]"
+						(keyup)="otpController($event,'',otp5)"
+					></ion-input>
+				</div>
+
+				<div class="chz-login-resend">
+					<span class="chz-login-resend__label">Didn't receive the OTP?</span>
+					<span class="chz-login-resend__status" *ngIf="couterNotZero">Retry in {{counterString}}</span>
+					<span class="chz-login-resend__link" (click)="loginFunc()" *ngIf="!couterNotZero && resendOTP">Resend</span>
+				</div>
+
+				<button type="button" class="chz-form-submit" (click)="continueFunc()">Verify OTP</button>
+			</div>
+
+			<div class="chz-login-footer">Powered by ContriveLabs</div>
+		</div>
 	</div>
-	<div class="powered_by_text">Powered by ContriveLabs</div>
 </ion-content>

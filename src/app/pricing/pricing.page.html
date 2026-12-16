@@ -1,0 +1,97 @@
+<ion-header class="chz-header" [class.ion-no-border]="true">
+	<ion-toolbar>
+		<ion-buttons slot="start">
+			<ion-button (click)="goBack()">
+				<ion-icon name="arrow-back"></ion-icon>
+			</ion-button>
+		</ion-buttons>
+		<ion-title>Pricing</ion-title>
+	</ion-toolbar>
+</ion-header>
+
+<ion-content class="chz-pricing-content">
+	<div class="chz-pricing">
+		<h1 class="chz-pricing__title">Simple plans that grow with your business</h1>
+		<p class="chz-pricing__subtitle">Start free. Upgrade when your chit business grows.</p>
+
+		<div class="chz-pricing__toggle">
+			<button
+				type="button"
+				class="chz-pricing__toggle-btn"
+				[class.chz-pricing__toggle-btn--active]="billingCycle === 'monthly'"
+				(click)="billingCycle = 'monthly'"
+			>Monthly</button>
+			<button
+				type="button"
+				class="chz-pricing__toggle-btn"
+				[class.chz-pricing__toggle-btn--active]="billingCycle === 'yearly'"
+				(click)="billingCycle = 'yearly'"
+			>Yearly</button>
+		</div>
+
+		<app-empty-state
+			*ngIf="!loading && !plans.length && loadError"
+			icon="pricetags-outline"
+			title="Plans unavailable"
+			message="We couldn't load pricing right now. Please try again shortly."
+		></app-empty-state>
+
+		<app-empty-state
+			*ngIf="!loading && !plans.length && !loadError"
+			icon="pricetags-outline"
+			title="No plans configured yet"
+			message="Pricing hasn't been set up for this environment yet. Ask an admin to run the plan setup."
+		></app-empty-state>
+
+		<div class="chz-pricing__grid" *ngIf="plans.length">
+			<div
+				class="chz-plan-card"
+				*ngFor="let plan of plans"
+				[class.chz-plan-card--popular]="plan.isPopular"
+				[class.chz-plan-card--current]="plan.code === currentPlanCode"
+			>
+				<span class="chz-plan-card__badge" *ngIf="plan.isPopular">Most Popular</span>
+				<span
+					class="chz-plan-card__badge chz-plan-card__badge--current"
+					*ngIf="plan.code === currentPlanCode"
+				>Current Plan</span>
+
+				<div class="chz-plan-card__name">{{ plan.name }}</div>
+				<p class="chz-plan-card__desc">{{ plan.description }}</p>
+
+				<div class="chz-plan-card__price" *ngIf="!isCustomPricing(plan)">
+					<span class="chz-plan-card__price-amount">{{ priceForCycle(plan) | currency:'INR':'symbol':'.0-0':'en-IN' }}</span>
+					<span class="chz-plan-card__price-period">/ {{ billingCycle === 'yearly' ? 'year' : 'month' }}</span>
+				</div>
+				<div class="chz-plan-card__price chz-plan-card__price--custom" *ngIf="isCustomPricing(plan)">
+					<span class="chz-plan-card__price-amount">Let's Talk</span>
+				</div>
+
+				<div
+					class="chz-plan-card__savings"
+					*ngIf="billingCycle === 'yearly' && !isCustomPricing(plan) && yearlySavingsPercent(plan) > 0"
+				>Save {{ yearlySavingsPercent(plan) }}% yearly</div>
+
+				<button
+					type="button"
+					class="chz-form-submit chz-plan-card__cta"
+					[disabled]="plan.code === currentPlanCode"
+					(click)="choosePlan(plan)"
+				>{{ ctaLabel(plan) }}</button>
+
+				<div class="chz-plan-card__limits">{{ limitLine(plan) }}</div>
+
+				<ul class="chz-plan-card__features">
+					<li *ngFor="let f of activeFeatures(plan)">
+						<ion-icon name="checkmark-circle" class="chz-plan-card__feature-icon"></ion-icon>
+						{{ featureLabel(f) }}
+					</li>
+				</ul>
+			</div>
+		</div>
+
+		<button type="button" class="chz-pricing__manage-link" (click)="goToSubscription()">
+			Already subscribed? Manage your plan
+		</button>
+	</div>
+</ion-content>

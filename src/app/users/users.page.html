@@ -1,45 +1,61 @@
-<div class="ion-page" main>
-	<ion-header>
-		<ion-toolbar>
-			<ion-buttons slot="start">
-				<ion-menu-button menu="main-menu"></ion-menu-button>
-			</ion-buttons>
-			<ion-title>Members</ion-title>
-			<ion-buttons slot="end">
-				<ion-button (click)="userModal()">
-					<ion-icon name="add" slot="icon-only"></ion-icon>
-				</ion-button>
-			</ion-buttons>
-		</ion-toolbar>
-	</ion-header>
+<ion-header class="chz-header" [class.ion-no-border]="true">
+	<ion-toolbar>
+		<ion-title></ion-title>
+	</ion-toolbar>
+</ion-header>
 
-	<ion-content>
-		<ion-item
-			*ngFor="let p of userlist; let i = index;"
-			class="ion-no-padding u_item"
-			style="--background: transparent"
-			lines="none"
-		>
-			<div class="month_count">{{p['name']?(p && (p?.['name'] || '').split('')[0]):'C'}}</div>
-			<div class="pay_details">
-				<div class="pay_details_top">
-					<div class="pay_taken_amount">{{p['name']}}</div>
-					<div class="pay_taken_uname">
-						{{p['chit_taken_uname'] || p['chit_taken_umobile']}}
-					</div>
-				</div>
-				<div class="pay_details_bottom">
-					<div class="pay_month_amount" style="color: #b2b6c5">
-						{{p['mobile']}}
-					</div>
-					<div></div>
+<ion-content class="chz-users-content">
+	<div class="chz-page-head">
+		<div class="chz-page-head__brand">
+			<ion-icon name="people-outline"></ion-icon>
+		</div>
+		<div class="chz-page-head__greeting">
+			<div class="chz-page-head__hello">Members</div>
+			<div class="chz-page-head__sub">{{userlist.length}} {{userlist.length==1?'member':'members'}} across your chits</div>
+		</div>
+		<button class="chz-page-head__add" (click)="userModal()">
+			<ion-icon name="add"></ion-icon>
+		</button>
+	</div>
+
+	<ion-searchbar
+		class="chz-mem-search"
+		*ngIf="userlist.length"
+		[(ngModel)]="memberSearchQuery"
+		placeholder="Search members by name or mobile"
+		mode="ios"
+	></ion-searchbar>
+
+	<div class="chz-mem-list" *ngIf="filteredUserlist.length">
+		<div class="chz-mem-card" *ngFor="let p of filteredUserlist; let i = index;" (click)="openCustomer360(p)">
+			<app-avatar [name]="p['name']" size="md"></app-avatar>
+			<div class="chz-mem-card__main">
+				<div class="chz-mem-card__name">{{p['name']}}</div>
+				<div class="chz-mem-card__meta">
+					<span class="chz-mem-card__mobile" *ngIf="p['mobile']">{{p['mobile']}}</span>
+					<span class="chz-mem-card__dot" *ngIf="p['mobile'] && (p['chit_taken_uname'] || p['chit_taken_umobile'])"></span>
+					<span class="chz-mem-card__tag" *ngIf="p['chit_taken_uname'] || p['chit_taken_umobile']">{{p['chit_taken_uname'] || p['chit_taken_umobile']}}</span>
 				</div>
 			</div>
-			<ion-buttons class="add_user_icon" slot="end">
-				<ion-button (click)="userEditModel(p)"
-					><ion-icon name="create-outline"></ion-icon
-				></ion-button>
-			</ion-buttons>
-		</ion-item>
-	</ion-content>
-</div>
+			<button class="chz-mem-card__edit" (click)="$event.stopPropagation(); userEditModel(p)">
+				<ion-icon name="create-outline"></ion-icon>
+			</button>
+		</div>
+	</div>
+
+	<app-empty-state
+		*ngIf="!userlist.length"
+		icon="people-outline"
+		title="No members yet"
+		message="Add your first member to start including them in your chit groups."
+		actionLabel="Add Member"
+		(action)="userModal()"
+	></app-empty-state>
+
+	<app-empty-state
+		*ngIf="userlist.length && !filteredUserlist.length"
+		icon="search-outline"
+		title="No matches"
+		message="No members match your search."
+	></app-empty-state>
+</ion-content>

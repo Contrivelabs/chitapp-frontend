@@ -1,0 +1,81 @@
+<ion-header class="chz-header" [class.ion-no-border]="true">
+	<ion-toolbar>
+		<ion-buttons slot="start">
+			<ion-back-button defaultHref="/reports" text=""></ion-back-button>
+		</ion-buttons>
+		<ion-title>Customers</ion-title>
+	</ion-toolbar>
+</ion-header>
+
+<ion-content class="chz-reports-content">
+	<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+		<ion-refresher-content></ion-refresher-content>
+	</ion-refresher>
+
+	<div class="chz-reports">
+		<div class="chz-reports__head">
+			<div class="chz-reports__title">Customer Report</div>
+			<app-report-date-filter [value]="dateRange" (valueChange)="onRangeChange($event)"></app-report-date-filter>
+		</div>
+
+		<div class="chz-reports-skeleton" *ngIf="loading">
+			<div class="chz-reports-skeleton__kpis">
+				<div class="chz-skeleton-box" *ngFor="let i of [1,2,3,4]"></div>
+			</div>
+		</div>
+
+		<div class="chz-locked" *ngIf="!loading && locked">
+			<ion-icon name="lock-closed-outline"></ion-icon>
+			<div class="chz-locked__title">Advanced reports are locked</div>
+			<div class="chz-locked__text">{{ upgradeText }}</div>
+			<ion-button class="chz-form-submit" (click)="goUpgrade()">View Plans</ion-button>
+		</div>
+
+		<app-empty-state
+			*ngIf="!loading && !locked && errorText"
+			icon="cloud-offline-outline"
+			title="Unable to load report"
+			[message]="errorText"
+			actionLabel="Retry"
+			(action)="load()"
+		></app-empty-state>
+
+		<ng-container *ngIf="!loading && !locked && !errorText && summary">
+			<div class="chz-reports-kpis">
+				<app-kpi-card label="Total Customers" [value]="summary.totalCustomers + ''" icon="people-outline"></app-kpi-card>
+				<app-kpi-card label="Active This Period" [value]="summary.activeCustomers + ''" icon="pulse-outline"></app-kpi-card>
+				<app-kpi-card label="New Customers" [value]="summary.newCustomers + ''" icon="person-add-outline"></app-kpi-card>
+				<app-kpi-card label="Avg Payment / Customer" [value]="fmt(summary.avgPaymentPerCustomer)" icon="cash-outline"></app-kpi-card>
+				<app-kpi-card label="With Outstanding" [value]="summary.customersWithOutstanding + ''" [invert]="true" icon="alert-circle-outline"></app-kpi-card>
+				<app-kpi-card label="Overdue" [value]="summary.overdueCustomers + ''" [invert]="true" icon="time-outline"></app-kpi-card>
+				<app-kpi-card label="Multiple Chits" [value]="summary.customersWithMultipleChits + ''" icon="albums-outline"></app-kpi-card>
+			</div>
+
+			<div class="chz-reports-card" *ngIf="topCustomers">
+				<div class="chz-reports-card__title-row">
+					<div class="chz-reports-card__title">Top Customers</div>
+					<div class="chz-export-buttons" *ngIf="activeRows.length">
+						<button class="chz-export-btn" (click)="exportCsv()"><ion-icon name="document-text-outline"></ion-icon> CSV</button>
+						<button class="chz-export-btn" (click)="exportPdf()"><ion-icon name="document-outline"></ion-icon> PDF</button>
+					</div>
+				</div>
+				<div class="chz-leaderboard-tabs">
+					<button
+						class="chz-leaderboard-tab"
+						*ngFor="let lb of leaderboards"
+						[class.chz-leaderboard-tab--active]="activeLeaderboard === lb.key"
+						(click)="setLeaderboard(lb.key)"
+					>{{ lb.label }}</button>
+				</div>
+
+				<div class="chz-reports-empty" *ngIf="!activeRows.length">Not enough data yet for this period.</div>
+
+				<button class="chz-leaderboard-row" *ngFor="let row of activeRows; let i = index" (click)="openCustomer(row.memberId)">
+					<span class="chz-leaderboard-row__rank">{{ i + 1 }}</span>
+					<span class="chz-leaderboard-row__name">{{ row.memberName }}</span>
+					<span class="chz-leaderboard-row__value">{{ metricValue(row) }}</span>
+				</button>
+			</div>
+		</ng-container>
+	</div>
+</ion-content>

@@ -1,4 +1,4 @@
-<ion-header>
+<ion-header class="chz-header" [class.ion-no-border]="true">
 	<ion-toolbar>
 		<ion-buttons slot="start">
 			<ion-button [routerLink]="['/home']">
@@ -6,195 +6,132 @@
 			</ion-button>
 		</ion-buttons>
 		<ion-title>{{chitDataObj['name']}} </ion-title>
-
-		<ion-buttons slot="end">
-			<ion-button style="color: red;" (click)="chitDelete()" *ngIf="chitDataObj['c_user']==c_user">
-				<ion-icon name="trash-outline" slot="icon-only"></ion-icon>
-			</ion-button>
-			<ion-button
-				(click)="chitPageModal()"
-				*ngIf="chitDataObj['c_user']==c_user"
-			>
-				<ion-icon name="create-outline" slot="icon-only"></ion-icon>
-			</ion-button>
-
-			<ion-button
-				(click)="plusModal()"
-				*ngIf="chitDataObj['c_user']==c_user && ((tabId=='months' && chitDataObj['total_month']>payL.length) || (tabId=='users' && chitDataObj['total_users']>totalUserCount()))"
-			>
-				<ion-icon name="add" slot="icon-only"></ion-icon>
-			</ion-button>
-		</ion-buttons>
 	</ion-toolbar>
 </ion-header>
 
-<ion-content>
-	<ion-card style="margin: 0px">
-		<ion-card-header>
-			<ion-card-title class="chit_title"
-				>{{chitDataObj['chit_amount'] | currency:'INR':'symbol':'.0':'en-IN'}}
-				<span class="startedAtDate" *ngIf="chitDataObj['chit_starts_on']"
-					>{{chitDataObj['chit_starts_on'] | date:'MMM d, y'}}</span
-				></ion-card-title
-			>
-			<div
-				class="chit_people_count"
-				[ngClass]="{my_chits: chitDataObj['c_user']==c_user}"
-			>
-				<span class="chit_people_count_n">{{chitDataObj['total_users']}}</span>
-				<ion-icon name="people" class="chit_people_icon"></ion-icon>
-			</div>
-		</ion-card-header>
+<ion-content class="chz-cv-content" [class.chz-cv-content--actionbar]="chitDataObj['c_user']==c_user">
+	<div class="chz-hero-wrap">
+		<div class="chz-hero-back"></div>
+		<div class="chz-hero chz-cv-hero">
+			<div class="chz-hero__sheen"></div>
 
-		<ion-card-content style="float: left; width: 100%; padding-bottom: 16px">
-			<div class="col_50">
-				<div class="col_tt">Done/Total</div>
-				<div class="col_bt">
-					<ion-icon name="wallet-outline" class="ion_icon"></ion-icon>
-					{{payL.length}}/{{chitDataObj['total_month']}}
+			<div class="chz-cv-hero__top">
+				<div class="chz-cv-hero__amount">
+					{{chitDataObj['chit_amount'] | currency:'INR':'symbol':'.0':'en-IN'}}
+				</div>
+				<app-progress-ring
+					[percent]="chitDataObj['total_month'] ? (payL.length / chitDataObj['total_month'] * 100) : 0"
+					[label]="payL.length + '/' + (chitDataObj['total_month'] || 0)"
+					[status]="chitOverallStatus()"
+					[size]="50"
+					[onDark]="true"
+				></app-progress-ring>
+			</div>
+
+			<div class="chz-cv-hero__chips">
+				<span class="chz-hero__badge" *ngIf="chitDataObj['chit_starts_on']">
+					Started {{chitDataObj['chit_starts_on'] | date:'MMM d, y'}}
+				</span>
+				<span class="chz-hero__badge" [class.chz-cv-hero__chip--mine]="chitDataObj['c_user']==c_user">
+					<ion-icon name="people"></ion-icon>&nbsp;{{chitDataObj['total_users']}} members
+				</span>
+			</div>
+
+			<div class="chz-cv-hero__divider"></div>
+
+			<div class="chz-hero__row">
+				<div class="chz-hero__stat">
+					<div class="chz-hero__stat-value">{{payL.length}}/{{chitDataObj['total_month']}}</div>
+					<div class="chz-hero__stat-label">Auctions Done</div>
+				</div>
+				<div class="chz-hero__stat">
+					<div class="chz-hero__stat-value">{{chitDataObj['monthly_auction_date'] | date:'dd'}}</div>
+					<div class="chz-hero__stat-label">Auction Day</div>
 				</div>
 			</div>
-			<div class="col_50">
-				<div class="col_tt">Auction Date</div>
-				<div class="col_bt">
-					<ion-icon name="calendar-outline" class="ion_icon"></ion-icon>
-					{{chitDataObj['monthly_auction_date'] | date:'dd'}} of every month
+		</div>
+	</div>
+
+	<ion-segment class="chz-segment" mode="ios" (ionChange)="segmentChanged($event)" [(ngModel)]="tabId">
+		<ion-segment-button value="months">
+			<ion-label>Auctions ({{payL.length}})</ion-label>
+		</ion-segment-button>
+		<ion-segment-button value="users" *ngIf="chitDataObj['c_user']==c_user">
+			<ion-label>Members ({{totalUserCount()}})</ion-label>
+		</ion-segment-button>
+	</ion-segment>
+
+	<div class="chz-cv-list" *ngIf="tabId=='months'">
+		<div class="chz-cv-row" *ngFor="let p of payL; let i = index;">
+			<app-progress-ring
+				[percent]="auctionPercent(p)"
+				[label]="p['chit_no']"
+				[status]="auctionStatus(p)"
+				[size]="40"
+				[strokeWidth]="3.5"
+			></app-progress-ring>
+			<div class="chz-cv-row__main" (click)="payUserModal(p)">
+				<div class="chz-cv-row__top">
+					<div class="chz-cv-row__title">{{p['chit_taken_uname'] || p['chit_taken_umobile']}}</div>
+					<div class="chz-cv-row__amount">{{p['chit_taken_amount'] | currency:'INR':'symbol':'.0':'en-IN'}}</div>
+				</div>
+				<div class="chz-cv-row__bottom">
+					<span *ngIf="p['auction_time']">{{p['auction_time'] | date:'MMM d, y'}}</span>
+					<span class="chz-cv-row__dot" *ngIf="p['auction_time']"></span>
+					<span>Pays {{p['chit_pay_amout'] | currency:'INR':'symbol':'.0':'en-IN'}}</span>
+					<span class="chz-cv-row__dot"></span>
+					<span class="chz-cv-row__kasar">Div {{p['kasar_amount'] | currency:'INR':'symbol':'.0':'en-IN'}}</span>
 				</div>
 			</div>
-			<ion-segment (ionChange)="segmentChanged($event)" [(ngModel)]="tabId">
-				<ion-segment-button value="months">
-					<ion-label>Auctions ({{payL.length}})</ion-label>
-				</ion-segment-button>
-				<ion-segment-button value="users" *ngIf="chitDataObj['c_user']==c_user">
-					<ion-label>Members ({{totalUserCount()}})</ion-label>
-				</ion-segment-button>
-			</ion-segment>
+			<button
+				class="chz-cv-row__edit"
+				*ngIf="chitDataObj['c_user']==c_user"
+				(click)="chitEditModel(p)"
+			>
+				<ion-icon name="create-outline"></ion-icon>
+			</button>
+		</div>
+	</div>
 
-			<ion-list *ngIf="tabId=='months'">
-				<ion-item
-					*ngFor="let p of payL; let i = index;"
-					class="ion-no-padding"
-					style="--background: transparent"
-					lines="none"
-				>
-
-					<div
-						class="month_count">
-				<svg width="100%" height="100%" viewBox="0 0 40 40" class="donut">
-					<circle class="donut-hole" cx="20" cy="20" r="15.91549430918954" fill="#fff"></circle>
-					<circle class="donut-ring" cx="20" cy="20" r="15.91549430918954" fill="transparent" stroke-width="3.5"></circle>
-					<circle class="donut-segment donut-segment-4 {{parcentageCheck(p)[1]}}" cx="20" cy="20" r="15.91549430918954" fill="transparent" stroke-width="3.5" [attr.stroke-dasharray]="parcentageCheck(p)[0]" stroke-dashoffset="25"></circle>
-					<g class="donut-text donut-text-3">
-			
-						<text y="55%" transform="translate(0, 2)" >
-							<tspan x="50%" text-anchor="middle" class="donut-percent {{parcentageCheck(p)[1]}}">{{p['chit_no']}}</tspan>   
-						</text>
-					</g>
-				</svg>
+	<div class="chz-cv-list" *ngIf="tabId=='users'">
+		<div class="chz-cv-row" *ngFor="let p of chitDataObj['chit_users']; let i = index;">
+			<app-avatar [name]="userListMap[p]?.['name']" size="sm"></app-avatar>
+			<div class="chz-cv-row__main" (click)="openCustomer360(p)">
+				<div class="chz-cv-row__amount">{{userListMap[p]?.['name']}}</div>
+				<div class="chz-cv-row__uname">{{userListMap[p]?.['mobile']}}</div>
 			</div>
-					<!--div
-						class="month_count"
-						[ngClass]="{month_count_def: (p['paid_users'].length==0 && chitDataObj['c_user']==c_user), m_org: (p['paid_users'].length>0 && p['paid_users'].length !=chitDataObj['total_users'] && chitDataObj['c_user']==c_user), m_grn: (p['paid_users'].length ==chitDataObj['total_users'] && chitDataObj['c_user']==c_user)}"
-						(click)="payUserModal(p)"
-					>
-						{{p['chit_no']}}
-					</div-->
-					<div
-						class="pay_details"
-						(click)="payUserModal(p)"
-						[ngClass]="{pay_details_resize: chitDataObj['c_user']==c_user}"
-					>
-						<div class="pay_details_top">
-							<div class="pay_taken_amount">
-								{{p['chit_taken_amount'] |
-								currency:'INR':'symbol':'.0':'en-IN'}}
-							</div>
-							<div class="pay_taken_uname">
-								{{p['chit_taken_uname'] || p['chit_taken_umobile']}}
-							</div>
-						</div>
-						<div class="pay_details_bottom">
-							<div class="pay_month_amount">
-								{{p['chit_pay_amout'] | currency:'INR':'symbol':'.0':'en-IN'}}
-								<span style="color: #b2b6c5"
-									>({{p['kasar_amount'] |
-									currency:'INR':'symbol':'.0':'en-IN'}})</span
-								>
-							</div>
-
-							<div
-								class="paidStatus"
-								*ngIf="0 && chitDataObj['c_user']==c_user"
-								[ngClass]="{org: (p['paid_users'].length>0 && p['paid_users'].length !=chitDataObj['total_users']), grn: p['paid_users'].length ==chitDataObj['total_users']}"
-							></div>
-							<span
-								class="startedAtDate"
-								style="
-									float: right;
-									padding: 2px 8px;
-									margin-left: 6px;
-									margin-right: 0px;
-									margin-top: 6px;
-								"
-								*ngIf="p['auction_time']"
-								>{{p['auction_time'] | date:'MMM d, y'}}</span
-							>
-						</div>
-					</div>
-
-					<ion-buttons
-						class="add_user_icon"
-						slot="end"
-						*ngIf="chitDataObj['c_user']==c_user"
-						style="
-							margin-left: 5px;
-							position: absolute;
-							right: 0px;
-							width: 40px;
-						"
-					>
-						<ion-button (click)="chitEditModel(p)"
-							><ion-icon name="create-outline"></ion-icon
-						></ion-button>
-					</ion-buttons>
-				</ion-item>
-			</ion-list>
-			<ion-list *ngIf="tabId=='users'">
-				<ion-item
-					*ngFor="let p of chitDataObj['chit_users']; let i = index;"
-					class="ion-no-padding u_item"
-					style="--background: transparent"
-					lines="none"
+			<div class="chz-stepper">
+				<button class="chz-stepper__btn" (click)="removeUserFromChitCount(chitDataObj['_id'], p)">
+					<ion-icon name="remove"></ion-icon>
+				</button>
+				<span class="chz-stepper__count">{{chitDataObj?.['chit_users_dic'][p]}}</span>
+				<button
+					class="chz-stepper__btn"
+					[disabled]="chitDataObj['total_users']<=totalUserCount()"
+					(click)="addUserToChit(chitDataObj['_id'], p)"
 				>
-					<div class="month_count">
-						{{userListMap[p]?.['name']?userListMap[p]?.['name'].split('')[0]:'C'}}
-					</div>
-					<div class="pay_details">
-						<div class="pay_details_top">
-							<div class="pay_taken_amount_user">{{userListMap[p]?.['name']}}</div>
-						</div>
-						<div class="pay_details_bottom">
-							<div class="pay_month_amount" style="color: #b2b6c5">
-								{{userListMap[p]?.['mobile']}}
-							</div>
-							<div></div>
-						</div>
-					</div>
-					<ion-buttons class="add_user_icon" slot="end">
-						<ion-button
-						(click)="removeUserFromChitCount(chitDataObj['_id'], p)"><ion-icon name="remove-outline"></ion-icon></ion-button>
-						<ion-badge slot="end" class="count_badge">{{chitDataObj?.['chit_users_dic'][p]}}</ion-badge>
-						<ion-button
-							(click)="addUserToChit(chitDataObj['_id'], p)" [disabled]="chitDataObj['total_users']<=totalUserCount()"
-							><ion-icon name="add-outline"></ion-icon></ion-button>
-						<ion-button *ngIf="0"
-							(click)="removeUserFromChit(p)"
-							style="color: #f34d4d; background: #fff5f5"
-							><ion-icon name="close-outline"></ion-icon
-						></ion-button>
-					</ion-buttons>
-				</ion-item>
-			</ion-list>
-		</ion-card-content>
-	</ion-card>
+					<ion-icon name="add"></ion-icon>
+				</button>
+			</div>
+		</div>
+	</div>
 </ion-content>
+
+<div class="chz-cv-actionbar" *ngIf="chitDataObj['c_user']==c_user">
+	<button class="chz-cv-actionbar__btn chz-cv-actionbar__btn--danger" (click)="chitDelete()">
+		<ion-icon name="trash-outline"></ion-icon>
+		<span>Delete</span>
+	</button>
+	<button class="chz-cv-actionbar__btn" (click)="chitPageModal()">
+		<ion-icon name="create-outline"></ion-icon>
+		<span>Edit</span>
+	</button>
+	<button
+		class="chz-cv-actionbar__btn chz-cv-actionbar__btn--primary"
+		(click)="plusModal()"
+		[disabled]="!((tabId=='months' && chitDataObj['total_month']>payL.length) || (tabId=='users' && chitDataObj['total_users']>totalUserCount()))"
+	>
+		<ion-icon name="add"></ion-icon>
+		<span>{{ tabId == 'months' ? 'Add Auction' : 'Add Member' }}</span>
+	</button>
+</div>

@@ -1,0 +1,258 @@
+ion-content.chz-sub-content {
+	--ion-background-color: var(--chz-bg, #efebfa);
+}
+.chz-header ion-toolbar {
+	--background: var(--chz-bg, #efebfa);
+}
+.chz-header ion-title {
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+	text-transform: none;
+	font-size: 17px;
+}
+
+.chz-sub {
+	padding: 6px 20px 32px;
+}
+
+.chz-sub-plan {
+	background: var(--chz-gradient-primary, linear-gradient(135deg, #6fa3f2, #3e4685));
+	border-radius: var(--chz-radius-lg, 22px);
+	padding: 18px;
+	box-shadow: 0 10px 24px rgba(62, 70, 133, 0.28);
+	color: #fff;
+}
+.chz-sub-plan__label {
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: rgba(255, 255, 255, 0.8);
+}
+.chz-sub-plan__row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-top: 6px;
+}
+.chz-sub-plan__name {
+	font-size: 21px;
+	font-weight: 800;
+}
+.chz-sub-plan__status {
+	font-size: 11px;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	background: rgba(255, 255, 255, 0.2);
+	padding: 4px 10px;
+	border-radius: 999px;
+}
+.chz-sub-plan__status--warn {
+	background: #fff;
+	color: var(--chz-status-overdue, #d1453b);
+}
+.chz-sub-plan__status--info {
+	background: #fff;
+	color: var(--chz-status-partial, #b7791f);
+}
+.chz-sub-plan__meta {
+	margin-top: 10px;
+	font-size: 12.5px;
+	font-weight: 600;
+	color: rgba(255, 255, 255, 0.85);
+}
+
+.chz-sub-banner {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin-top: 14px;
+	padding: 12px 14px;
+	border-radius: var(--chz-radius-md, 16px);
+	background: var(--chz-status-due-bg, #eef0f7);
+	color: var(--chz-status-due, #5c6180);
+	font-size: 12.5px;
+	font-weight: 600;
+	line-height: 1.5;
+}
+.chz-sub-banner ion-icon {
+	font-size: 17px;
+	flex-shrink: 0;
+	margin-top: 1px;
+}
+.chz-sub-banner--info {
+	background: var(--chz-primary-tint, #e4e8f8);
+	color: var(--chz-primary, #3e4685);
+}
+.chz-sub-banner--warn {
+	background: var(--chz-status-overdue-bg, #fdecec);
+	color: var(--chz-status-overdue, #d1453b);
+}
+
+.chz-sub-section {
+	margin-top: 22px;
+}
+.chz-sub-section__title {
+	font-size: 11.5px;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--chz-text-muted, #6b7290);
+	margin-bottom: 10px;
+}
+
+.chz-sub-usage {
+	background: var(--chz-surface, #fff);
+	border-radius: var(--chz-radius-md, 16px);
+	padding: 12px 14px;
+	box-shadow: 0 2px 10px rgba(28, 31, 51, 0.06);
+}
+.chz-sub-usage + .chz-sub-usage {
+	margin-top: 10px;
+}
+.chz-sub-usage__row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+}
+.chz-sub-usage__label {
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+}
+.chz-sub-usage__count {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--chz-text-muted, #6b7290);
+}
+.chz-sub-usage__track {
+	margin-top: 8px;
+	height: 8px;
+	border-radius: 999px;
+	background: var(--chz-border, #e6e8f2);
+	overflow: hidden;
+}
+.chz-sub-usage__fill {
+	height: 100%;
+	border-radius: 999px;
+	background: var(--chz-primary, #3e4685);
+	transition: width 0.3s ease;
+}
+.chz-sub-usage__fill--warn {
+	background: var(--chz-status-partial, #b7791f);
+}
+.chz-sub-usage__fill--full {
+	background: var(--chz-status-overdue, #d1453b);
+}
+.chz-sub-usage__hint {
+	margin-top: 8px;
+	font-size: 11.5px;
+	font-weight: 600;
+}
+.chz-sub-usage__hint--warn {
+	color: var(--chz-status-partial, #b7791f);
+}
+.chz-sub-usage__hint--full {
+	color: var(--chz-status-overdue, #d1453b);
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+.chz-sub-usage__upgrade {
+	border: none;
+	background: var(--chz-status-overdue, #d1453b);
+	color: #fff;
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 700;
+	padding: 4px 10px;
+	border-radius: 999px;
+}
+
+.chz-sub-invoice {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	background: var(--chz-surface, #fff);
+	border-radius: var(--chz-radius-md, 16px);
+	padding: 12px 14px;
+	box-shadow: 0 2px 10px rgba(28, 31, 51, 0.06);
+}
+.chz-sub-invoice + .chz-sub-invoice {
+	margin-top: 8px;
+}
+.chz-sub-invoice__desc {
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+}
+.chz-sub-invoice__date {
+	margin-top: 2px;
+	font-size: 11.5px;
+	color: var(--chz-text-muted, #6b7290);
+}
+.chz-sub-invoice__amount {
+	font-size: 14px;
+	font-weight: 800;
+	color: var(--chz-text, #1c1f33);
+}
+
+/* Base "solid" button look -- same reasoning as pricing.page.scss: this
+   class is defined per-page across the app (view encapsulation), so it has
+   to be repeated here rather than inherited from wherever else uses it. */
+.chz-form-submit {
+	margin-top: 6px;
+	height: 50px;
+	border: none;
+	border-radius: 999px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	background: var(--chz-primary, #3e4685);
+	color: #fff;
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 700;
+	box-shadow: 0 10px 24px rgba(62, 70, 133, 0.3);
+}
+.chz-form-submit:disabled {
+	opacity: 0.45;
+	box-shadow: none;
+}
+
+.chz-sub-actions {
+	margin-top: 24px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+.chz-sub-actions__secondary {
+	height: 46px;
+	border-radius: 15px;
+	border: 1.5px solid var(--chz-border, #e6e8f2);
+	background: var(--chz-surface, #fff);
+	color: var(--chz-text, #1c1f33);
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 700;
+}
+.chz-sub-actions__danger {
+	height: 46px;
+	border-radius: 15px;
+	border: none;
+	background: var(--chz-status-overdue-bg, #fdecec);
+	color: var(--chz-status-overdue, #d1453b);
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 700;
+}
+
+@media screen and (min-width: 767px) {
+	.chz-sub {
+		max-width: 640px;
+		margin: 0 auto;
+	}
+}

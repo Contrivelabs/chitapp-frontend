@@ -1,0 +1,89 @@
+<ion-header class="chz-header" [class.ion-no-border]="true">
+	<ion-toolbar>
+		<ion-buttons slot="start">
+			<ion-back-button defaultHref="/receipts" text=""></ion-back-button>
+		</ion-buttons>
+		<ion-title>Payment Receipt</ion-title>
+	</ion-toolbar>
+</ion-header>
+
+<ion-content class="chz-receipt-content">
+	<div class="chz-receipt-page">
+		<div class="chz-reports-skeleton" *ngIf="loading">
+			<div class="chz-skeleton-box"></div>
+		</div>
+
+		<app-empty-state
+			*ngIf="!loading && errorText"
+			icon="cloud-offline-outline"
+			title="Unable to load receipt"
+			[message]="errorText"
+			actionLabel="Retry"
+			(action)="load()"
+		></app-empty-state>
+
+		<ng-container *ngIf="!loading && receipt">
+			<div class="chz-receipt-hero" [class.chz-receipt-hero--cancelled]="receipt.status === 'CANCELLED'">
+				<ion-icon [name]="receipt.status === 'CANCELLED' ? 'close-circle' : 'checkmark-circle'"></ion-icon>
+				<div class="chz-receipt-hero__status">{{ receipt.status === 'CANCELLED' ? 'Receipt Cancelled' : 'Payment Successful' }}</div>
+				<div class="chz-receipt-hero__number">{{ receipt.receiptNumber }}</div>
+			</div>
+
+			<div class="chz-receipt-card">
+				<div class="chz-receipt-card__name">{{ receipt.customer?.name || 'Member' }}</div>
+				<div class="chz-receipt-card__chit">{{ receipt.chit?.name }}<span *ngIf="receipt.chit"> — Month {{ receipt.chit.installmentNo }} / {{ receipt.chit.totalMonths }}</span></div>
+				<div class="chz-receipt-card__amount">{{ fmt(receipt.amount) }}</div>
+				<div class="chz-receipt-card__meta">{{ receipt.paymentDate | date: 'MMM d, y' }} · {{ receipt.paymentMode }}</div>
+				<div class="chz-receipt-card__meta" *ngIf="receipt.collectedBy">Collected by {{ receipt.collectedBy }}</div>
+				<div class="chz-receipt-card__cancel" *ngIf="receipt.status === 'CANCELLED'">
+					Cancelled{{ receipt.cancelledAt ? (' on ' + (receipt.cancelledAt | date: 'MMM d, y')) : '' }}{{ receipt.cancelReason ? (' — ' + receipt.cancelReason) : '' }}
+				</div>
+			</div>
+
+			<div class="chz-receipt-balance">
+				<div class="chz-receipt-balance__row">
+					<span>Previous Outstanding</span>
+					<span>{{ fmt(receipt.previousOutstanding) }}</span>
+				</div>
+				<div class="chz-receipt-balance__row">
+					<span>Payment</span>
+					<span>{{ fmt(receipt.amount) }}</span>
+				</div>
+				<div class="chz-receipt-balance__row chz-receipt-balance__row--total">
+					<span>Remaining Outstanding</span>
+					<span>{{ fmt(receipt.remainingOutstanding) }}</span>
+				</div>
+			</div>
+
+			<div class="chz-receipt-qr" *ngIf="qrDataUrl">
+				<img [src]="qrDataUrl" alt="Verification QR code" />
+				<div class="chz-receipt-qr__label">Scan to verify this receipt</div>
+			</div>
+
+			<div class="chz-receipt-actions">
+				<ion-button expand="block" (click)="downloadPdf()">
+					<ion-icon name="download-outline" slot="start"></ion-icon>
+					Download PDF
+				</ion-button>
+				<ion-button expand="block" fill="outline" (click)="share()">
+					<ion-icon name="share-social-outline" slot="start"></ion-icon>
+					Share
+				</ion-button>
+				<ion-button expand="block" fill="outline" (click)="print()">
+					<ion-icon name="print-outline" slot="start"></ion-icon>
+					Print
+				</ion-button>
+				<ion-button expand="block" fill="outline" (click)="sendToCustomer()">
+					<ion-icon name="send-outline" slot="start"></ion-icon>
+					Send to Customer
+				</ion-button>
+				<ion-button expand="block" fill="clear" (click)="viewPayment()" *ngIf="receipt.chit">
+					View Payment
+				</ion-button>
+				<ion-button expand="block" fill="clear" (click)="viewCustomer()" *ngIf="receipt.customer">
+					View Customer
+				</ion-button>
+			</div>
+		</ng-container>
+	</div>
+</ion-content>

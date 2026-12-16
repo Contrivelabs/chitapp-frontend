@@ -1,0 +1,101 @@
+.chz-kpi {
+	position: relative;
+	background: var(--chz-surface, #fff);
+	border: 1px solid var(--chz-border, #e6e8f2);
+	border-radius: var(--chz-radius-lg, 16px);
+	padding: 14px 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	overflow: hidden;
+	box-shadow: 0 1px 3px rgba(28, 31, 51, 0.05);
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+// A slim accent bar along the top edge is the "trending dashboard" cue --
+// green/red once a direction is known, neutral brand color otherwise --
+// without needing to re-color the whole card.
+.chz-kpi::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 3px;
+	background: var(--chz-primary, #6c4bf4);
+}
+.chz-kpi:has(.chz-kpi__trend--up)::before {
+	background: var(--chz-status-paid, #0f9d63);
+}
+.chz-kpi:has(.chz-kpi__trend--down)::before {
+	background: var(--chz-status-overdue, #d1453b);
+}
+.chz-kpi--clickable {
+	cursor: pointer;
+}
+.chz-kpi--clickable:active {
+	transform: scale(0.98);
+}
+.chz-kpi__head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.chz-kpi__icon-badge {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	border-radius: 8px;
+	background: var(--chz-bg, #efebfa);
+	flex-shrink: 0;
+}
+.chz-kpi__icon {
+	font-size: 14px;
+	color: var(--chz-primary, #6c4bf4);
+}
+.chz-kpi__label {
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--chz-text-muted, #6b7290);
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+}
+.chz-kpi__value {
+	font-size: 22px;
+	font-weight: 800;
+	color: var(--chz-text, #1c1f33);
+	line-height: 1.15;
+}
+.chz-kpi__trend {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	align-self: flex-start;
+	max-width: 100%;
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--chz-text-muted, #6b7290);
+	background: var(--chz-bg, #efebfa);
+	border-radius: 999px;
+	padding: 2px 8px 2px 6px;
+}
+.chz-kpi__trend ion-icon {
+	font-size: 13px;
+	flex-shrink: 0;
+}
+.chz-kpi__trend--up {
+	color: var(--chz-status-paid, #0f9d63);
+	background: rgba(15, 157, 99, 0.1);
+}
+.chz-kpi__trend--down {
+	color: var(--chz-status-overdue, #d1453b);
+	background: rgba(209, 69, 59, 0.1);
+}
+.chz-kpi__trend-label {
+	color: var(--chz-text-muted, #6b7290);
+	font-weight: 500;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}

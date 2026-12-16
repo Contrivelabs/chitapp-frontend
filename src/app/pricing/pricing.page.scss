@@ -1,0 +1,237 @@
+ion-content.chz-pricing-content {
+	--ion-background-color: var(--chz-bg, #efebfa);
+}
+.chz-header ion-toolbar {
+	--background: var(--chz-bg, #efebfa);
+}
+.chz-header ion-title {
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+	text-transform: none;
+	font-size: 17px;
+}
+
+.chz-pricing {
+	padding: 4px 20px 32px;
+}
+
+.chz-pricing__title {
+	margin: 8px 0 0;
+	font-size: 22px;
+	font-weight: 800;
+	line-height: 1.3;
+	color: var(--chz-text, #1c1f33);
+	text-align: center;
+}
+.chz-pricing__subtitle {
+	margin: 8px 0 0;
+	font-size: 13.5px;
+	color: var(--chz-text-muted, #6b7290);
+	text-align: center;
+}
+
+.chz-pricing__toggle {
+	display: flex;
+	width: fit-content;
+	margin: 20px auto 24px;
+	background: var(--chz-surface, #fff);
+	border-radius: 999px;
+	padding: 4px;
+	box-shadow: 0 2px 10px rgba(28, 31, 51, 0.08);
+}
+.chz-pricing__toggle-btn {
+	border: none;
+	background: none;
+	font-family: inherit;
+	font-size: 13.5px;
+	font-weight: 700;
+	color: var(--chz-text-muted, #6b7290);
+	padding: 9px 20px;
+	border-radius: 999px;
+}
+.chz-pricing__toggle-btn--active {
+	background: var(--chz-gradient-primary, linear-gradient(135deg, #6fa3f2, #3e4685));
+	color: #fff;
+	box-shadow: 0 6px 14px rgba(62, 70, 133, 0.28);
+}
+
+.chz-pricing__grid {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.chz-plan-card {
+	position: relative;
+	background: var(--chz-surface, #fff);
+	border-radius: var(--chz-radius-lg, 22px);
+	padding: 22px 18px 18px;
+	box-shadow: 0 4px 16px rgba(28, 31, 51, 0.07);
+	border: 1.5px solid var(--chz-border, #e6e8f2);
+}
+.chz-plan-card--popular {
+	border-color: var(--chz-primary, #3e4685);
+	box-shadow: 0 10px 26px rgba(62, 70, 133, 0.18);
+}
+.chz-plan-card--current {
+	border-color: var(--chz-status-paid, #0f9d63);
+}
+
+.chz-plan-card__badge {
+	position: absolute;
+	top: -11px;
+	left: 18px;
+	font-size: 10.5px;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: #fff;
+	background: var(--chz-gradient-primary, linear-gradient(135deg, #6fa3f2, #3e4685));
+	padding: 4px 12px;
+	border-radius: 999px;
+	box-shadow: 0 4px 10px rgba(62, 70, 133, 0.3);
+}
+.chz-plan-card__badge--current {
+	left: auto;
+	right: 18px;
+	background: var(--chz-status-paid, #0f9d63);
+	box-shadow: none;
+}
+
+.chz-plan-card__name {
+	font-size: 18px;
+	font-weight: 800;
+	color: var(--chz-text, #1c1f33);
+}
+.chz-plan-card__desc {
+	margin: 4px 0 0;
+	font-size: 12.5px;
+	color: var(--chz-text-muted, #6b7290);
+	line-height: 1.5;
+}
+
+.chz-plan-card__price {
+	display: flex;
+	align-items: baseline;
+	gap: 4px;
+	margin-top: 14px;
+}
+.chz-plan-card__price-amount {
+	font-size: 26px;
+	font-weight: 800;
+	color: var(--chz-text, #1c1f33);
+}
+.chz-plan-card__price-period {
+	font-size: 12.5px;
+	font-weight: 600;
+	color: var(--chz-text-muted, #6b7290);
+}
+.chz-plan-card__price--custom .chz-plan-card__price-amount {
+	font-size: 20px;
+}
+
+.chz-plan-card__savings {
+	margin-top: 6px;
+	display: inline-block;
+	font-size: 11px;
+	font-weight: 700;
+	color: var(--chz-status-paid, #0f9d63);
+	background: var(--chz-status-paid-bg, #e6f9f0);
+	padding: 3px 9px;
+	border-radius: 999px;
+}
+
+/* Base "solid" button look -- this class is used across the app but is
+   defined per-page (Angular view encapsulation scopes component styles, so
+   the version in e.g. login.page.scss doesn't reach this page). Kept
+   identical to that established style for visual consistency. */
+.chz-form-submit {
+	margin-top: 6px;
+	height: 50px;
+	border: none;
+	border-radius: 999px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	background: var(--chz-primary, #3e4685);
+	color: #fff;
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 700;
+	box-shadow: 0 10px 24px rgba(62, 70, 133, 0.3);
+}
+.chz-form-submit:disabled {
+	opacity: 0.45;
+	box-shadow: none;
+}
+
+.chz-plan-card__cta {
+	margin-top: 16px;
+	width: 100%;
+}
+
+.chz-plan-card__limits {
+	margin-top: 14px;
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+	padding-top: 12px;
+	border-top: 1px solid var(--chz-border, #e6e8f2);
+}
+
+.chz-plan-card__features {
+	list-style: none;
+	margin: 10px 0 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.chz-plan-card__features li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 13px;
+	color: var(--chz-text, #1c1f33);
+}
+.chz-plan-card__feature-icon {
+	font-size: 16px;
+	color: var(--chz-status-paid, #0f9d63);
+	flex-shrink: 0;
+}
+
+.chz-pricing__manage-link {
+	display: block;
+	margin: 24px auto 0;
+	border: none;
+	background: none;
+	font-family: inherit;
+	font-size: 12.5px;
+	font-weight: 700;
+	color: var(--chz-primary, #3e4685);
+}
+
+/* Tablet / desktop: comparison grid instead of a stacked list */
+@media screen and (min-width: 767px) {
+	.chz-pricing {
+		max-width: 1040px;
+		margin: 0 auto;
+		padding-left: 32px;
+		padding-right: 32px;
+	}
+	.chz-pricing__grid {
+		flex-direction: row;
+		align-items: stretch;
+		flex-wrap: wrap;
+	}
+	.chz-plan-card {
+		flex: 1 1 240px;
+		display: flex;
+		flex-direction: column;
+	}
+	.chz-plan-card__features {
+		margin-top: auto;
+		padding-top: 10px;
+	}
+}

@@ -1,0 +1,14 @@
+.app-avatar {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	background: var(--chz-primary-tint, #e4e8f8);
+	color: var(--chz-primary, #3e4685);
+	font-weight: 600;
+	flex-shrink: 0;
+}
+.app-avatar--sm { width: 32px; height: 32px; font-size: 13px; }
+.app-avatar--md { width: 44px; height: 44px; font-size: 16px; }
+.app-avatar--lg { width: 56px; height: 56px; font-size: 20px; }
+.app-avatar--highlight { background: #e6f9f0; color: #0f9d63; }

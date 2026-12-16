@@ -1,0 +1,71 @@
+ion-content.chz-receipts-content {
+	--ion-background-color: var(--chz-bg, #efebfa);
+}
+.chz-header ion-toolbar {
+	--background: var(--chz-bg, #efebfa);
+}
+.chz-header ion-title {
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+}
+
+.chz-receipts {
+	padding: 6px 16px 40px;
+	max-width: 720px;
+	margin: 0 auto;
+}
+
+.chz-receipts-search {
+	padding: 0 0 8px;
+	--background: var(--chz-surface, #fff);
+	--color: var(--chz-text, #1c1f33);
+	--placeholder-color: var(--chz-text-muted, #9296ab);
+	--icon-color: var(--chz-text-muted, #9296ab);
+	--clear-button-color: var(--chz-text-muted, #9296ab);
+}
+
+.chz-receipt-row {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	background: var(--chz-surface, #fff);
+	border: 1px solid var(--chz-border, #e6e8f2);
+	border-radius: var(--chz-radius-md, 12px);
+	padding: 12px 14px;
+	margin-bottom: 8px;
+	cursor: pointer;
+}
+.chz-receipt-row:focus-visible {
+	outline: 2px solid var(--chz-primary, #3e4685);
+	outline-offset: 2px;
+}
+.chz-receipt-row__number {
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+}
+.chz-receipt-row__sub {
+	font-size: 12px;
+	color: var(--chz-text-muted, #6b7290);
+}
+.chz-receipt-row__end {
+	text-align: right;
+	flex-shrink: 0;
+}
+.chz-receipt-row__amount {
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+}
+.chz-receipt-row__date {
+	font-size: 11px;
+	color: var(--chz-text-muted, #6b7290);
+}
+.chz-receipt-row__badge {
+	position: absolute;
+	top: -6px;
+	right: 8px;
+	font-size: 9px;
+}

@@ -1,39 +1,127 @@
-.ion_label {
-	min-width: 180px !important;
-	max-width: 180px !important;
-	font-size: 14px;
-	color: #3d4584;
-	font-weight: 500;
+.chz-header ion-toolbar {
+	--background: var(--chz-bg, #efebfa);
 }
-ion-input {
-	font-size: 14px;
-	color: #3d4584;
+.chz-header ion-title {
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+	text-transform: none;
+	font-size: 17px;
 }
-.resend_code > div {
+ion-content.chz-form-content {
+	--ion-background-color: var(--chz-bg, #efebfa);
+}
+
+.chz-form {
+	display: flex;
+	flex-direction: column;
+	padding: 16px 20px 28px;
+	gap: 16px;
+}
+
+.chz-field-row {
+	display: flex;
+	gap: 12px;
+}
+.chz-field-row .chz-field {
+	flex: 1;
+	min-width: 0;
+}
+
+.chz-field {
+	display: flex;
+	flex-direction: column;
+}
+.chz-field__label {
+	font-size: 12.5px;
+	font-weight: 700;
+	color: var(--chz-text-muted, #6b7290);
+	margin-bottom: 7px;
+}
+.chz-field__static {
+	display: flex;
+	align-items: center;
+	height: 46px;
+	border-radius: var(--chz-radius-md, 16px);
+	background: var(--chz-primary-tint, #e4e8f8);
+	padding: 0 14px;
+	font-size: 14.5px;
+	font-weight: 700;
+	color: var(--chz-primary, #3e4685);
+}
+/* Neither ion-input nor ion-select in this Ionic version reliably render their own
+   bordered/rounded box from CSS custom properties alone (ion-select has none at all;
+   ion-input's --border-radius only rounds its --background fill, with no real --border
+   to draw an outline) — so every field's white bordered box below is a plain wrapper
+   div with real CSS, and the Ionic control itself sits inside it fully transparent.
+   This keeps inputs, selects, and the date-picker buttons pixel-identical. */
+.chz-control {
+	display: flex;
+	align-items: center;
 	width: 100%;
-	padding: 5px 5px 5px 18px;
-	font-size: 12px;
-	color: #ad8282;
+	height: 46px;
+	border: 1.5px solid var(--chz-border, #e6e8f2);
+	border-radius: var(--chz-radius-md, 16px);
+	background: var(--chz-surface, #fff);
+	padding: 0 14px;
 }
-ion-title {
-	color: #828ebd;
-	text-transform: uppercase;
-	font-size: 14px;
+.chz-control ion-input,
+.chz-control ion-select {
+	flex: 1;
+	min-width: 0;
+	--background: transparent;
+	--padding-start: 0;
+	--padding-end: 0;
+	--padding-top: 0;
+	--padding-bottom: 0;
+	--placeholder-color: var(--chz-text-muted, #9296ab);
+	--placeholder-opacity: 1;
+	font-size: 14.5px;
+	font-weight: 600;
+	color: var(--chz-text, #1c1f33);
 }
-/*ion-item {
-	--highlight-color-valid: transparent;
-	--highlight-color-invalid: transparent;
-	--highlight-color-focused: var(--ion-color-light);
-}*/
-.btn_main {
-	--border-radius: 13px;
-	height: 42px;
-	font-size: 14px;
-	font-weight: 500;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	margin-top: 15px;
+
+.chz-field__date {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	height: 46px;
+	border: 1.5px solid var(--chz-border, #e6e8f2);
+	border-radius: var(--chz-radius-md, 16px);
+	background: var(--chz-surface, #fff);
+	padding: 0 14px;
+	font-family: inherit;
+	font-size: 14.5px;
+	font-weight: 600;
+	color: var(--chz-text, #1c1f33);
+	text-align: left;
 }
-ion-content {
-	--ion-background-color: #f3f8fe;
+.chz-field__date ion-icon {
+	font-size: 17px;
+	color: var(--chz-text-muted, #8b90ab);
+	flex-shrink: 0;
+}
+
+.chz-field__error {
+	margin-top: 6px;
+	font-size: 11.5px;
+	color: var(--chz-status-overdue, #d1453b);
+	padding: 0 2px;
+}
+
+.chz-form-submit {
+	margin-top: 6px;
+	height: 48px;
+	border: none;
+	border-radius: 15px;
+	background: var(--chz-gradient-primary, linear-gradient(135deg, #6fa3f2, #3e4685));
+	color: #fff;
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 700;
+	box-shadow: 0 8px 18px rgba(62, 70, 133, 0.3);
+}
+.chz-form-submit:disabled {
+	opacity: 0.45;
+	box-shadow: none;
 }

@@ -1,32 +1,63 @@
-<ion-header>
+<ion-header class="chz-header" [class.ion-no-border]="true">
 	<ion-toolbar>
 		<ion-title>Message</ion-title>
 		<ion-buttons slot="end">
-			<ion-button (click)="dismissModal()">Close</ion-button>
+			<ion-button (click)="dismissModal()">
+				<ion-icon name="close" slot="icon-only"></ion-icon>
+			</ion-button>
 		</ion-buttons>
 	</ion-toolbar>
 </ion-header>
-<ion-content>
-	<div class="showGroupBox">
-		<div class="showGrup">
-			<div class="showCont" *ngFor="let u of userList; let i=index;">
-				<div class="showContIcon">
-					<ion-icon name="person-outline"></ion-icon>
-					<div class="showContClose" (click)="removeUser(i)">
-						<ion-icon name="close-outline"></ion-icon>
-					</div>
+
+<ion-content class="chz-msg-content">
+	<div class="chz-msg-section">
+		<div class="chz-msg-heading">Recipients</div>
+		<div class="chz-msg-chips">
+			<div class="chz-msg-chip" *ngFor="let u of userList; let i=index;">
+				<app-avatar [name]="u['name']" size="md"></app-avatar>
+				<button class="chz-msg-chip__remove" (click)="removeUser(i)">
+					<ion-icon name="close"></ion-icon>
+				</button>
+				<div class="chz-msg-chip__name">{{u['name']}}</div>
+			</div>
+			<div class="chz-msg-chip" *ngIf="availableToAdd().length" (click)="showAddPanel = !showAddPanel">
+				<div class="chz-msg-chip__add" [class.chz-msg-chip__add--open]="showAddPanel">
+					<ion-icon name="add"></ion-icon>
 				</div>
-				<div class="showContName">{{u['name']}}</div>
+				<div class="chz-msg-chip__name">Add</div>
 			</div>
 		</div>
-		<div class="previewSection">
-			<div class="dueSummary">Due Summary</div>
-			<div *ngFor="let u of userList; let i=index;" class="previewSectionDiv">
-				<div class="showContName"><b style="text-transform: uppercase;">{{u['name']}}</b> chit amount {{u['balanceAmount'] | currency:'INR':'symbol':'.0':'en-IN'}} for {{u['no']}} chit</div>
+
+		<div class="chz-msg-add-panel" *ngIf="showAddPanel">
+			<div class="chz-msg-add-row" *ngFor="let u of availableToAdd()" (click)="addRecipient(u)">
+				<app-avatar [name]="u['name']" size="sm"></app-avatar>
+				<div class="chz-msg-add-row__main">
+					<div class="chz-msg-add-row__name">{{u['name']}}</div>
+					<div class="chz-msg-add-row__meta">Due {{u['balanceAmount'] | currency:'INR':'symbol':'.0':'en-IN'}}</div>
+				</div>
+				<ion-icon name="add-circle" class="chz-msg-add-row__icon"></ion-icon>
 			</div>
 		</div>
-		<div class="dueSummary">Sample Message</div>
+	</div>
+
+	<div class="chz-msg-section">
+		<div class="chz-msg-heading">Due Summary</div>
+		<div class="chz-msg-list">
+			<div class="chz-msg-row" *ngFor="let u of userList; let i=index;">
+				<app-avatar [name]="u['name']" size="sm"></app-avatar>
+				<div class="chz-msg-row__main">
+					<div class="chz-msg-row__name">{{u['name']}}</div>
+					<div class="chz-msg-row__meta">For {{u['no']}} chit{{ u['no'] > 1 ? 's' : '' }}</div>
+				</div>
+				<div class="chz-msg-row__amount">{{u['balanceAmount'] | currency:'INR':'symbol':'.0':'en-IN'}}</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="chz-msg-section">
+		<div class="chz-msg-heading">Sample Message</div>
 		<textarea
+			class="chz-msg-textarea"
 			placeholder="Enter message"
 			#myInput
 			id="myInput"
@@ -36,12 +67,5 @@
 		></textarea>
 	</div>
 
-	<ion-button
-		expand="block"
-		type="submit"
-		class="btn_main"
-		style="margin: 0px 6px; width: calc(100% - 12px)"
-		(click)="sendMessage()"
-		>Send</ion-button
-	>
+	<button class="chz-msg-send" [disabled]="!userList.length" (click)="sendMessage()">Send</button>
 </ion-content>

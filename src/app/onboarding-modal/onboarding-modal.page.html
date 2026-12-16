@@ -1,0 +1,27 @@
+<ion-content class="chz-ob-content" [scrollY]="false">
+	<button class="chz-ob-skip" (click)="dismissModal()" *ngIf="activeIndex < slides.length - 1">Skip</button>
+
+	<div class="chz-ob-track" #track (scroll)="onTrackScroll($event)">
+		<div class="chz-ob-slide" *ngFor="let s of slides">
+			<div class="chz-ob-icon">
+				<ion-icon [name]="s.icon"></ion-icon>
+			</div>
+			<h2 class="chz-ob-title">{{ s.title }}</h2>
+			<p class="chz-ob-message">{{ s.message }}</p>
+		</div>
+	</div>
+
+	<div class="chz-ob-footer">
+		<div class="chz-ob-dots">
+			<span
+				class="chz-ob-dot"
+				*ngFor="let s of slides; let i = index"
+				[class.chz-ob-dot--active]="i === activeIndex"
+				(click)="goTo(i)"
+			></span>
+		</div>
+		<button class="chz-ob-next" (click)="next()">
+			{{ activeIndex >= slides.length - 1 ? 'Get Started' : 'Next' }}
+		</button>
+	</div>
+</ion-content>

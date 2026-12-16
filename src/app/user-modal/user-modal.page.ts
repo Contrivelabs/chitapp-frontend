@@ -22,6 +22,11 @@ export class UserModalPage implements OnInit {
 	form: FormGroup = new FormGroup({});
 	userData: any = this.navParams.get('userData') || {};
 	userEdit: boolean = this.navParams.get('edit') || false;
+	// When opened from Settings > My Account to edit the logged-in user's own
+	// profile (still posts to the same user/updateUser endpoint used for
+	// editing member contacts) — purely additive, defaults to false so every
+	// existing call site (adding/editing a member) is unaffected.
+	self: boolean = this.navParams.get('self') || false;
 	constructor(
 		private fb: FormBuilder,
 		private modalController: ModalController,
@@ -87,7 +92,17 @@ export class UserModalPage implements OnInit {
 	cb_userSubmitFunc = (res:any) => {
 		if ('message' in res) {
 			this.presentToast(res['text'], 2000, 'success');
-			this.dismissModal(true);
+			if (this.self) {
+				// Self-edit (Settings > My Account): hand the submitted name/mobile
+				// back to the caller so it can refresh the logged-in user's display
+				// name, instead of the plain boolean every other caller expects.
+				this.modalController.dismiss({
+					name: this.form.value['userName'],
+					mobile: this.form.value['mobileNumber'],
+				});
+			} else {
+				this.dismissModal(true);
+			}
 		} else {
 			this.presentToast(res['text'], 2000, 'danger');
 		}

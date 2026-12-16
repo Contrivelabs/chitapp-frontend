@@ -1,0 +1,91 @@
+<ion-header class="chz-header" [class.ion-no-border]="true">
+	<ion-toolbar>
+		<ion-buttons slot="start">
+			<ion-back-button defaultHref="/reports" text=""></ion-back-button>
+		</ion-buttons>
+		<ion-title>Chit Performance</ion-title>
+	</ion-toolbar>
+</ion-header>
+
+<ion-content class="chz-reports-content">
+	<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+		<ion-refresher-content></ion-refresher-content>
+	</ion-refresher>
+
+	<div class="chz-reports">
+		<div class="chz-reports__head">
+			<div class="chz-reports__title">Chit Performance</div>
+			<app-report-date-filter [value]="dateRange" (valueChange)="onRangeChange($event)"></app-report-date-filter>
+		</div>
+
+		<div class="chz-reports-skeleton" *ngIf="loading">
+			<div class="chz-skeleton-box"></div>
+		</div>
+
+		<div class="chz-locked" *ngIf="!loading && locked">
+			<ion-icon name="lock-closed-outline"></ion-icon>
+			<div class="chz-locked__title">Advanced reports are locked</div>
+			<div class="chz-locked__text">{{ upgradeText }}</div>
+			<ion-button class="chz-form-submit" (click)="goUpgrade()">View Plans</ion-button>
+		</div>
+
+		<app-empty-state
+			*ngIf="!loading && !locked && errorText"
+			icon="cloud-offline-outline"
+			title="Unable to load report"
+			[message]="errorText"
+			actionLabel="Retry"
+			(action)="load()"
+		></app-empty-state>
+
+		<ng-container *ngIf="!loading && !locked && !errorText">
+			<div class="chz-reports-empty chz-reports-card" *ngIf="!chits.length">No chits found.</div>
+
+			<div class="chz-sort-row" *ngIf="chits.length">
+				<button class="chz-sort-chip" [class.chz-sort-chip--active]="sortKey === 'chitValue'" (click)="setSort('chitValue')">Value</button>
+				<button class="chz-sort-chip" [class.chz-sort-chip--active]="sortKey === 'collectionRate'" (click)="setSort('collectionRate')">Rate</button>
+				<button class="chz-sort-chip" [class.chz-sort-chip--active]="sortKey === 'outstanding'" (click)="setSort('outstanding')">Outstanding</button>
+				<button class="chz-sort-chip" [class.chz-sort-chip--active]="sortKey === 'members'" (click)="setSort('members')">Members</button>
+				<span class="chz-sort-row__spacer"></span>
+				<button class="chz-export-btn" (click)="exportCsv()"><ion-icon name="document-text-outline"></ion-icon> CSV</button>
+				<button class="chz-export-btn" (click)="exportPdf()"><ion-icon name="document-outline"></ion-icon> PDF</button>
+			</div>
+
+			<button class="chz-reports-card chz-chit-card" *ngFor="let c of chits" (click)="openChit(c.chitId)">
+				<div class="chz-chit-card__top">
+					<div>
+						<div class="chz-chit-card__name">{{ c.chitName }}</div>
+						<div class="chz-chit-card__meta">{{ fmt(c.chitValue) }} · {{ c.members }} members · {{ c.totalMonths }} months</div>
+					</div>
+					<span class="chz-chit-card__status" [class.chz-chit-card__status--closed]="!c.active">{{ c.active ? 'Active' : 'Closed' }}</span>
+				</div>
+
+				<div class="chz-chit-card__stats">
+					<div class="chz-chit-card__stat">
+						<span class="chz-chit-card__stat-label">Expected</span>
+						<span class="chz-chit-card__stat-value">{{ fmt(c.expected) }}</span>
+					</div>
+					<div class="chz-chit-card__stat">
+						<span class="chz-chit-card__stat-label">Collected</span>
+						<span class="chz-chit-card__stat-value">{{ fmt(c.collected) }}</span>
+					</div>
+					<div class="chz-chit-card__stat">
+						<span class="chz-chit-card__stat-label">Outstanding</span>
+						<span class="chz-chit-card__stat-value chz-chit-card__stat-value--warn">{{ fmt(c.outstanding) }}</span>
+					</div>
+					<div class="chz-chit-card__stat">
+						<span class="chz-chit-card__stat-label">Auctions</span>
+						<span class="chz-chit-card__stat-value">{{ c.auctionsCompleted }}</span>
+					</div>
+				</div>
+
+				<div class="chz-chit-card__rate-row">
+					<div class="chz-chit-card__rate-bar">
+						<div class="chz-chit-card__rate-fill" [style.width.%]="c.collectionRate"></div>
+					</div>
+					<span class="chz-rate-chip" [class.chz-rate-chip--warn]="c.collectionRate < 75">{{ pct(c.collectionRate) }}</span>
+				</div>
+			</button>
+		</ng-container>
+	</div>
+</ion-content>

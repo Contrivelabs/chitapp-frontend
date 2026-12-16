@@ -1,0 +1,65 @@
+<ion-header class="chz-header" [class.ion-no-border]="true">
+	<ion-toolbar>
+		<ion-buttons slot="start">
+			<ion-back-button defaultHref="/reports" text=""></ion-back-button>
+		</ion-buttons>
+		<ion-title>Receipts</ion-title>
+	</ion-toolbar>
+</ion-header>
+
+<ion-content class="chz-receipts-content">
+	<ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+		<ion-refresher-content></ion-refresher-content>
+	</ion-refresher>
+
+	<div class="chz-receipts">
+		<ion-searchbar
+			class="chz-receipts-search"
+			placeholder="Search by receipt number"
+			[value]="search"
+			(ionInput)="onSearchChange($event)"
+			[debounce]="0"
+		></ion-searchbar>
+
+		<div class="chz-reports-skeleton" *ngIf="loading">
+			<div class="chz-skeleton-box"></div>
+			<div class="chz-skeleton-box"></div>
+			<div class="chz-skeleton-box"></div>
+		</div>
+
+		<app-empty-state
+			*ngIf="!loading && errorText"
+			icon="cloud-offline-outline"
+			title="Unable to load receipts"
+			[message]="errorText"
+			actionLabel="Retry"
+			(action)="load()"
+		></app-empty-state>
+
+		<app-empty-state
+			*ngIf="!loading && !errorText && rows.length === 0"
+			icon="receipt-outline"
+			title="No receipts yet"
+			message="Receipts appear here automatically once payments are recorded."
+		></app-empty-state>
+
+		<div
+			class="chz-receipt-row"
+			*ngFor="let row of rows; trackBy: trackByReceipt"
+			role="button"
+			tabindex="0"
+			(click)="open(row)"
+			(keydown.enter)="open(row)"
+		>
+			<div class="chz-receipt-row__main">
+				<div class="chz-receipt-row__number">{{ row.receiptNumber }}</div>
+				<div class="chz-receipt-row__sub">{{ row.customerName }} · {{ row.chitName }}</div>
+			</div>
+			<div class="chz-receipt-row__end">
+				<div class="chz-receipt-row__amount">{{ fmt(row.amount) }}</div>
+				<div class="chz-receipt-row__date">{{ row.paymentDate | date: 'MMM d' }}</div>
+			</div>
+			<ion-badge *ngIf="row.status === 'CANCELLED'" color="danger" class="chz-receipt-row__badge">Cancelled</ion-badge>
+		</div>
+	</div>
+</ion-content>

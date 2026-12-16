@@ -1,140 +1,106 @@
-<ion-header>
+<ion-header class="chz-header" [class.ion-no-border]="true">
 	<ion-toolbar>
 		<ion-title>{{monthEdit?'Update Auction':'Add Auction'}}</ion-title>
 		<ion-buttons slot="end">
-			<ion-button (click)="dismissModal()">Close</ion-button>
+			<ion-button (click)="dismissModal()">
+				<ion-icon name="close" slot="icon-only"></ion-icon>
+			</ion-button>
 		</ion-buttons>
 	</ion-toolbar>
 </ion-header>
-<ion-content>
-	<form [formGroup]="formChit" (ngSubmit)="formChitSubmit()">
-		<ion-item>
-			<ion-label position="fixed" class="ion_label">Auction Number</ion-label>
-			<span>{{monthNo}}</span>
-		</ion-item>
-		<ion-item>
-			<ion-label position="fixed" class="ion_label">Chit Amount</ion-label>
-			<span>{{chitAmount | currency:'INR':'symbol':'.0':'en-IN'}}</span>
-		</ion-item>
-		<ion-item>
-			<ion-label position="fixed" class="ion_label">Chit Taken by</ion-label>
-			<ion-select formControlName="chit_taken_user" (change)="changeUser()">
-				<ion-select-option value="{{a['_id']}}" *ngFor="let a of userList"
-					>{{a['name'] || a['mobile']}}</ion-select-option
-				>
-			</ion-select>
-		</ion-item>
-		<ion-item>
-			<ion-label position="fixed" class="ion_label"
-				>Chit Taken Amount</ion-label
-			>
-			<ion-input
-				type="text"
-				placeholder="Enter taken amount"
-				formControlName="takenAmount"
-				class="form-control"
-				(input)="onTakenAmountChange($event)"
-			></ion-input>
-		</ion-item>
-		<div class="resend_code">
-			<div
-				*ngIf="f?.['takenAmount']?.touched && f?.['takenAmount']?.invalid"
-				class="alert alert-danger"
-			>
-				<div *ngIf="f?.['takenAmount']?.errors?.['required']">
-					Taken amount is required.
-				</div>
-				<div *ngIf="f?.['takenAmount']?.errors?.['pattern']">
-					Please enter valid taken amount.
-				</div>
+<ion-content class="chz-form-content">
+	<form class="chz-form" [formGroup]="formChit" (ngSubmit)="formChitSubmit()">
+		<div class="chz-field-row">
+			<div class="chz-field">
+				<label class="chz-field__label">Auction Number</label>
+				<div class="chz-field__static">{{monthNo}}</div>
+			</div>
+			<div class="chz-field">
+				<label class="chz-field__label">Chit Amount</label>
+				<div class="chz-field__static">{{chitAmount | currency:'INR':'symbol':'.0':'en-IN'}}</div>
 			</div>
 		</div>
-		<ion-item>
-			<ion-label position="fixed" class="ion_label">Due Amount</ion-label>
-			<ion-input
-				type="text"
-				placeholder="Enter due amount"
-				formControlName="payAmount"
-				class="form-control"
-			></ion-input>
-		</ion-item>
-		<div class="resend_code">
-			<div
-				*ngIf="f?.['payAmount']?.touched && f?.['payAmount']?.invalid" 
-				class="alert alert-danger"
-			>
-				<div *ngIf="f?.['payAmount']?.errors?.['required']">Due amount is required.</div>
-				<div *ngIf="f?.['payAmount']?.errors?.['pattern']">
-					Please enter valid pay amount.
-				</div>
-			</div>
-		</div>
-		<ion-item>
-			<ion-label position="fixed" class="ion_label"
-				>Dividend Amount (Kasar)</ion-label
-			>
-			<ion-input
-				type="text"
-				placeholder="Enter kasar amount"
-				formControlName="kaserAmount"
-				class="form-control"
-			></ion-input>
-		</ion-item>
-		<div class="resend_code">
-			<div
-				*ngIf="f?.['kaserAmount']?.touched && f?.['kaserAmount']?.invalid"
-				class="alert alert-danger"
-			>
-				<div *ngIf="f?.['kaserAmount']?.errors?.['required']">
-					Kaser amount is required.
-				</div>
-				<div *ngIf="f?.['kaserAmount']?.errors?.['pattern']">
-					Please enter valid kaser amount.
-				</div>
-			</div>
-		</div>
-		<ion-item>
-			<ion-label position="fixed" class="ion_label">Auction Date</ion-label>
-			<!--ion-datetime
-				displayFormat="D MMM, YYYY"
-				formControlName="auctionDate"
-				max="2050-12-31"
-			></ion-datetime-->
 
-			<ion-input
-			value="{{ auctionDate | date: 'MMM d, y' }}"
-			id="date"
-			class="form-control"
-			placeholder="Select Date"
-		  ></ion-input>
-		  <ion-popover trigger="date" [keepContentsMounted]="true">
-			<ng-template>
-			  <ion-datetime 
-				presentation="datetime"
-				[(ngModel)]="auctionDate"
-				[ngModelOptions]="{standalone: true}"
-				max="2050-12-31"
-			  ></ion-datetime>
-			</ng-template>
-		  </ion-popover>
-		</ion-item>
-		<div class="resend_code">
-			<div
-				
-				*ngIf="f?.['auctionDate']?.touched && f?.['auctionDate']?.invalid" 
-				class="alert alert-danger"
-			>
-				<div *ngIf="f?.['auctionDate']?.errors?.['required']">
-					Auction date is required.
-				</div>
+		<div class="chz-field">
+			<label class="chz-field__label">Chit Taken by</label>
+			<div class="chz-control">
+				<ion-select formControlName="chit_taken_user" placeholder="Select Member" (change)="changeUser()">
+					<ion-select-option value="{{a['_id']}}" *ngFor="let a of userList">{{a['name'] || a['mobile']}}</ion-select-option>
+				</ion-select>
 			</div>
 		</div>
-		<ion-button
-			expand="block"
+
+		<div class="chz-field">
+			<label class="chz-field__label">Chit Taken Amount</label>
+			<div class="chz-control">
+				<ion-input
+					type="text"
+					placeholder="Enter taken amount"
+					formControlName="takenAmount"
+					(input)="onTakenAmountChange($event)"
+				></ion-input>
+			</div>
+			<div class="chz-field__error" *ngIf="f?.['takenAmount']?.touched && f?.['takenAmount']?.invalid">
+				<span *ngIf="f?.['takenAmount']?.errors?.['required']">Taken amount is required.</span>
+				<span *ngIf="f?.['takenAmount']?.errors?.['pattern']">Please enter valid taken amount.</span>
+			</div>
+		</div>
+
+		<div class="chz-field">
+			<label class="chz-field__label">Due Amount</label>
+			<div class="chz-control">
+				<ion-input
+					type="text"
+					placeholder="Enter due amount"
+					formControlName="payAmount"
+				></ion-input>
+			</div>
+			<div class="chz-field__error" *ngIf="f?.['payAmount']?.touched && f?.['payAmount']?.invalid">
+				<span *ngIf="f?.['payAmount']?.errors?.['required']">Due amount is required.</span>
+				<span *ngIf="f?.['payAmount']?.errors?.['pattern']">Please enter valid pay amount.</span>
+			</div>
+		</div>
+
+		<div class="chz-field">
+			<label class="chz-field__label">Dividend Amount (Kasar)</label>
+			<div class="chz-control">
+				<ion-input
+					type="text"
+					placeholder="Enter kasar amount"
+					formControlName="kaserAmount"
+				></ion-input>
+			</div>
+			<div class="chz-field__error" *ngIf="f?.['kaserAmount']?.touched && f?.['kaserAmount']?.invalid">
+				<span *ngIf="f?.['kaserAmount']?.errors?.['required']">Kaser amount is required.</span>
+				<span *ngIf="f?.['kaserAmount']?.errors?.['pattern']">Please enter valid kaser amount.</span>
+			</div>
+		</div>
+
+		<div class="chz-field">
+			<label class="chz-field__label">Auction Date</label>
+			<button type="button" class="chz-field__date" id="date">
+				<ion-icon name="calendar-outline"></ion-icon>
+				<span>{{ auctionDate ? (auctionDate | date: 'MMM d, y') : 'Select Date' }}</span>
+			</button>
+			<ion-popover trigger="date" [keepContentsMounted]="true">
+				<ng-template>
+					<ion-datetime
+						presentation="datetime"
+						[(ngModel)]="auctionDate"
+						[ngModelOptions]="{standalone: true}"
+						max="2050-12-31"
+					></ion-datetime>
+				</ng-template>
+			</ion-popover>
+			<div class="chz-field__error" *ngIf="f?.['auctionDate']?.touched && f?.['auctionDate']?.invalid">
+				<span *ngIf="f?.['auctionDate']?.errors?.['required']">Auction date is required.</span>
+			</div>
+		</div>
+
+		<button
 			type="submit"
-			class="btn_main"
+			class="chz-form-submit"
 			[disabled]="!formChit.valid || auctionDate==''"
-			>{{monthEdit?'Update':'Save'}}</ion-button
-		>
+		>{{monthEdit?'Update':'Save'}}</button>
 	</form>
 </ion-content>

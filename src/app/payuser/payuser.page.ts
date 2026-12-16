@@ -207,6 +207,26 @@ export class PayuserPage implements OnInit {
 	}
 
 
+	// PayuserPage is always presented as a modal, and can itself have a
+	// Report modal stacked on top of it (see reportModal() below) -- Ionic's
+	// overlay layer sits above the root router-outlet, so navigating to a
+	// routed page while ANY modal in that stack is still open renders the
+	// new page underneath. Dismiss every open modal (not just this one)
+	// before navigating so /customer-view always ends up on top and "back"
+	// lands on the real page underneath the whole modal stack.
+	private async dismissAllModals() {
+		let top = await this.modalController.getTop();
+		while (top) {
+			await this.modalController.dismiss();
+			top = await this.modalController.getTop();
+		}
+	}
+
+	async openCustomer360(p: any) {
+		await this.dismissAllModals();
+		this.router.navigate(['/customer-view'], { queryParams: { id: p['_id'] } });
+	}
+
 	async editTglFunc(p:any){
 		var orgDic:any={};
 		if([p['_id'], p['no']].join('_') in this.payment_list_dic){
@@ -247,5 +267,28 @@ export class PayuserPage implements OnInit {
 			}
 		}
 		return [[parc, '%'].join(''), clr, ap];
+	}
+
+	// --- Pure display helpers for the redesigned template below (derive from the
+	// existing parcentageCheck() / payUserBar() outputs above — no logic changes). ---
+	headerPercent(p: any = {}): number {
+		const raw = this.parcentageCheck(p)[0] || '0 0';
+		return Number(String(raw).split(' ')[0]) || 0;
+	}
+	headerStatus(p: any = {}): 'paid' | 'partial' | 'due' {
+		const cls = this.parcentageCheck(p)[1];
+		if (cls === 'm_grn') return 'paid';
+		if (cls === 'm_org') return 'partial';
+		return 'due';
+	}
+	payUserPercentNum(p: any = {}): number {
+		const raw = this.payUserBar(p)[0] || '0%';
+		return Number(String(raw).replace('%', '')) || 0;
+	}
+	payUserStatus(p: any = {}): 'paid' | 'partial' | 'due' {
+		const pct = this.payUserPercentNum(p);
+		if (pct >= 100) return 'paid';
+		if (pct > 0) return 'partial';
+		return 'due';
 	}
 }

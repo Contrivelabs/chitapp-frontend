@@ -7,14 +7,14 @@ import { StorageService } from './storage.service';
 import { App } from '@capacitor/app';
 import { Http } from '@capacitor-community/http';
 import { Storage } from '@ionic/storage-angular';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthenticationService {
-  baseUrl: string = 'https://backend-app.contrivelabs.org/api/';//'https://chitapp-node-production.up.railway.app/api/';
-  //'https://dizzy-puce-cap.cyclic.app/api/'; //https://chitnodeapp.herokuapp.com
-  //baseUrl: string = 'http://localhost:4000/api/'; //"https://chitapp-node.onrender.com",
+  // Same source of truth as ApiService -- see src/environments/environment.ts.
+  baseUrl: string = environment.apiBaseUrl;
   private currentUserSubject: BehaviorSubject<any>;
   public currentUser: Observable<any>;
   constructor(
@@ -25,16 +25,36 @@ export class AuthenticationService {
     private storage: Storage
   ) {
     this.storage.create();
-    this.currentUserSubject = new BehaviorSubject(
-      this.storageService.get('currentUser').then((val: any) => {
-        return val;
-      })
-    );
+    // BUG FIX: this used to seed the BehaviorSubject with the *Promise*
+    // returned by storageService.get() instead of its resolved value, so
+    // every subscriber's first emission was a Promise object rather than
+    // the actual stored user (silently breaking any code that read a field
+    // off it before the next .next() call, e.g. right after an app reload).
+    // Seed with null and push the real value once the storage read resolves.
+    this.currentUserSubject = new BehaviorSubject<any>(null);
     this.currentUser = this.currentUserSubject.asObservable();
+    this.storageService.get('currentUser').then((val: any) => {
+      this.currentUserSubject.next(val);
+    });
   }
 
   public get currentUserValue() {
     return this.currentUserSubject.value;
+  }
+
+  // Additive helper — lets a page (e.g. Settings > My Account) patch fields
+  // on the already-logged-in user (name/mobile edits) without going through
+  // login(), so every subscriber (header greetings, sidebar, etc.) reflects
+  // the change immediately. Does not touch login()/logout()/currentUserValue.
+  async updateCurrentUser(patch: any) {
+    // Merge onto the persisted value (ground truth in storage) rather than
+    // this.currentUserSubject.value -- avoids ever depending on the
+    // BehaviorSubject's async seeding having already completed.
+    const existing: any = (await this.storageService.get('currentUser')) || {};
+    const merged = Object.assign({}, existing, patch);
+    await this.storageService.store('currentUser', merged);
+    this.currentUserSubject.next(merged);
+    return merged;
   }
 
   login(url = '', postdata: any, callback: any) {
@@ -55,6 +75,7 @@ export class AuthenticationService {
             plan: res['plan'] || '',
             smsCount: res['smsCount'] || 20,
 						smsSentCount: res['smsSentCount'] || 0,
+						token: res['token'] || '',
           };
           await this.storageService.store('currentUser', userDic);
           this.currentUserSubject.next(userDic);

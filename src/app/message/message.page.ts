@@ -19,6 +19,8 @@ export class MessagePage implements OnInit {
 	datePipeString: string='';
 	userList:any=[];
 	userListDic:any={};
+	fullEligibleList:any=[];
+	showAddPanel: boolean = false;
 	public chitData = this.navParams.get('chitData');
 	public userListOrg = this.navParams.get('userList');
 	payMonthData: any = this.navParams.get('payMonthData');
@@ -90,9 +92,11 @@ export class MessagePage implements OnInit {
 			}
 			this.userListDic[a['_id']]['mobile'] = a['mobile'];
 			this.userListDic[a['_id']]['name'] = a['name'];
+			this.userListDic[a['_id']]['_id'] = a['_id'];
 		}
 
 		this.userList = Object.values(this.userListDic).filter((a:any)=> {return a['balanceAmount']>0;});
+		this.fullEligibleList = [...this.userList];
 		this.datePipeString = this.datePipe.transform(
 			this.payMonthData['auction_time'] || this.payMonthData['c_time'],
 			'dd-MM-yyyy'
@@ -121,6 +125,23 @@ Chit Value: ${this.currencyPipe.transform(
 		this.userList.splice(id, 1);
 	}
 
+	// Recipients removed with the 'x' above stay in fullEligibleList, so they can be
+	// added back here without leaving this page / reopening the modal.
+	availableToAdd(): any[] {
+		return this.fullEligibleList.filter(
+			(u: any) => !this.userList.some((x: any) => x['_id'] === u['_id'])
+		);
+	}
+
+	addRecipient(u: any) {
+		if (!this.userList.some((x: any) => x['_id'] === u['_id'])) {
+			this.userList.push(u);
+		}
+		if (!this.availableToAdd().length) {
+			this.showAddPanel = false;
+		}
+	}
+
 	sendMessage() {
 		if (this.messageContent == '') {
 			return this.presentToast('Message cannot be empty.', 2000, 'warning');
@@ -131,7 +152,7 @@ Chit Value: ${this.currencyPipe.transform(
 		var _dic:any = {};
 		var mobileList = [];
 		for (const a of this.userList) {
-			mobileList.push({mobile: Number(a['mobile']), messageContent:[this.currencyPipe.transform(
+			mobileList.push({mobile: Number(a['mobile']), memberId: a['_id'], messageContent:[this.currencyPipe.transform(
 				a['balanceAmount'],
 				'INR ',
 				'code',
@@ -174,7 +195,11 @@ Chit Value: ${this.currencyPipe.transform(
 	}
 
 	cb_sendMessage = async (res:any) => {
-		this.ionLoaderService.dismissLoader();
+		// ApiService.postmethod already dismisses the shared loader itself
+		// right before invoking this callback -- calling it again here was
+		// double-counting against IonLoaderService's active-request tracking
+		// and could dismiss the loader while another request was still in
+		// flight.
 		if ('message' in res) {
 			if(res['message']=='done'){
 			this.presentToast(res['text'], 2000, 'success');

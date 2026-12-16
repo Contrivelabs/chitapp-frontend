@@ -6,7 +6,7 @@ import enIN from '@angular/common/locales/en-IN';
 //import { Observable, Subject, Subscription } from 'rxjs';
 import { ChitModalPage } from '../chit-modal/chit-modal.page';
 import { UserModalPage } from '../user-modal/user-modal.page';
-import { AuthenticationService, ApiService, StorageService } from '../shared/services';
+import { AuthenticationService, ApiService, StorageService, SubscriptionService, EffectivePlan, PlanUsage } from '../shared/services';
 import { App } from '@capacitor/app';
 import { AlertController } from '@ionic/angular';
 import { Storage } from '@ionic/storage-angular';
@@ -23,6 +23,8 @@ export class HomePage implements OnInit {
 	currentUser: any={};
 	chitlist: [] = [];
 	c_user: string = '';
+	subPlan: EffectivePlan | null = null;
+	subUsage: PlanUsage | null = null;
 	constructor(
 		private router: Router,
 		private route: ActivatedRoute,
@@ -33,6 +35,7 @@ export class HomePage implements OnInit {
 		public toastController: ToastController,
 		public menuCtrl: MenuController,
 		private storageService: StorageService,
+		private subscriptionService: SubscriptionService,
 		private platform: Platform,
 		private alertController:AlertController,
 		  private ionRouterOutlet: IonRouterOutlet,
@@ -57,6 +60,7 @@ export class HomePage implements OnInit {
 			if (this.router.url === '/home') {
 			this.alertController
 			.create({
+				cssClass: 'chz-alert',
 				header: 'Exit confirmation',
 				message: 'Do you want to exit the app?',
 				buttons: [
@@ -92,6 +96,7 @@ export class HomePage implements OnInit {
 		});
 
 		//this.getChitFunc();
+		this.loadSubscriptionSummary();
 	}
 
 	ionViewWillEnter() {
@@ -117,6 +122,7 @@ export class HomePage implements OnInit {
 			this.c_user = this.currentUser['user_id'];
 			this.getChitFunc();
 		});
+		this.loadSubscriptionSummary();
 	}
 
 	onPageWillEnter() {
@@ -126,13 +132,34 @@ export class HomePage implements OnInit {
 	cb_getChitFunc = async (res:any) => {
 		if ('message' in res && res['message'] == 'done') {
 			this.chitlist = res['data'];
-			await this.storage?.set('currentUser', res['currentUser']);
+			// Merge onto the existing stored user rather than overwriting it --
+			// this endpoint's currentUser payload predates fields like `token`
+			// (added at login for the new subscription APIs) and doesn't include
+			// them, so a plain overwrite here was silently deleting the token
+			// moments after every login, breaking any authenticated call made
+			// after the first screen load (and on every reload thereafter).
+			await this.authenticationService.updateCurrentUser(res['currentUser']);
 		}
 	};
 
 	getChitFunc = () => {
 		let _dic = { c_user: this.c_user }; //"612b0c83ea542a8cc12a90c2" }; //{'user_id': this.currentUser['user_id'] || ''};
 		this.apiService.postmethod('chit/all', _dic, this.cb_getChitFunc);
+	};
+
+	// Best-effort: silently leaves subPlan/subUsage null (banner/widget just
+	// don't render) if there's no token yet (legacy session that hasn't
+	// logged in since this feature shipped) or the call fails for any reason.
+	loadSubscriptionSummary = () => {
+		this.subscriptionService.getUsage((res: any) => {
+			if (res && 'message' in res && res['message'] === 'done' && res['data']) {
+				this.subPlan = res['data']['plan'];
+				this.subUsage = res['data']['usage'];
+			} else {
+				this.subPlan = null;
+				this.subUsage = null;
+			}
+		});
 	};
 
 	logoutFunc = () => {
@@ -204,5 +231,29 @@ export class HomePage implements OnInit {
 			cssClass: '',
 		});
 		return await modal.present();
+	}
+
+	// --- Added for dashboard redesign: read-only, derived from data already on this page ---
+	get myChitsCount(): number {
+		return (this.chitlist || []).filter((c: any) => c['c_user'] == this.c_user).length;
+	}
+
+	get totalMembersAcrossChits(): number {
+		return (this.chitlist || []).reduce((sum: number, c: any) => sum + (Number(c['total_users']) || 0), 0);
+	}
+
+	chitStatus(c: any): 'paid' | 'partial' | 'due' {
+		const done = Number(c['done_chit']) || 0;
+		const total = Number(c['total_month']) || 0;
+		if (total > 0 && done >= total) return 'paid';
+		if (done > 0) return 'partial';
+		return 'due';
+	}
+
+	get greeting(): string {
+		const h = new Date().getHours();
+		if (h < 12) return 'morning';
+		if (h < 17) return 'afternoon';
+		return 'evening';
 	}
 }

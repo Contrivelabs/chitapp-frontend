@@ -33,6 +33,18 @@ export class ReportsPage implements OnInit {
 	chitData: any = this.navParams.get('chitData') || {};
 	payMonthData: any = this.navParams.get('payMonthData') || {};
 	moduleFrom:any= this.navParams.get('from') || '';
+	// This page is used two ways: as a real routed page (Reports hub's
+	// "Daily Collection" tile -> /reports/daily, no ModalController
+	// involved) and as a modal (payuser.page.ts's reportModal(), which
+	// passes componentProps and therefore populates NavParams). moduleFrom
+	// alone can't tell these apart, since a modal caller could legitimately
+	// pass from:''. NavParams.data is only ever populated by
+	// ModalController -- it's {} by default for a routed page -- so
+	// checking for ANY keys is a reliable "am I a modal" signal regardless
+	// of what 'from' itself is set to. The routed case needs a back button
+	// (there is otherwise no way off this page); the modal case needs the
+	// close (X) button instead.
+	isModalPresentation: boolean = Object.keys((this.navParams as any)?.data || {}).length > 0;
 	selectedDate:any='';
 	gridData:any=[];
 	totalCollections:number = 0;
@@ -145,6 +157,30 @@ export class ReportsPage implements OnInit {
 			}
 		}
 		this.chitCollectionData = Object.values(temDic);
+	}
+
+	// Reports can be reached either as a real routed page, or as a modal --
+	// sometimes stacked on TOP of another already-open modal (e.g. opened
+	// from within the Payment Status modal). Ionic's overlay layer sits
+	// above the root router-outlet, so navigating to a routed page while
+	// ANY modal in that stack is still open renders the new page underneath
+	// it. Dismiss every open modal (not just this one) before navigating so
+	// /customer-view always ends up on top and "back" lands on the real
+	// page underneath the whole modal stack.
+	private async dismissAllModals() {
+		let top = await this.modalController.getTop();
+		while (top) {
+			await this.modalController.dismiss();
+			top = await this.modalController.getTop();
+		}
+	}
+
+	async openCustomer360(memberId: string) {
+		if (!memberId) return;
+		if (this.moduleFrom) {
+			await this.dismissAllModals();
+		}
+		this.router.navigate(['/customer-view'], { queryParams: { id: memberId } });
 	}
 
 	public export(): void {

@@ -1,0 +1,30 @@
+<ion-header class="chz-header" [class.ion-no-border]="true">
+	<ion-toolbar>
+		<ion-buttons slot="start">
+			<ion-back-button defaultHref="/calculator" text=""></ion-back-button>
+		</ion-buttons>
+		<ion-title>Saved Scenarios</ion-title>
+	</ion-toolbar>
+</ion-header>
+
+<ion-content>
+	<ion-refresher slot="fixed" (ionRefresh)="load($event)">
+		<ion-refresher-content></ion-refresher-content>
+	</ion-refresher>
+
+	<app-empty-state *ngIf="!loading && errorText" [message]="errorText"></app-empty-state>
+	<app-empty-state *ngIf="!loading && !errorText && rows.length === 0" message="No saved scenarios yet."></app-empty-state>
+
+	<div class="chz-scn-row" *ngFor="let row of rows" (click)="toggle(row)">
+		<div class="chz-scn-head">
+			<div>
+				<h4>{{ row.name }}</h4>
+				<div class="chz-scn-meta">{{ row.mode === 'quick' ? 'Quick Calculator' : 'Chit Planner' }} · {{ row.c_time | date: 'mediumDate' }}</div>
+			</div>
+			<ion-button fill="clear" color="danger" (click)="remove(row, $event)">
+				<ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+			</ion-button>
+		</div>
+		<div class="chz-scn-detail" *ngIf="expandedId === row._id">{{ row.result | json }}</div>
+	</div>
+</ion-content>

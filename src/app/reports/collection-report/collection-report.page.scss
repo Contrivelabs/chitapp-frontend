@@ -1,0 +1,203 @@
+ion-content.chz-reports-content {
+	--ion-background-color: var(--chz-bg, #efebfa);
+}
+.chz-header ion-toolbar {
+	--background: var(--chz-bg, #efebfa);
+}
+.chz-header ion-title {
+	font-weight: 700;
+	color: var(--chz-text, #1c1f33);
+	font-size: 17px;
+}
+
+.chz-reports {
+	padding: 6px 16px 40px;
+	max-width: 960px;
+	margin: 0 auto;
+}
+.chz-reports__head {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 10px;
+	margin-bottom: 16px;
+}
+.chz-reports__head app-report-date-filter {
+	display: block;
+	width: 100%;
+}
+.chz-reports__title {
+	font-size: 17px;
+	font-weight: 800;
+	color: var(--chz-text, #1c1f33);
+}
+
+.chz-reports-kpis {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 10px;
+	margin-bottom: 18px;
+}
+
+.chz-reports-card {
+	background: var(--chz-surface, #fff);
+	border: 1px solid var(--chz-border, #e6e8f2);
+	border-radius: var(--chz-radius-lg, 16px);
+	padding: 16px;
+	margin-bottom: 16px;
+}
+.chz-reports-card__title-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 12px;
+}
+.chz-reports-card__title {
+	font-size: 15px;
+	font-weight: 800;
+	color: var(--chz-text, #1c1f33);
+}
+
+.chz-reports-chart-wrap {
+	position: relative;
+	height: 220px;
+}
+.chz-reports-empty {
+	font-size: 13px;
+	color: var(--chz-text-muted, #6b7290);
+	padding: 20px 0;
+	text-align: center;
+}
+
+.chz-export-buttons {
+	display: flex;
+	gap: 8px;
+}
+.chz-export-btn {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--chz-primary, #3e4685);
+	background: var(--chz-bg, #efebfa);
+	border: 1px solid var(--chz-border, #e6e8f2);
+	border-radius: var(--chz-radius-sm, 8px);
+	padding: 6px 10px;
+	font-family: inherit;
+}
+.chz-export-btn ion-icon {
+	font-size: 14px;
+}
+
+.chz-locked {
+	text-align: center;
+	padding: 40px 20px;
+	max-width: 360px;
+	margin: 0 auto;
+}
+.chz-locked ion-icon {
+	font-size: 38px;
+	color: var(--chz-primary, #3e4685);
+	margin-bottom: 12px;
+}
+.chz-locked__title {
+	font-size: 17px;
+	font-weight: 800;
+	color: var(--chz-text, #1c1f33);
+}
+.chz-locked__text {
+	font-size: 13px;
+	color: var(--chz-text-muted, #6b7290);
+	margin: 8px 0 18px;
+}
+
+.chz-report-table {
+	display: flex;
+	flex-direction: column;
+}
+.chz-report-table__head {
+	display: grid;
+	grid-template-columns: 2fr 1fr 1fr 1fr;
+	gap: 6px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid var(--chz-border, #e6e8f2);
+}
+.chz-report-table__th {
+	background: none;
+	border: none;
+	font-size: 11px;
+	font-weight: 700;
+	color: var(--chz-text-muted, #6b7290);
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+	text-align: left;
+	font-family: inherit;
+	padding: 0;
+}
+.chz-report-table__row {
+	display: grid;
+	grid-template-columns: 2fr 1fr 1fr 1fr;
+	gap: 6px;
+	align-items: center;
+	width: 100%;
+	background: none;
+	border: none;
+	border-bottom: 1px solid var(--chz-border, #e6e8f2);
+	padding: 10px 0;
+	text-align: left;
+	font-family: inherit;
+	color: var(--chz-text, #1c1f33);
+}
+.chz-report-table__row:last-child {
+	border-bottom: none;
+}
+.chz-report-table__cell {
+	font-size: 13px;
+}
+.chz-report-table__name {
+	font-weight: 700;
+}
+.chz-report-table__meta {
+	font-size: 11px;
+	color: var(--chz-text-muted, #6b7290);
+	margin-top: 2px;
+}
+
+.chz-rate-chip {
+	display: inline-block;
+	font-size: 12px;
+	font-weight: 700;
+	padding: 3px 8px;
+	border-radius: var(--chz-radius-sm, 8px);
+	color: var(--chz-status-paid, #0f9d63);
+	background: var(--chz-status-paid-bg, #e6f9f0);
+}
+.chz-rate-chip--warn {
+	color: var(--chz-status-overdue, #d1453b);
+	background: var(--chz-status-overdue-bg, #fdecec);
+}
+
+.chz-reports-skeleton__kpis {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 10px;
+	margin-bottom: 16px;
+}
+.chz-skeleton-box {
+	height: 84px;
+	border-radius: var(--chz-radius-lg, 16px);
+	background: linear-gradient(90deg, var(--chz-border, #e6e8f2) 25%, var(--chz-surface, #fff) 37%, var(--chz-border, #e6e8f2) 63%);
+	background-size: 400% 100%;
+	animation: chz-shimmer 1.4s ease infinite;
+}
+@keyframes chz-shimmer {
+	0% { background-position: 100% 50%; }
+	100% { background-position: 0 50%; }
+}
+
+@media (min-width: 768px) {
+	.chz-reports-kpis {
+		grid-template-columns: repeat(4, 1fr);
+	}
+}

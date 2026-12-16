@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ModalController, NavParams, ToastController } from '@ionic/angular';
+import { AlertController, ModalController, NavParams, ToastController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import {
 	FormBuilder,
@@ -20,6 +20,13 @@ export class ChitModalPage implements OnInit {
 	formChit: FormGroup = new FormGroup({});
 	chitData: any = this.navParams.get('chitData') || {};
 	editFlg: boolean = this.navParams.get('editFlg') || false;
+	// Optional prefill from the Smart Chit Calculator's Chit Planner
+	// (spec: "Create Chit" prefill) -- NEVER auto-creates a chit; it only
+	// pre-fills this same form so the organizer still reviews and submits
+	// manually, exactly like every other Create Chit flow. Deliberately a
+	// separate navParam from chitData/editFlg so the existing edit-chit path
+	// above is untouched.
+	prefillData: any = this.navParams.get('prefillData') || null;
 	monthlyAuctionDate:any='';
 	monthlyList:any=[];
 	chitStartsOn:any='';
@@ -29,6 +36,7 @@ export class ChitModalPage implements OnInit {
 		private authenticationService: AuthenticationService,
 		private apiService: ApiService,
 		public toastController: ToastController,
+		private alertController: AlertController,
 		private router: Router,
 		private navParams: NavParams,
 		private storageService: StorageService
@@ -83,6 +91,14 @@ export class ChitModalPage implements OnInit {
 				this.chitData.chit_starts_on
 			);*/
 		}
+		else if (this.prefillData) {
+			// Only numeric chit shape fields are prefilled -- chitName and the
+			// auction date are left blank for the organizer to fill in
+			// themselves, so nothing gets created without their own review.
+			if (this.prefillData.chit_amount) this.formChit.controls['chitAmount'].setValue(this.prefillData.chit_amount);
+			if (this.prefillData.total_users) this.formChit.controls['totalUser'].setValue(this.prefillData.total_users);
+			if (this.prefillData.total_month) this.formChit.controls['totalMonth'].setValue(this.prefillData.total_month);
+		}
 		for(let a=1,a_l=31;a<=a_l;a++){
 			this.monthlyList.push(a);
 		}
@@ -115,6 +131,10 @@ export class ChitModalPage implements OnInit {
 	};
 
 	cb_formChitSubmit = (res:any) => {
+		if (res && res['code'] === 'PLAN_LIMIT_REACHED') {
+			this.presentPlanLimitAlert(res);
+			return;
+		}
 		if ('message' in res) {
 			this.presentToast(res['text'], 2000, 'success');
 			this.dismissModal(true);
@@ -122,6 +142,30 @@ export class ChitModalPage implements OnInit {
 		} else {
 			this.presentToast(res['text'], 2000, 'danger');
 		}
+	}
+
+	// Explains WHY chit creation is blocked (limit + what plan they're on)
+	// rather than a generic error toast, and offers a direct path to upgrade.
+	async presentPlanLimitAlert(res: any) {
+		const limitText = res['limit'] === -1
+			? ''
+			: `Your current plan allows up to ${res['limit']} chit group${res['limit'] === 1 ? '' : 's'}, and you're already using ${res['currentUsage']}.`;
+		const alert = await this.alertController.create({
+			cssClass: 'chz-alert',
+			header: "You've reached your chit group limit",
+			message: `${limitText} Upgrade your plan to create more chit groups.`,
+			buttons: [
+				{ text: 'Not Now', role: 'cancel' },
+				{
+					text: 'Upgrade Plan',
+					handler: () => {
+						this.dismissModal(false);
+						this.router.navigateByUrl('/pricing');
+					},
+				},
+			],
+		});
+		await alert.present();
 	}
 
 	changeUser() {

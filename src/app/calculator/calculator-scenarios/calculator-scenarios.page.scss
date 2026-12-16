@@ -1,0 +1,24 @@
+.chz-scn-row {
+	padding: 14px 16px;
+	border-bottom: 1px solid var(--ion-color-light-shade, #e0e0e0);
+}
+.chz-scn-row .chz-scn-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+.chz-scn-row h4 {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 600;
+}
+.chz-scn-row .chz-scn-meta {
+	font-size: 12px;
+	color: var(--ion-color-medium);
+}
+.chz-scn-detail {
+	margin-top: 10px;
+	font-size: 13px;
+	color: var(--ion-color-medium);
+	white-space: pre-wrap;
+}

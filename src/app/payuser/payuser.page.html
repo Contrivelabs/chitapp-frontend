@@ -1,121 +1,99 @@
-<ion-header>
+<ion-header class="chz-header" [class.ion-no-border]="true">
 	<ion-toolbar>
-		<ion-title> 
-			<div
-			class="month_count" style="margin: 0px 10px 0px 0px;"><svg width="100%" height="100%" viewBox="0 0 40 40" class="donut">
-			<circle class="donut-hole" cx="20" cy="20" r="15.91549430918954" fill="#fff"></circle>
-			<circle class="donut-ring" cx="20" cy="20" r="15.91549430918954" fill="transparent" stroke-width="3.5"></circle>
-			<circle class="donut-segment donut-segment-4 {{parcentageCheck(payMonthData)[1]}}" cx="20" cy="20" r="15.91549430918954" fill="transparent" stroke-width="3.5" [attr.stroke-dasharray]="parcentageCheck(payMonthData)[0]" stroke-dashoffset="25"></circle>
-			<g class="donut-text donut-text-3">
-	
-				<text y="55%" transform="translate(0, 2)" >
-					<tspan x="50%" text-anchor="middle" class="donut-percent {{parcentageCheck(payMonthData)[1]}}">{{payMonthData['chit_no']}}</tspan>   
-				</text>
-			</g>
-		</svg> </div>
-		<span style="line-height: 48px;">Payment Status for month {{payMonthData['chit_no']}}</span></ion-title>
+		<ion-title>Payment Status</ion-title>
 		<ion-buttons slot="end">
-			<ion-button (click)="dismissModal()">Close</ion-button>
+			<ion-button (click)="dismissModal()">
+				<ion-icon name="close" slot="icon-only"></ion-icon>
+			</ion-button>
 		</ion-buttons>
 	</ion-toolbar>
 </ion-header>
-<ion-content>
-	<ion-card style="margin: 0px">
-		<div class="col_100" style="padding: 10px 15px;height: 80px;">
-			<div style="float: left;">
-				<div style="margin-bottom: 5px;" class="col_tt">
-					<b>{{parcentageCheck(payMonthData)[2]}}</b> of <b>{{chitData['total_users']}}</b> fully paid
-				</div>
-				<div style="margin-bottom: 5px;"> <span class="col_tt"> Amount Received:</span> <span class="col_bt">
-					{{parcentageCheck(payMonthData)[3] | currency:'INR':'symbol':'.0':'en-IN'}}
-				</span></div>  
-				<div><span class="col_tt"> Amount Receivable: </span>
-					<span class="col_bt">{{parcentageCheck(payMonthData)[4] | currency:'INR':'symbol':'.0':'en-IN' }}</span>
-					</div>
-			</div>
-			<ion-buttons slot="end" class="ion_btn">
-				<ion-button (click)="reportModal()" class="ion_msg_btn" style="width: 100%;"
-					><ion-icon
-					  name="document-text-outline" 
-						style="padding-right: 5px;"
-					></ion-icon>
-					Report</ion-button
-				>
-				<ion-button (click)="messageModal()" class="ion_msg_btn" style="width: 100%;"
-					><ion-icon
-						name="chatbox-ellipses-outline"
-						style="padding-right: 5px;"
-					></ion-icon>
-					Message</ion-button
-				>
-			</ion-buttons>
-		</div>
-		<ion-segment (ionChange)="segmentChanged($event)"  value="all" style="background: #fff">
-			<ion-segment-button value="all">
-				<ion-label>All</ion-label>
-			</ion-segment-button>
-			<ion-segment-button value="paid">
-				<ion-label>Paid</ion-label>
-			</ion-segment-button>
-			<ion-segment-button value="unpaid">
-				<ion-label>Unpaid</ion-label>
-			</ion-segment-button>
-		</ion-segment>
-	</ion-card>
-	<ion-list>
-		<ion-item
-			*ngFor="let p of userList; let i = index;"
-			class="ion-no-padding u_item"
-			style="--background: transparent"
-			lines="none"
-		>
-			<div class="month_count">{{p['name']?p['name'].split('')[0]:'M'}}{{p['no']}}</div>
-			<div class="pay_details">
-				<div class="pay_details_top">
-					<div class="pay_taken_amount_user">{{p['name']}}</div>
-				</div>
-				<div class="pay_details_bottom">
-					<div class="pay_month_amount" style="color: #b2b6c5">
-						{{p['mobile']}} 
-					</div>
-				</div>
-			</div>
-			<div class="pay_details" style="margin-right: 10px;">
-				<div class="pay_details_top">
-					<div class="pay_month_amount" style="color: #b2b6c5;float:right;font-size: 11px;">{{payUserBar(p)[2] | currency:'INR':'symbol':'.0':'en-IN'}}/{{payMonthData['chit_pay_amout'] | currency:'INR':'symbol':'.0':'en-IN'}}</div>
-				</div>
-				<div class="pay_details_bottom">
-					<svg id="line-progress" height="12" width="100%" style="background: #e4e8f8;margin-right: 10px;
-			border-radius: 4px;">
-							<g class="progress-container">
-								<line x1="0"
-										y1="50%"
-										x2="100%"
-										y2="50%"
-										stroke-width="30" />
-							</g>
-							<g class="progress-content">
-								<line
-										x1="0" 
-										y1="50%"
-										[attr.x2]="payUserBar(p)[0]"
-										y2="50%"
-										[attr.stroke]="payUserBar(p)[1]" 
-										fill="transparent" 
-										stroke-dasharray="0%" 
-										stroke-dashoffset="0%" 
-										stroke-width="28" />
-							</g>
-							<!--text class="percentage" x="40%" y="55%">50%</text-->
-						</svg> 
-				</div>
-			</div>
-			
 
-			<!--div class="userTgl ion_checbox_css" (click)="userTglFunc(p)" [ngClass]="{'checked': paid_users_dic[p['_id']]}"><ion-icon name="checkbox-outline"></ion-icon></div-->
-			<div class="userTgl ion_checbox_css" (click)="editTglFunc(p)">
-			<ion-icon name="create-outline" slot="icon-only"></ion-icon>
+<ion-content class="chz-pu-content">
+	<div class="chz-hero-wrap">
+		<div class="chz-hero-back"></div>
+		<div class="chz-hero chz-pu-hero">
+			<div class="chz-hero__sheen"></div>
+
+			<div class="chz-pu-hero__top">
+				<span class="chz-hero__badge">Month {{payMonthData['chit_no']}}</span>
+				<app-progress-ring
+					[percent]="headerPercent(payMonthData)"
+					[label]="parcentageCheck(payMonthData)[2] + '/' + chitData['total_users']"
+					[status]="headerStatus(payMonthData)"
+					[size]="56"
+					[onDark]="true"
+				></app-progress-ring>
 			</div>
-		</ion-item>
-	</ion-list>
+
+			<div class="chz-cv-hero__divider"></div>
+
+			<div class="chz-hero__row">
+				<div class="chz-hero__stat">
+					<div class="chz-hero__stat-value">{{parcentageCheck(payMonthData)[3] | currency:'INR':'symbol':'.0':'en-IN'}}</div>
+					<div class="chz-hero__stat-label">Received</div>
+				</div>
+				<div class="chz-hero__stat">
+					<div class="chz-hero__stat-value">{{parcentageCheck(payMonthData)[4] | currency:'INR':'symbol':'.0':'en-IN'}}</div>
+					<div class="chz-hero__stat-label">Receivable</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="chz-pu-actions">
+		<button class="chz-pu-actions__btn" (click)="reportModal()">
+			<ion-icon name="document-text-outline"></ion-icon>
+			<span>Report</span>
+		</button>
+		<button class="chz-pu-actions__btn" (click)="messageModal()">
+			<ion-icon name="chatbox-ellipses-outline"></ion-icon>
+			<span>Message</span>
+		</button>
+	</div>
+
+	<ion-segment class="chz-segment" mode="ios" (ionChange)="segmentChanged($event)" value="all">
+		<ion-segment-button value="all">
+			<ion-label>All</ion-label>
+		</ion-segment-button>
+		<ion-segment-button value="paid">
+			<ion-label>Paid</ion-label>
+		</ion-segment-button>
+		<ion-segment-button value="unpaid">
+			<ion-label>Unpaid</ion-label>
+		</ion-segment-button>
+	</ion-segment>
+
+	<div class="chz-pu-list">
+		<div class="chz-pu-row" *ngFor="let p of userList; let i = index;">
+			<app-avatar [name]="p['name']" size="md"></app-avatar>
+			<div class="chz-pu-row__main" (click)="openCustomer360(p)">
+				<div class="chz-pu-row__top">
+					<div class="chz-pu-row__title">{{p['name']}}</div>
+					<div class="chz-pu-row__amount">
+						{{payUserBar(p)[2] | currency:'INR':'symbol':'.0':'en-IN'}}<span class="chz-pu-row__of"> / {{payMonthData['chit_pay_amout'] | currency:'INR':'symbol':'.0':'en-IN'}}</span>
+					</div>
+				</div>
+				<div class="chz-pu-row__uname">{{p['mobile']}}</div>
+				<div class="chz-pu-row__bar">
+					<div
+						class="chz-pu-row__bar-fill"
+						[class.chz-pu-row__bar-fill--paid]="payUserStatus(p)=='paid'"
+						[class.chz-pu-row__bar-fill--partial]="payUserStatus(p)=='partial'"
+						[style.width.%]="payUserPercentNum(p)"
+					></div>
+				</div>
+			</div>
+			<button class="chz-pu-row__edit" (click)="editTglFunc(p)">
+				<ion-icon name="create-outline"></ion-icon>
+			</button>
+		</div>
+	</div>
+
+	<app-empty-state
+		*ngIf="!userList.length"
+		icon="cash-outline"
+		title="No members here"
+		message="No members match this filter for this month."
+	></app-empty-state>
 </ion-content>

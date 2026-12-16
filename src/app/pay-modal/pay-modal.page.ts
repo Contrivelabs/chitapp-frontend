@@ -8,7 +8,7 @@ import {
 	FormControl,
 	Validators,
 } from '@angular/forms';
-import { ApiService, AuthenticationService, StorageService } from '../shared/services';
+import { ApiService, AuthenticationService, StorageService, ReportsRefreshService } from '../shared/services';
 
 @Component({
 	selector: 'app-pay-modal',
@@ -27,6 +27,10 @@ export class PayModalPage implements OnInit {
 	PaymentType:any='full';
 	amount_paid:any=0;
 	lastPaymentAmount:any={};
+	// Set from the userpayUpdate response right after a successful payment --
+	// backs the "Payment Successful / View Receipt" confirmation (spec item
+	// 51).
+	lastReceipt: { id: string; receiptNumber: string } | null = null;
 	constructor(
 		private modalController: ModalController,
 		private fb: FormBuilder,
@@ -37,7 +41,8 @@ export class PayModalPage implements OnInit {
 		private router: Router,
 		private navParams: NavParams,
 		private storageService: StorageService,
-		private platform: Platform
+		private platform: Platform,
+		private reportsRefreshService: ReportsRefreshService
 	) {
 
 		this.platform.backButton.subscribeWithPriority(10, () => {
@@ -103,6 +108,17 @@ export class PayModalPage implements OnInit {
 		this.modalController.dismiss(_dic);
 	}
 
+	// "View Receipt" on the post-payment confirmation (spec item 51) --
+	// closes this modal (same payload dismissModal() already sends back so
+	// the calling page's local state stays in sync) and deep-links straight
+	// into the receipt detail page.
+	viewLastReceipt() {
+		if (!this.lastReceipt) return;
+		const receiptId = this.lastReceipt.id;
+		this.dismissModal(true);
+		this.router.navigateByUrl(`/receipts/${receiptId}`);
+	}
+
 	paymentSubmit = () => {
 		let _dic = this.paymentUser.value;
 		_dic['paymentDate'] = new Date(this.paymentDate).toISOString();
@@ -133,6 +149,13 @@ export class PayModalPage implements OnInit {
 	cb_formChitSubmit = (res:any) => {
 		if ('message' in res) {
 			this.presentToast(res['text'], 2000, 'success');
+			this.lastReceipt = res['receipt'] || null;
+			// A payment was just recorded -- every report reading this
+			// organizer's numbers is now stale. Reports pages reload fresh
+			// from the backend on their own whenever the user navigates back
+			// to them (ionViewWillEnter); this additionally covers a report
+			// screen still open right now in the background.
+			this.reportsRefreshService.notifyPaymentRecorded();
 			//this.dismissModal(true);
 			let _dic:any = this.paymentUser.value;
 			let adic :any = {amount: Number(_dic['paymentAmount']), payment_date: this.paymentDate, mode:_dic['paymentMode'], collected_by: _dic['collectedBy']}
@@ -211,6 +234,9 @@ export class PayModalPage implements OnInit {
 	cb_formChitRemove = (res:any) => {
 		if ('message' in res) {
 			this.presentToast(res['text'], 2000, 'success');
+			// Covers both payment removal and re-update -- either one changes
+			// this organizer's collected/outstanding numbers, same as above.
+			this.reportsRefreshService.notifyPaymentRecorded();
 			//this.dismissModal(true);
 			this.lastPaymentAmountFunc();
 		} else {
@@ -221,6 +247,7 @@ export class PayModalPage implements OnInit {
 	deleteConfirmFunc = (c:any) => {
 		this.alertController
 			.create({
+				cssClass: 'chz-alert',
 				header: 'Delete confirmation',
 				message: 'Do you want to delete the entry?',
 				buttons: [
